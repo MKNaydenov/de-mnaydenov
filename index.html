@@ -73,14 +73,21 @@ header h1{font-size:clamp(30px,5vw,44px);letter-spacing:-.02em}
 .done{padding:18px;border-radius:10px;background:var(--okbg);border:1px solid var(--ok)}
 .hp{position:absolute;left:-9999px}
 footer a,.how a,.learn a,.prices a{color:var(--acc)}
-.prices{margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:0 16px}
-.prices summary{min-height:44px;display:list-item;padding:11px 0;cursor:pointer;font-weight:500;font-size:14px}
-.pt{overflow-x:auto}
+.prices{margin-top:16px}
+.prices summary{list-style:none;display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;min-height:48px;padding:14px 18px;background:var(--pan);border:1px solid var(--acc);border-radius:12px;color:var(--acc);font-size:16px;font-weight:500;line-height:1.25;cursor:pointer}
+.prices summary::-webkit-details-marker{display:none}
+.prices summary:hover{background:color-mix(in srgb,var(--acc) 8%,var(--pan))}
+.prices .upd{margin-left:auto;color:var(--mut);font-size:14px;font-weight:400}
+.prices .chev{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;font-size:20px;line-height:1;transition:transform .2s}
+.prices .chev span{display:block;transform:translateY(-.32em)}
+.prices[open] .chev{transform:rotate(180deg)}
+.pt{overflow-x:auto;padding:6px 4px 0}
 .pt table{border-collapse:collapse;width:100%;font-size:13px}
 .pt th,.pt td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-top:1px solid var(--line)}
 .pt thead th{color:var(--mut);font-weight:500;border-top:0}
 .pt tbody th{font-weight:500}
-.pt td:nth-child(2){white-space:nowrap;font-variant-numeric:tabular-nums}.how{font-size:13px;margin:14px 0 0}
+.pt td:nth-child(2){white-space:nowrap;font-variant-numeric:tabular-nums}
+.how{font-size:13px;margin:14px 0 0}
 .learn ul{list-style:none;padding:0;margin:0;display:grid;gap:12px}
 .learn li{font-size:14px}.learn li span{display:block;color:var(--mut);font-size:13px}
 footer{border-top:1px solid var(--line);margin-top:40px;padding:20px 0 44px;font-size:13px;color:var(--mut)}
@@ -110,15 +117,15 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding:20px 0 44px;font
 <h2>2. Estimated platform cost comparison</h2>
 <div class="legend"><span><i style="background:var(--acc)"></i>Compute</span><span><i style="background:var(--sto)"></i>Storage</span></div>
 <div class="grid" id="cards"></div>
-<p class="note" id="pinfo">These are list-price estimates in USD for US regions. EU regions usually cost more, and the estimates leave out networking, egress and support. Your final price depends on your contract, region and how the platform is used.</p>
 <details class="prices">
- <summary>Prices used in this estimate</summary>
+ <summary><span>See the vendor prices behind these numbers</span><span class="upd" id="pupd"></span><span class="chev" aria-hidden="true"><span>⌄</span></span></summary>
  <div class="pt"><table>
   <thead><tr><th scope="col">Price</th><th scope="col">Value</th><th scope="col">Region</th><th scope="col">Source</th></tr></thead>
   <tbody id="ptable"></tbody>
  </table></div>
  <p class="note" id="pdates"></p>
 </details>
+<p class="note" id="pinfo">These are list-price estimates in USD for US regions. EU regions usually cost more, and the estimates leave out networking, egress and support. Your final price depends on your contract, region and how the platform is used.</p>
 
 <h2>3. About your project</h2>
 <div class="grid g4">
@@ -187,7 +194,7 @@ function showPrices(){
   $('#ptable').innerHTML=rows.map(([n,x,r,s])=>`<tr><th scope="row">${esc(n)}</th><td>${esc(x)}</td><td>${esc(r)}</td><td><a href="${SRC[s][0]}" target="_blank" rel="noopener">${esc(SRC[s][1])}</a></td></tr>`).join('');
   $('#pdates').textContent='Updated: '+PV+(PC?' · Checked: '+PC:'');
 }
-const showDate=()=>{const d=new Date(PV+'T12:00:00');if(!isNaN(d))document.getElementById('pdate').textContent=' as of '+d.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})};showDate();
+const showDate=()=>{const d=new Date(PV+'T12:00:00');if(!isNaN(d)){const t=d.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});document.getElementById('pdate').textContent=' as of '+t;document.getElementById('pupd').textContent='Updated '+t}};showDate();
 $('#mailnote').textContent='The email goes to '+SETTINGS.salesEmail+'. If no email app opens, use Copy summary and send it to that address.';
 const SZ={s:{d:12,c:2,f:16,n:'Small'},m:{d:24,c:4,f:32,n:'Medium'},l:{d:40,c:8,f:64,n:'Large'},xl:{d:80,c:16,f:128,n:'X-Large'}};
 const PRICING={databricks:'https://www.databricks.com/product/pricing',snowflake:'https://www.snowflake.com/pricing/',fabric:'https://azure.microsoft.com/pricing/details/microsoft-fabric/'};
