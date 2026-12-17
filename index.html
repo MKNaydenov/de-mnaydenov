@@ -297,26 +297,38 @@ function summaryHtml(){
     +`<h2 style="${H2}">Project</h2>${pairs(projectRows())}`
     +`</div>`;
 }
-$('#f').addEventListener('submit',e=>{
+$('#f').addEventListener('submit',async e=>{
   e.preventDefault();
   const company=$('#company').value.trim(),name=$('#name').value.trim();
   if(!name||!company)return msg('Please add your name and company.',1);
   msg('');
   const subject='Cost estimate: '+company;
   const body=summary();
-  const href='mailto:'+encodeURIComponent(SETTINGS.salesEmail)+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
-  window.location.href=href;
-  msg(body.length>1800
-    ?'Your email app should open now. Your answers are long, so some email apps may cut them off. If the email looks incomplete, use Copy summary instead.'
-    :'Your email app should open now. If it does not, click Copy summary and email it to '+SETTINGS.salesEmail+'.');
+  const mail=b=>{window.location.href='mailto:'+encodeURIComponent(SETTINGS.salesEmail)+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(b)};
+  // Copy the formatted summary first (still inside the click), then open the email with a short "paste here" body.
+  try{
+    await copyRich(body);
+    mail('Press Ctrl+V (Cmd+V on Mac) here to paste your answers.\n\nIf nothing appears, go back to the page and click Copy summary.');
+    msg('Your answers are copied. Paste them into the email that just opened (Ctrl+V).');
+  }catch(err){
+    // No rich copy: put the plain-text summary in the email, as before.
+    mail(body);
+    msg(body.length>1800
+      ?'Your email app should open now. Your answers are long, so some email apps may cut them off. If the email looks incomplete, use Copy summary instead.'
+      :'Your email app should open now. If it does not, click Copy summary and email it to '+SETTINGS.salesEmail+'.');
+  }
 });
+// Copies the formatted summary (text/html) with the plain-text version (text/plain); rejects if rich copy isn't available.
+function copyRich(t){
+  if(!window.ClipboardItem||!navigator.clipboard||!navigator.clipboard.write)return Promise.reject(new Error('no rich copy'));
+  const h='<meta charset="utf-8">'+summaryHtml();
+  return navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([h],{type:'text/html'}),'text/plain':new Blob([t],{type:'text/plain'})})]);
+}
 $('#copy').onclick=async()=>{
   const t=summary(),out=$('#out');out.value=t;
   const done='Summary copied, paste it into an email or document.';
   try{
-    if(!window.ClipboardItem||!navigator.clipboard||!navigator.clipboard.write)throw new Error('no rich copy');
-    const h='<meta charset="utf-8">'+summaryHtml();
-    await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([h],{type:'text/html'}),'text/plain':new Blob([t],{type:'text/plain'})})]);
+    await copyRich(t);
     msg(done);
   }catch(e){
     try{await navigator.clipboard.writeText(t);msg(done)}
