@@ -72,7 +72,10 @@ header h1{font-size:clamp(30px,5vw,44px);letter-spacing:-.02em}
 #msg{margin-top:12px;font-size:15px}#msg.bad{color:var(--bad)}
 .done{padding:18px;border-radius:10px;background:var(--okbg);border:1px solid var(--ok)}
 .hp{position:absolute;left:-9999px}
-footer a{color:var(--acc)}
+footer a,.how a,.learn a{color:var(--acc)}
+.how{font-size:13px;margin:14px 0 0}
+.learn ul{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.learn li{font-size:14px}.learn li span{display:block;color:var(--mut);font-size:13px}
 footer{border-top:1px solid var(--line);margin-top:40px;padding:20px 0 44px;font-size:13px;color:var(--mut)}
 @media print{.send,.hp,footer{display:none}input[type=range]{display:none}.c,.pc{break-inside:avoid}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -128,6 +131,18 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding:20px 0 44px;font
  <p id="msg" role="status" aria-live="polite"></p>
 </section>
 </form>
+
+<section class="learn" aria-labelledby="learn-h">
+<h2 id="learn-h">Learn more</h2>
+<ul>
+ <li><a href="https://www.databricks.com/product/pricing" target="_blank" rel="noopener">Databricks pricing</a><span>Official list prices for Databricks products on each cloud.</span></li>
+ <li><a href="https://www.snowflake.com/pricing/" target="_blank" rel="noopener">Snowflake pricing</a><span>Credit prices by edition, cloud and region.</span></li>
+ <li><a href="https://azure.microsoft.com/pricing/details/microsoft-fabric/" target="_blank" rel="noopener">Microsoft Fabric pricing</a><span>Fabric capacity prices, pay-as-you-go and reserved.</span></li>
+ <li><a href="https://azure.microsoft.com/pricing/calculator/" target="_blank" rel="noopener">Azure pricing calculator</a><span>Build a detailed estimate for your own Azure region and services.</span></li>
+ <li><a href="https://learn.microsoft.com/fabric/enterprise/licenses" target="_blank" rel="noopener">Microsoft Fabric licenses and capacity</a><span>How Fabric capacities, capacity units (CUs) and licenses work.</span></li>
+ <li><a href="https://docs.snowflake.com/en/user-guide/cost-understanding-overall" target="_blank" rel="noopener">Understanding Snowflake cost</a><span>How Snowflake bills compute, storage and data transfer.</span></li>
+</ul>
+</section>
 </main>
 
 <footer><div class="w">Estimates only, not a quote. Prices are vendor list prices<span id="pdate"></span>, updated automatically each month: <a href="https://www.databricks.com/product/pricing" target="_blank" rel="noopener">Databricks</a>, <a href="https://www.snowflake.com/pricing/" target="_blank" rel="noopener">Snowflake</a>, <a href="https://azure.microsoft.com/pricing/details/microsoft-fabric/" target="_blank" rel="noopener">Microsoft Fabric</a>. Databricks, Snowflake and Microsoft Fabric are trademarks of their respective owners.</div></footer>
@@ -143,6 +158,7 @@ for(const el of document.querySelectorAll('#brand'))el.textContent=SETTINGS.comp
 const showDate=()=>{const d=new Date(PV+'T12:00:00');if(!isNaN(d))document.getElementById('pdate').textContent=' as of '+d.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})};showDate();
 $('#mailnote').textContent='The email goes to '+SETTINGS.salesEmail+'. If no email app opens, use Copy summary and send it to that address.';
 const SZ={s:{d:12,c:2,f:16,n:'Small'},m:{d:24,c:4,f:32,n:'Medium'},l:{d:40,c:8,f:64,n:'Large'},xl:{d:80,c:16,f:128,n:'X-Large'}};
+const PRICING={databricks:'https://www.databricks.com/product/pricing',snowflake:'https://www.snowflake.com/pricing/',fabric:'https://azure.microsoft.com/pricing/details/microsoft-fabric/'};
 const ED={std:'Standard',ent:'Enterprise',bc:'Business Critical'};
 const S={};
 const inputs=[...document.querySelectorAll('[data-k]')];
@@ -159,7 +175,7 @@ function calc(){
   ];
   const min=Math.min(...P.map(p=>p.c+p.s));
   $('#cards').innerHTML=P.map(p=>{const t=p.c+p.s,low=t===min,pct=t?p.c/t*100:0;
-    return `<article class="pc${low?' low':''}">${low?'<span class="badge">Lowest estimated cost</span>':''}<h3>${esc(p.n)}</h3><p class="sku">${esc(p.sku)}</p><p class="big">${usd(t)}<small>/mo</small></p><p class="yr">≈ ${usd(t*12)} estimated / year</p><div class="ln"><span>${esc(p.ch)}</span><b>${usd(p.c)}</b></div><div class="ln"><span>Storage (${tb} TB)</span><b>${usd(p.s)}</b></div><div class="sb"><i style="width:${pct.toFixed(1)}%"></i></div><ul class="fit">${p.fit.filter(Boolean).map(f=>`<li>${esc(f)}</li>`).join('')}</ul></article>`}).join('');
+    return `<article class="pc${low?' low':''}">${low?'<span class="badge">Lowest estimated cost</span>':''}<h3>${esc(p.n)}</h3><p class="sku">${esc(p.sku)}</p><p class="big">${usd(t)}<small>/mo</small></p><p class="yr">≈ ${usd(t*12)} estimated / year</p><div class="ln"><span>${esc(p.ch)}</span><b>${usd(p.c)}</b></div><div class="ln"><span>Storage (${tb} TB)</span><b>${usd(p.s)}</b></div><div class="sb"><i style="width:${pct.toFixed(1)}%"></i></div><ul class="fit">${p.fit.filter(Boolean).map(f=>`<li>${esc(f)}</li>`).join('')}</ul><p class="how"><a href="${PRICING[p.k]}" target="_blank" rel="noopener">How is this priced?</a></p></article>`}).join('');
   return P;
 }
 $('#f').addEventListener('input',e=>{if(e.target.dataset.k)calc()});
