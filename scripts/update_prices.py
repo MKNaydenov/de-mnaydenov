@@ -75,35 +75,42 @@ def per_gb_month(unit):
 
 def fabric(found, notes, fetch=query):
     rows = fetch(f"serviceName eq 'Microsoft Fabric' and armRegionName eq '{FABRIC_REGION}'")
+    rows = [r for r in rows if (r.get("unitPrice") or 0) > 0]  # ignore free or placeholder rows
     payg, reserved = [], []
     for r in rows:
         sku = (r.get("skuName") or "").strip()
         m = re.fullmatch(r"F(\d+)", sku)
-        if not m:
-            continue
-        cus = int(m.group(1))
-        if r.get("type") == "Consumption":
+        if r.get("type") == "Consumption" and m:
             f = per_hour_factor(r.get("unitOfMeasure"))
-            if f and r.get("unitPrice"):
-                payg.append((cus, r["unitPrice"] / f / cus))
+            if f:
+                payg.append(r["unitPrice"] / f / int(m.group(1)))
         elif r.get("type") == "Reservation" and (r.get("reservationTerm") or "").lower().startswith("1 year"):
-            reserved.append((cus, r.get("unitPrice") or 0))
+            # Reservation rows name the SKU in different fields, e.g. "F64" or "F64 Reservation".
+            text = " ".join(str(r.get(k) or "") for k in ("skuName", "armSkuName", "meterName", "productName"))
+            m2 = re.search(r"\bF(\d+)\b", text)
+            if m2:
+                reserved.append((int(m2.group(1)), r["unitPrice"], r.get("unitOfMeasure") or ""))
     # Some regions publish the capacity as a single per-CU meter instead of per SKU.
     if not payg:
         for r in rows:
             f = per_hour_factor(r.get("unitOfMeasure"))
             if r.get("type") == "Consumption" and f and has(r, "capacity") and has(r, "cu"):
-                payg.append((1, r["unitPrice"] / f))
+                payg.append(r["unitPrice"] / f)
     if payg:
-        cu = statistics.median(p for _, p in payg)
+        cu = statistics.median(payg)
         found["fabCu"] = round(cu, 4)
-        # Reservation rows are a yearly price for the SKU.
-        disc = [1 - price / (cu * cus * 24 * 365) for cus, price in reserved if price]
-        disc = [d for d in disc if 0 < d < 1]
+        disc = []
+        for cus, price, unit in reserved:
+            # Azure lists a reservation's price as the total for the term, even when the
+            # unit says "1 Hour". A price smaller than one day of pay-as-you-go is hourly.
+            yearly = price if price > cu * cus * 24 else price * 24 * 365
+            d = 1 - yearly / (cu * cus * 24 * 365)
+            if 0 < d < 1:
+                disc.append(d)
         if disc:
             found["fabRes"] = round(statistics.median(disc) * 100, 1)
         else:
-            notes.append("Fabric reservation price not found, discount left unchanged.")
+            notes.append("Fabric reservation price not found, discount left unchanged (Microsoft publishes about 41%).")
     else:
         notes.append("Fabric capacity price not found.")
     sto = [r for r in rows if r.get("type") == "Consumption" and has(r, "onelake") and has(r, "storage")
@@ -114,22 +121,21 @@ def fabric(found, notes, fetch=query):
     else:
         notes.append("OneLake storage price not found.")
 
-
 def databricks(found, notes, fetch=query):
     rows = fetch(f"serviceName eq 'Azure Databricks' and armRegionName eq '{DATABRICKS_REGION}'")
-    hits = [r for r in rows if r.get("type") == "Consumption" and has(r, "premium") and has(r, "serverless", "sql")
-            and has(r, "dbu") and per_hour_factor(r.get("unitOfMeasure"))]
+    hits = [r for r in rows if r.get("type") == "Consumption" and (r.get("unitPrice") or 0) > 0
+            and has(r, "premium") and has(r, "serverless", "sql") and has(r, "dbu")
+            and not has(r, "free") and not has(r, "trial") and per_hour_factor(r.get("unitOfMeasure"))]
     if hits:
-        r = min(hits, key=lambda r: r["unitPrice"] / per_hour_factor(r["unitOfMeasure"]))
-        found["dbxDbu"] = round(r["unitPrice"] / per_hour_factor(r["unitOfMeasure"]), 4)
+        # The most common price; ignores odd promotional rows.
+        found["dbxDbu"] = round(statistics.median(r["unitPrice"] / per_hour_factor(r["unitOfMeasure"]) for r in hits), 4)
     else:
         notes.append("Databricks Premium Serverless SQL DBU price not found.")
-
 
 def storage(found, notes, fetch=query):
     rows = fetch(f"serviceName eq 'Storage' and armRegionName eq '{STORAGE_REGION}' and meterName eq 'Hot LRS Data Stored'")
     hits = [r for r in rows if r.get("type") == "Consumption" and has(r, "data lake storage gen2", field="productName")
-            and per_gb_month(r.get("unitOfMeasure")) and not r.get("tierMinimumUnits")]
+            and per_gb_month(r.get("unitOfMeasure")) and not r.get("tierMinimumUnits") and (r.get("unitPrice") or 0) > 0]
     if hits:
         found["dbxSto"] = round(min(r["unitPrice"] for r in hits) * 1000, 2)
     else:
