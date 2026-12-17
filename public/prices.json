@@ -1,10 +1,10 @@
 {
-  "updated": "2026-12-16",
+  "updated": "2026-12-17",
   "note": "Vendor list prices, USD, US regions",
   "rates": {
-    "dbxDbu": 0.70,
+    "dbxDbu": 0.7,
     "dbxDisc": 0,
-    "dbxSto": 23,
+    "dbxSto": 20.8,
     "snowStd": 2,
     "snowEnt": 3,
     "snowBc": 4,
