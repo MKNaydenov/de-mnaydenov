@@ -1,0 +1,38 @@
+name: Update prices
+
+# Runs on the 1st of every month, and whenever someone clicks
+# "Run workflow" on the Actions tab of this repository.
+on:
+  schedule:
+    - cron: "17 5 1 * *"   # 05:17 UTC on the 1st of each month
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check Azure prices
+        id: check
+        run: python scripts/update_prices.py
+
+      - name: Open a pull request with the new prices
+        if: steps.check.outputs.changed == 'true'
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: price-update
+          delete-branch: true
+          add-paths: public/prices.json
+          commit-message: "Update prices from Azure Retail Prices API"
+          title: "Price update for review"
+          body-path: price-check-summary.md
+          labels: prices

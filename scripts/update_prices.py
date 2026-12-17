@@ -1,0 +1,192 @@
+#!/usr/bin/env python3
+"""Refresh prices.json from Microsoft's public Azure Retail Prices API.
+
+What is checked automatically (no login, no API key, free):
+  - Microsoft Fabric: pay-as-you-go price per CU-hour, 1-year reservation discount, OneLake storage
+  - Azure Databricks: Premium Serverless SQL price per DBU
+  - Azure Data Lake Storage Gen2 (hot, LRS): used as Databricks storage
+
+Snowflake publishes no price API, so its values are left unchanged and the
+pull request reminds you to check https://www.snowflake.com/pricing/ by hand.
+
+Every value found is checked against a sensible range. A value outside the
+range, or one that could not be found, is reported and NOT written. The script
+only edits prices.json; a person reviews and merges the pull request.
+
+Uses only the Python standard library. Run locally with:
+    python scripts/update_prices.py
+"""
+import datetime, json, os, re, statistics, sys, urllib.parse, urllib.request
+
+API = "https://prices.azure.com/api/retail/prices"
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PRICES = os.path.join(ROOT, "public", "prices.json")
+SUMMARY = os.path.join(ROOT, "price-check-summary.md")
+
+# Regions used for the estimates. Change them here if you want EU prices,
+# e.g. "westeurope" or "northeurope" (and update the note on the page).
+FABRIC_REGION = "westus2"
+DATABRICKS_REGION = "eastus"
+STORAGE_REGION = "eastus"
+
+# Sensible ranges: anything outside is treated as a parsing mistake.
+RANGES = {
+    "fabCu": (0.05, 1.0),     # USD per CU-hour
+    "fabRes": (10, 70),       # percent saved with a 1-year reservation
+    "fabSto": (5, 80),        # USD per TB per month
+    "dbxDbu": (0.2, 3.0),     # USD per DBU
+    "dbxSto": (5, 80),        # USD per TB per month
+}
+LABELS = {
+    "fabCu": "Fabric pay-as-you-go, $ per CU-hour",
+    "fabRes": "Fabric 1-year reservation discount, %",
+    "fabSto": "OneLake storage, $ per TB/month",
+    "dbxDbu": "Databricks Serverless SQL, $ per DBU",
+    "dbxSto": "Databricks storage (ADLS Gen2 hot), $ per TB/month",
+}
+
+
+def query(filt):
+    """Return every API row matching an OData filter (follows paging)."""
+    url = API + "?" + urllib.parse.urlencode({"currencyCode": "USD", "$filter": filt})
+    rows = []
+    while url:
+        with urllib.request.urlopen(url, timeout=60) as r:
+            data = json.load(r)
+        rows += data.get("Items", [])
+        url = data.get("NextPageLink")
+    return rows
+
+
+def has(row, *words, field="meterName"):
+    text = (row.get(field) or "").lower()
+    return all(w.lower() in text for w in words)
+
+
+def per_hour_factor(unit):
+    """'1 Hour' -> 1, '100 Hours' -> 100, '1/Month' etc -> None."""
+    m = re.match(r"^\s*(\d+)\s*hours?\s*$", unit or "", re.I)
+    return int(m.group(1)) if m else None
+
+
+def per_gb_month(unit):
+    return bool(re.match(r"^\s*1\s*GB/Month\s*$", unit or "", re.I))
+
+
+def fabric(found, notes, fetch=query):
+    rows = fetch(f"serviceName eq 'Microsoft Fabric' and armRegionName eq '{FABRIC_REGION}'")
+    payg, reserved = [], []
+    for r in rows:
+        sku = (r.get("skuName") or "").strip()
+        m = re.fullmatch(r"F(\d+)", sku)
+        if not m:
+            continue
+        cus = int(m.group(1))
+        if r.get("type") == "Consumption":
+            f = per_hour_factor(r.get("unitOfMeasure"))
+            if f and r.get("unitPrice"):
+                payg.append((cus, r["unitPrice"] / f / cus))
+        elif r.get("type") == "Reservation" and (r.get("reservationTerm") or "").lower().startswith("1 year"):
+            reserved.append((cus, r.get("unitPrice") or 0))
+    # Some regions publish the capacity as a single per-CU meter instead of per SKU.
+    if not payg:
+        for r in rows:
+            f = per_hour_factor(r.get("unitOfMeasure"))
+            if r.get("type") == "Consumption" and f and has(r, "capacity") and has(r, "cu"):
+                payg.append((1, r["unitPrice"] / f))
+    if payg:
+        cu = statistics.median(p for _, p in payg)
+        found["fabCu"] = round(cu, 4)
+        # Reservation rows are a yearly price for the SKU.
+        disc = [1 - price / (cu * cus * 24 * 365) for cus, price in reserved if price]
+        disc = [d for d in disc if 0 < d < 1]
+        if disc:
+            found["fabRes"] = round(statistics.median(disc) * 100, 1)
+        else:
+            notes.append("Fabric reservation price not found, discount left unchanged.")
+    else:
+        notes.append("Fabric capacity price not found.")
+    sto = [r for r in rows if r.get("type") == "Consumption" and has(r, "onelake") and has(r, "storage")
+           and not has(r, "cool") and not has(r, "cold") and not has(r, "cache") and not has(r, "bcdr")
+           and per_gb_month(r.get("unitOfMeasure")) and not r.get("tierMinimumUnits")]
+    if sto:
+        found["fabSto"] = round(min(r["unitPrice"] for r in sto) * 1000, 2)
+    else:
+        notes.append("OneLake storage price not found.")
+
+
+def databricks(found, notes, fetch=query):
+    rows = fetch(f"serviceName eq 'Azure Databricks' and armRegionName eq '{DATABRICKS_REGION}'")
+    hits = [r for r in rows if r.get("type") == "Consumption" and has(r, "premium") and has(r, "serverless", "sql")
+            and has(r, "dbu") and per_hour_factor(r.get("unitOfMeasure"))]
+    if hits:
+        r = min(hits, key=lambda r: r["unitPrice"] / per_hour_factor(r["unitOfMeasure"]))
+        found["dbxDbu"] = round(r["unitPrice"] / per_hour_factor(r["unitOfMeasure"]), 4)
+    else:
+        notes.append("Databricks Premium Serverless SQL DBU price not found.")
+
+
+def storage(found, notes, fetch=query):
+    rows = fetch(f"serviceName eq 'Storage' and armRegionName eq '{STORAGE_REGION}' and meterName eq 'Hot LRS Data Stored'")
+    hits = [r for r in rows if r.get("type") == "Consumption" and has(r, "data lake storage gen2", field="productName")
+            and per_gb_month(r.get("unitOfMeasure")) and not r.get("tierMinimumUnits")]
+    if hits:
+        found["dbxSto"] = round(min(r["unitPrice"] for r in hits) * 1000, 2)
+    else:
+        notes.append("ADLS Gen2 hot storage price not found.")
+
+
+def main(fetch=query, today=None):
+    with open(PRICES, encoding="utf-8") as f:
+        cur = json.load(f)
+    rates = cur["rates"]
+    found, notes = {}, []
+    for step in (fabric, databricks, storage):
+        try:
+            step(found, notes, fetch)
+        except Exception as e:  # network problems, API changes
+            notes.append(f"{step.__name__}: could not read the Azure price API ({e}).")
+
+    changed, rejected = [], []
+    for k, v in found.items():
+        lo, hi = RANGES[k]
+        if not lo <= v <= hi:
+            rejected.append(f"| {LABELS[k]} | {rates.get(k)} | {v} | outside the expected range {lo}-{hi}, not applied |")
+            continue
+        if abs(v - rates.get(k, 0)) > 1e-9:
+            changed.append(f"| {LABELS[k]} | {rates.get(k)} | **{v}** |")
+            rates[k] = v
+
+    today = today or datetime.date.today().isoformat()
+    lines = [f"Automatic price check, {today}. Source: Azure Retail Prices API (prices.azure.com).", ""]
+    if changed:
+        lines += ["### Prices that changed", "", "| Price | Before | Now |", "|---|---|---|", *changed, ""]
+    else:
+        lines += ["No Azure-based prices changed.", ""]
+    if rejected:
+        lines += ["### Values that looked wrong (not applied)", "", "| Price | Current | Found | Why |", "|---|---|---|---|", *rejected, ""]
+    if notes:
+        lines += ["### Notes", "", *[f"- {n}" for n in notes], ""]
+    lines += ["### Check by hand", "",
+              "- Snowflake has no price API. Compare `snowStd`, `snowEnt`, `snowBc` and `snowSto` with "
+              "https://www.snowflake.com/pricing/ (AWS US East) and edit them in this pull request if needed.",
+              "- Negotiated discounts (`dbxDisc`, `snowDisc`) are never changed automatically.", ""]
+    with open(SUMMARY, "w", encoding="utf-8") as f:
+        f.write("\n".join(lines))
+
+    if changed:
+        cur["updated"] = today
+        with open(PRICES, "w", encoding="utf-8") as f:
+            json.dump(cur, f, indent=2)
+            f.write("\n")
+    print("\n".join(lines))
+    # Tell the workflow whether to open a pull request.
+    out = os.environ.get("GITHUB_OUTPUT")
+    if out:
+        with open(out, "a") as f:
+            f.write(f"changed={'true' if changed else 'false'}\n")
+    return changed, rejected, notes
+
+
+if __name__ == "__main__":
+    sys.exit(0 if main() is not None else 1)
