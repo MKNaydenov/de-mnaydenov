@@ -72,8 +72,15 @@ header h1{font-size:clamp(30px,5vw,44px);letter-spacing:-.02em}
 #msg{margin-top:12px;font-size:15px}#msg.bad{color:var(--bad)}
 .done{padding:18px;border-radius:10px;background:var(--okbg);border:1px solid var(--ok)}
 .hp{position:absolute;left:-9999px}
-footer a,.how a,.learn a{color:var(--acc)}
-.how{font-size:13px;margin:14px 0 0}
+footer a,.how a,.learn a,.prices a{color:var(--acc)}
+.prices{margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:0 16px}
+.prices summary{min-height:44px;display:list-item;padding:11px 0;cursor:pointer;font-weight:500;font-size:14px}
+.pt{overflow-x:auto}
+.pt table{border-collapse:collapse;width:100%;font-size:13px}
+.pt th,.pt td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-top:1px solid var(--line)}
+.pt thead th{color:var(--mut);font-weight:500;border-top:0}
+.pt tbody th{font-weight:500}
+.pt td:nth-child(2){white-space:nowrap;font-variant-numeric:tabular-nums}.how{font-size:13px;margin:14px 0 0}
 .learn ul{list-style:none;padding:0;margin:0;display:grid;gap:12px}
 .learn li{font-size:14px}.learn li span{display:block;color:var(--mut);font-size:13px}
 footer{border-top:1px solid var(--line);margin-top:40px;padding:20px 0 44px;font-size:13px;color:var(--mut)}
@@ -104,6 +111,14 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding:20px 0 44px;font
 <div class="legend"><span><i style="background:var(--acc)"></i>Compute</span><span><i style="background:var(--sto)"></i>Storage</span></div>
 <div class="grid" id="cards"></div>
 <p class="note" id="pinfo">These are list-price estimates in USD for US regions. EU regions usually cost more, and the estimates leave out networking, egress and support. Your final price depends on your contract, region and how the platform is used.</p>
+<details class="prices">
+ <summary>Prices used in this estimate</summary>
+ <div class="pt"><table>
+  <thead><tr><th scope="col">Price</th><th scope="col">Value</th><th scope="col">Region</th><th scope="col">Source</th></tr></thead>
+  <tbody id="ptable"></tbody>
+ </table></div>
+ <p class="note" id="pdates"></p>
+</details>
 
 <h2>3. About your project</h2>
 <div class="grid g4">
@@ -155,6 +170,23 @@ const usd=n=>'$'+Math.round(n).toLocaleString('en-US');
 // Prices come from SETTINGS at the top of this file.
 const R={...FALLBACK_PRICES.rates};let PV=FALLBACK_PRICES.updated;
 for(const el of document.querySelectorAll('#brand'))el.textContent=SETTINGS.company;document.title=SETTINGS.company+' — data platform cost estimate';
+// "Prices used in this estimate": shows the loaded rates; display only, not used by calc().
+let PC='';
+const SRC={dbx:['https://azure.microsoft.com/pricing/details/databricks/','Azure Databricks pricing'],adls:['https://azure.microsoft.com/pricing/details/storage/data-lake/','Azure Data Lake Storage pricing'],snow:['https://www.snowflake.com/pricing/','Snowflake pricing'],fab:['https://azure.microsoft.com/pricing/details/microsoft-fabric/','Microsoft Fabric pricing']};
+function showPrices(){
+  const m=n=>'$'+Number(n).toFixed(2);
+  const rows=[
+    ['Databricks Serverless SQL',m(R.dbxDbu)+' per DBU','Azure East US, Premium','dbx'],
+    ['Databricks storage',m(R.dbxSto)+' per TB/month','ADLS Gen2 Hot LRS, East US','adls'],
+    ['Snowflake compute (Standard / Enterprise / Business Critical)',m(R.snowStd)+' / '+m(R.snowEnt)+' / '+m(R.snowBc)+' per credit','AWS US East','snow'],
+    ['Snowflake storage',m(R.snowSto)+' per TB/month','AWS US East, On Demand','snow'],
+    ['Fabric capacity',m(R.fabCu)+' per CU-hour','West US 2, pay-as-you-go','fab'],
+    ['Fabric 1-year reservation discount',R.fabRes+'%','West US 2','fab'],
+    ['OneLake storage',m(R.fabSto)+' per TB/month','West US 2','fab'],
+  ];
+  $('#ptable').innerHTML=rows.map(([n,x,r,s])=>`<tr><th scope="row">${esc(n)}</th><td>${esc(x)}</td><td>${esc(r)}</td><td><a href="${SRC[s][0]}" target="_blank" rel="noopener">${esc(SRC[s][1])}</a></td></tr>`).join('');
+  $('#pdates').textContent='Updated: '+PV+(PC?' · Checked: '+PC:'');
+}
 const showDate=()=>{const d=new Date(PV+'T12:00:00');if(!isNaN(d))document.getElementById('pdate').textContent=' as of '+d.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})};showDate();
 $('#mailnote').textContent='The email goes to '+SETTINGS.salesEmail+'. If no email app opens, use Copy summary and send it to that address.';
 const SZ={s:{d:12,c:2,f:16,n:'Small'},m:{d:24,c:4,f:32,n:'Medium'},l:{d:40,c:8,f:64,n:'Large'},xl:{d:80,c:16,f:128,n:'X-Large'}};
@@ -180,11 +212,13 @@ function calc(){
 }
 $('#f').addEventListener('input',e=>{if(e.target.dataset.k)calc()});
 $('#f').addEventListener('change',e=>{if(e.target.dataset.k)calc()});
-calc();
+calc();showPrices();
 fetch('prices.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{
   if(!j||!j.rates)return;
   for(const k of Object.keys(R)){const v=Number(j.rates[k]);if(isFinite(v)&&v>=0)R[k]=v}
   if(j.updated){PV=String(j.updated);showDate()}
+  if(j.checked)PC=String(j.checked);
+  showPrices();
   calc();
 }).catch(()=>{});
 
