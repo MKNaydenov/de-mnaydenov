@@ -1,9 +1,9 @@
 {
-  "updated": "2026-12-16",
+  "updated": "2026-12-17",
   "note": "Vendor list prices, USD. Fabric and Databricks: Azure Retail Prices API. Snowflake: snowflake.com/pricing (AWS US East).",
   "rates": {
-    "dbxDbu": 0.70,
-    "dbxSto": 23,
+    "dbxDbu": 0.7,
+    "dbxSto": 20.8,
     "snowStd": 2,
     "snowEnt": 3,
     "snowBc": 4,
