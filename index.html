@@ -9,8 +9,8 @@
 -->
 <script>
 const SETTINGS = {
-  company:    "Your Company",           // shown at the top of the page
-  salesEmail: "sales@yourcompany.com"   // where "Email our team" sends the answers
+  company:    "Martinkz's LTD",         // shown at the top of the page
+  salesEmail: "mknaydenov@gmail.com"    // where "Email our team" sends the answers
 };
 // Used only if prices.json cannot be loaded (e.g. when the file is opened by double-click).
 const FALLBACK_PRICES = {updated:"2026-12-16",rates:{dbxDbu:0.70,dbxSto:23,snowStd:2,snowEnt:3,snowBc:4,snowSto:23,fabCu:0.18,fabRes:41,fabSto:23}};
@@ -37,6 +37,17 @@ button.p{background:var(--acc);border-color:var(--acc);color:#fff}button:disable
 .c label output{color:var(--acc);font-weight:700;white-space:nowrap}
 .c p{margin:10px 0 0;font-size:13px;color:var(--mut)}
 .full{grid-column:1/-1}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:900px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:540px){.g4{grid-template-columns:1fr}}
+.g4{align-items:start}
+fieldset.c{margin:0;min-width:0}
+.cg legend{float:left;width:100%;padding:0;font-weight:500;margin-bottom:6px}
+.cks{clear:both}
+.c label.ck{display:flex;justify-content:flex-start;align-items:center;gap:10px;min-height:44px;margin:0;font-weight:400;cursor:pointer;line-height:1.3}
+.oth{margin-top:12px}.oth[hidden]{display:none}
+.c label.sl{display:block;font-size:14px;margin-bottom:4px}
+.ck input{width:20px;height:20px;margin:0;flex:none;accent-color:var(--acc);cursor:pointer}
 input[type=range]{width:100%;accent-color:var(--acc);height:28px;margin:0}
 header{padding:30px 0 20px;border-bottom:1px solid var(--line)}
 .brand{font-weight:700;color:var(--acc);margin-bottom:14px}
@@ -92,14 +103,14 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding:20px 0 44px;font
 <p class="note" id="pinfo">These are list-price estimates in USD for US regions. EU regions usually cost more, and the estimates leave out networking, egress and support. Your final price depends on your contract, region and how the platform is used.</p>
 
 <h2>3. About your project</h2>
-<div class="grid">
- <div class="c"><label for="workload">Primary workload focus</label><select id="workload" name="workload_focus" data-k="workload"><option value="bi">BI and SQL analytics</option><option value="mixed" selected>Mixed ETL and analytics</option><option value="eng">Data engineering / Spark</option><option value="ai">AI and machine learning</option></select></div>
- <div class="c"><label for="platform">Current data platform</label><select id="platform" name="current_platform" data-k="platform"><option value="sql">SQL Server (on-premise)</option><option value="oracle">Oracle</option><option value="teradata">Teradata</option><option value="hadoop">Hadoop</option><option value="clouddw">Another cloud warehouse</option><option value="none">None / spreadsheets</option></select></div>
+<div class="grid g4">
+ <div class="c"><label for="workload">Primary workload focus</label><select id="workload" name="workload_focus" data-k="workload"><option value="bi">BI and SQL analytics</option><option value="mixed" selected>Mixed ETL and analytics</option><option value="eng">Data engineering / Spark</option><option value="ai">AI and machine learning</option><option value="other">Other</option></select><div class="oth" id="workload_other_wrap" hidden><label class="sl" for="workload_other">Describe your workload</label><input type="text" id="workload_other" name="workload_other" maxlength="200"></div></div>
+ <fieldset class="c cg"><legend>Main challenges</legend><div class="cks"><label class="ck"><input type="checkbox" name="challenges" value="slow_reports">Slow reports</label><label class="ck"><input type="checkbox" name="challenges" value="high_costs">High costs</label><label class="ck"><input type="checkbox" name="challenges" value="silos">Data in silos</label><label class="ck"><input type="checkbox" name="challenges" value="maintenance">Too much maintenance</label><label class="ck"><input type="checkbox" name="challenges" value="scale">Hard to scale</label><label class="ck"><input type="checkbox" name="challenges" value="security">Security / compliance</label><label class="ck"><input type="checkbox" name="challenges" value="no_ai">No AI / ML capability</label></div><div class="oth" id="challenges_other_wrap"><label class="sl" for="challenges_other">Other challenges (optional)</label><input type="text" id="challenges_other" name="challenges_other" maxlength="200"></div></fieldset>
+ <fieldset class="c cg"><legend>Main data sources</legend><div class="cks"><label class="ck"><input type="checkbox" name="data_sources" value="sqlserver">SQL Server</label><label class="ck"><input type="checkbox" name="data_sources" value="oracle">Oracle</label><label class="ck"><input type="checkbox" name="data_sources" value="otherdb">Other databases</label><label class="ck"><input type="checkbox" name="data_sources" value="erp">ERP (SAP, Dynamics…)</label><label class="ck"><input type="checkbox" name="data_sources" value="crm">CRM (Salesforce, Dynamics…)</label><label class="ck"><input type="checkbox" name="data_sources" value="files">Files / Excel</label><label class="ck"><input type="checkbox" name="data_sources" value="saas">SaaS apps</label><label class="ck"><input type="checkbox" name="data_sources" value="iot">IoT / streaming</label></div><div class="oth" id="data_sources_other_wrap"><label class="sl" for="data_sources_other">Other data sources (optional)</label><input type="text" id="data_sources_other" name="data_sources_other" maxlength="200"></div></fieldset>
+ <div class="c"><label for="biusers">Number of report / BI users</label><select id="biusers" name="bi_users" data-k="biusers"><option value="lt25">Under 25</option><option value="25-100">25–100</option><option value="100-500">100–500</option><option value="gt500">Over 500</option></select></div>
  <div class="c"><label for="cloud">Preferred cloud</label><select id="cloud" name="preferred_cloud" data-k="cloud"><option value="azure">Microsoft Azure</option><option value="aws">AWS</option><option value="gcp">Google Cloud</option><option value="any">Undecided</option></select></div>
- <div class="c"><label for="pbi">Do you use Power BI or Microsoft 365?</label><select id="pbi" name="uses_power_bi" data-k="pbi"><option value="yes">Yes</option><option value="no">No</option></select></div>
- <div class="c"><label for="eu">Must your data stay in the EU?</label><select id="eu" name="data_in_eu" data-k="eu"><option value="yes">Yes</option><option value="no">No</option><option value="unsure">Not sure</option></select></div>
  <div class="c"><label for="golive">Target go-live</label><select id="golive" name="target_go_live" data-k="golive"><option value="3">Within 3 months</option><option value="6" selected>3–6 months</option><option value="12">6–12 months</option><option value="x">Exploring</option></select></div>
- <div class="c full"><label for="notes">Anything else we should know?</label><textarea id="notes" name="notes" data-k="notes" rows="3" placeholder="Key requirements, systems to connect, who will join the meeting"></textarea></div>
+ <div class="c full"><label for="notes">Anything else we should know?</label><textarea id="notes" name="notes" data-k="notes" rows="3" placeholder="Key requirements, what must work in a trial, who will join the meeting"></textarea></div>
 </div>
 
 <section class="send" id="sendbox">
@@ -144,7 +155,7 @@ function calc(){
   const P=[
     {k:'databricks',n:'Databricks',sku:`SQL Serverless · ${z.n} (${z.d} DBU/hr)`,ch:`Compute (${hrs} hrs)`,c:hrs*z.d*R.dbxDbu,s:tb*R.dbxSto,fit:[S.workload==='eng'||S.workload==='ai'?'Strong fit for Spark, data engineering and ML':'Lakehouse with SQL warehouses and Spark in one place','Runs on Azure, AWS and Google Cloud',commit?'Commitment discounts are negotiated with Databricks; list price shown':'']},
     {k:'snowflake',n:'Snowflake',sku:`${z.n} warehouse · ${z.c} credits/hr (${ED[S.edition]})`,ch:`Compute (${hrs} hrs)`,c:hrs*z.c*credit,s:tb*R.snowSto,fit:[S.workload==='bi'?'Strong fit for SQL analytics and BI concurrency':'SQL-first warehouse with low admin effort','Runs on Azure, AWS and Google Cloud',commit?'Capacity discounts are negotiated with Snowflake; list price shown':'']},
-    {k:'fabric',n:'Microsoft Fabric',sku:`F${z.f} capacity (${z.f} CUs)${commit?' · reserved':''}`,ch:commit?'Compute (reserved, 730 hrs)':`Compute (${hrs} hrs, paused otherwise)`,c:(commit?730:hrs)*z.f*R.fabCu*(commit?1-R.fabRes/100:1),s:tb*R.fabSto,fit:[S.pbi==='yes'?'Builds on your existing Power BI / Microsoft 365':'Bundles data engineering, warehouse and Power BI',S.cloud==='aws'||S.cloud==='gcp'?'Runs on Azure':'One capacity for all workloads']}
+    {k:'fabric',n:'Microsoft Fabric',sku:`F${z.f} capacity (${z.f} CUs)${commit?' · reserved':''}`,ch:commit?'Compute (reserved, 730 hrs)':`Compute (${hrs} hrs, paused otherwise)`,c:(commit?730:hrs)*z.f*R.fabCu*(commit?1-R.fabRes/100:1),s:tb*R.fabSto,fit:['Bundles data engineering, warehouse and Power BI',S.cloud==='aws'||S.cloud==='gcp'?'Runs on Azure':'One capacity for all workloads']}
   ];
   const min=Math.min(...P.map(p=>p.c+p.s));
   $('#cards').innerHTML=P.map(p=>{const t=p.c+p.s,low=t===min,pct=t?p.c/t*100:0;
@@ -164,6 +175,9 @@ fetch('prices.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{
 
 
 const msg=(t,bad)=>{const m=$('#msg');m.textContent=t;m.className=bad?'bad':''};
+const ticked=name=>{const a=[...document.querySelectorAll('input[name="'+name+'"]:checked')].map(el=>el.parentElement.textContent.trim()),o=$('#'+name+'_other').value.trim();if(o)a.push('Other: '+o);return a.join(', ')||'—'};
+const showOther=()=>{const on=$('#workload').value==='other';$('#workload_other_wrap').hidden=!on;return on};showOther();
+$('#workload').addEventListener('change',()=>{if(showOther())$('#workload_other').focus()});
 const opt=id=>{const el=$('#'+id);return el.options?el.options[el.selectedIndex].text:el.value};
 function summary(){
   const P=calc(),v=id=>$('#'+id).value.trim();
@@ -189,11 +203,11 @@ function summary(){
     'Lowest estimate: '+low.n,
     '',
     'PROJECT',
-    'Workload focus: '+opt('workload'),
-    'Current platform: '+opt('platform'),
+    'Workload focus: '+(S.workload==='other'?'Other: '+(v('workload_other')||'—'):opt('workload')),
+    'Main challenges: '+ticked('challenges'),
+    'Main data sources: '+ticked('data_sources'),
+    'Report / BI users: '+opt('biusers'),
     'Preferred cloud: '+opt('cloud'),
-    'Power BI / Microsoft 365: '+opt('pbi'),
-    'Data must stay in the EU: '+opt('eu'),
     'Target go-live: '+opt('golive'),
     'Notes: '+(v('notes')||'—'),
   ].join('\n');
