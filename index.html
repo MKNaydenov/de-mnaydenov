@@ -179,38 +179,60 @@ const ticked=name=>{const a=[...document.querySelectorAll('input[name="'+name+'"
 const showOther=()=>{const on=$('#workload').value==='other';$('#workload_other_wrap').hidden=!on;return on};showOther();
 $('#workload').addEventListener('change',()=>{if(showOther())$('#workload_other').focus()});
 const opt=id=>{const el=$('#'+id);return el.options?el.options[el.selectedIndex].text:el.value};
+const v=id=>$('#'+id).value.trim();
+const contactRows=()=>[['Name',v('name')||'—'],['Company',v('company')||'—'],['Email',v('email')||'—'],['Phone',v('phone')||'—']];
+const workloadRows=()=>[['Storage',S.storage+' TB'],['Compute',S.hours+' hrs/day, '+opt('days')],['Environment',opt('size')],['Governance',opt('edition')],['Purchasing',opt('buy')]];
+const projectRows=()=>[
+  ['Workload focus',S.workload==='other'?'Other: '+(v('workload_other')||'—'):opt('workload')],
+  ['Main challenges',ticked('challenges')],
+  ['Main data sources',ticked('data_sources')],
+  ['Report / BI users',opt('biusers')],
+  ['Preferred cloud',opt('cloud')],
+  ['Target go-live',opt('golive')],
+  ['Notes',v('notes')||'—'],
+];
+const lowest=P=>P.reduce((a,b)=>a.c+a.s<=b.c+b.s?a:b);
+const line=([l,x])=>l+': '+x;
 function summary(){
-  const P=calc(),v=id=>$('#'+id).value.trim();
-  const low=P.reduce((a,b)=>a.c+a.s<=b.c+b.s?a:b);
+  const P=calc(),low=lowest(P);
   return [
     'Data platform cost estimate',
     '',
     'CONTACT',
-    'Name: '+(v('name')||'—'),
-    'Company: '+(v('company')||'—'),
-    'Email: '+(v('email')||'—'),
-    'Phone: '+(v('phone')||'—'),
+    ...contactRows().map(line),
     '',
     'WORKLOAD',
-    'Storage: '+S.storage+' TB',
-    'Compute: '+S.hours+' hrs/day, '+opt('days'),
-    'Environment: '+opt('size'),
-    'Governance: '+opt('edition'),
-    'Purchasing: '+opt('buy'),
+    ...workloadRows().map(line),
     '',
     'ESTIMATED MONTHLY COST (list prices as of '+PV+')',
     ...P.map(p=>p.n+': '+usd(p.c+p.s)+'/mo (compute '+usd(p.c)+', storage '+usd(p.s)+')'),
     'Lowest estimate: '+low.n,
     '',
     'PROJECT',
-    'Workload focus: '+(S.workload==='other'?'Other: '+(v('workload_other')||'—'):opt('workload')),
-    'Main challenges: '+ticked('challenges'),
-    'Main data sources: '+ticked('data_sources'),
-    'Report / BI users: '+opt('biusers'),
-    'Preferred cloud: '+opt('cloud'),
-    'Target go-live: '+opt('golive'),
-    'Notes: '+(v('notes')||'—'),
+    ...projectRows().map(line),
   ].join('\n');
+}
+// Rich-text summary for pasting into Outlook, Gmail, Word and Teams: inline styles only, every value escaped.
+function summaryHtml(){
+  const P=calc(),low=lowest(P);
+  const F='font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#1f2937';
+  const TB='border-collapse:collapse;margin:0 0 6px;'+F;
+  const TD='border:1px solid #d1d5db;padding:6px 10px;text-align:left;vertical-align:top';
+  const TH=TD+';background:#f3f4f6;font-weight:bold';
+  const H2='font-family:Arial,Helvetica,sans-serif;font-size:16px;color:#2563eb;margin:20px 0 8px';
+  const cell=x=>esc(x).replace(/\r?\n/g,'<br>');
+  const pairs=rows=>`<table style="${TB}">${rows.map(([l,x])=>`<tr><th style="${TH};width:170px">${esc(l)}</th><td style="${TD}">${cell(x)}</td></tr>`).join('')}</table>`;
+  const cost=P.map(p=>{const t=p.c+p.s,lo=p===low,st=lo?';font-weight:bold;color:#15803d':'';
+    return `<tr><td style="${TD+st}">${esc(p.n)}${lo?' (lowest)':''}</td><td style="${TD+st};text-align:right">${usd(t)}</td><td style="${TD+st};text-align:right">${usd(t*12)}</td></tr>`}).join('');
+  return `<div style="${F}">`
+    +`<h1 style="font-family:Arial,Helvetica,sans-serif;font-size:20px;color:#2563eb;margin:0 0 4px">Data platform cost estimate</h1>`
+    +`<p style="${F};color:#6b7280;margin:0 0 8px">${esc(SETTINGS.company)}</p>`
+    +`<h2 style="${H2}">Contact</h2>${pairs(contactRows())}`
+    +`<h2 style="${H2}">Estimated cost</h2><table style="${TB}"><tr><th style="${TH}">Platform</th><th style="${TH};text-align:right">Monthly</th><th style="${TH};text-align:right">Yearly</th></tr>${cost}</table>`
+    +`<p style="${F};color:#6b7280;font-size:12px;margin:4px 0 0">List prices as of ${esc(PV)}</p>`
+    +`<h2 style="${H2}">Workload</h2>${pairs(workloadRows())}`
+    +`<h2 style="${H2}">Project</h2>${pairs(projectRows())}`
+    +`</div>`;
 }
 $('#f').addEventListener('submit',e=>{
   e.preventDefault();
@@ -224,8 +246,16 @@ $('#f').addEventListener('submit',e=>{
 });
 $('#copy').onclick=async()=>{
   const t=summary(),out=$('#out');out.value=t;
-  try{await navigator.clipboard.writeText(t);msg('Summary copied. Paste it into an email to '+SETTINGS.salesEmail+'.')}
-  catch(e){out.style.display='block';out.select();msg('Select the text below and copy it.')}
+  const done='Summary copied, paste it into an email or document.';
+  try{
+    if(!window.ClipboardItem||!navigator.clipboard||!navigator.clipboard.write)throw new Error('no rich copy');
+    const h='<meta charset="utf-8">'+summaryHtml();
+    await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([h],{type:'text/html'}),'text/plain':new Blob([t],{type:'text/plain'})})]);
+    msg(done);
+  }catch(e){
+    try{await navigator.clipboard.writeText(t);msg(done)}
+    catch(e2){out.style.display='block';out.select();msg('Select the text below and copy it.')}
+  }
 };
 $('#print').onclick=()=>window.print();
 }
