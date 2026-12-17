@@ -1,6 +1,6 @@
 name: Update prices
 
-# Runs on the 1st of every month, and whenever someone clicks
+# Runs automatically on the 1st of every month, and whenever someone clicks
 # "Run workflow" on the Actions tab of this repository.
 on:
   schedule:
@@ -8,31 +8,42 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: write   # to save the updated prices.json
+  issues: write     # to open the Snowflake reminder
 
 jobs:
-  check:
+  update:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
 
-      - name: Check Azure prices
+      - name: Check vendor prices (Azure Retail Prices API)
         id: check
-        run: python scripts/update_prices.py
+        run: |
+          python scripts/update_prices.py
+          cat price-check-summary.md >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Open a pull request with the new prices
+      - name: Save new prices (GitHub Pages republishes automatically)
         if: steps.check.outputs.changed == 'true'
-        uses: peter-evans/create-pull-request@v7
-        with:
-          branch: price-update
-          delete-branch: true
-          add-paths: public/prices.json
-          commit-message: "Update prices from Azure Retail Prices API"
-          title: "Price update for review"
-          body-path: price-check-summary.md
-          labels: prices
+        run: |
+          git config user.name "price-update-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add prices.json
+          git commit -m "Automatic price update $(date -u +%Y-%m-%d)"
+          git push
+
+      - name: Twice a year, remind the team to check Snowflake prices
+        if: github.event_name == 'schedule' && (github.event.schedule == '17 5 1 * *')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          month=$(date -u +%m)
+          if [ "$month" = "01" ] || [ "$month" = "07" ]; then
+            gh issue create \
+              --title "Check Snowflake prices ($(date -u +%B\ %Y))" \
+              --body "Snowflake publishes no price API, so its prices can't be updated automatically. Compare snowStd, snowEnt, snowBc and snowSto in prices.json with https://www.snowflake.com/pricing/ (AWS US East). If they changed, edit prices.json on GitHub (pencil icon), update \"updated\" to today's date and commit. Close this issue when done."
+          fi

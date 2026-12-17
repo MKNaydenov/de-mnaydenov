@@ -1,4 +1,0 @@
-# Netlify settings: publish only the public folder, no build step.
-[build]
-  publish = "public"
-  command = ""

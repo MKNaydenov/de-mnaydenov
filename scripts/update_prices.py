@@ -11,7 +11,7 @@ pull request reminds you to check https://www.snowflake.com/pricing/ by hand.
 
 Every value found is checked against a sensible range. A value outside the
 range, or one that could not be found, is reported and NOT written. The script
-only edits prices.json; a person reviews and merges the pull request.
+only edits prices.json; the GitHub workflow saves it and GitHub Pages republishes.
 
 Uses only the Python standard library. Run locally with:
     python scripts/update_prices.py
@@ -20,7 +20,7 @@ import datetime, json, os, re, statistics, sys, urllib.parse, urllib.request
 
 API = "https://prices.azure.com/api/retail/prices"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PRICES = os.path.join(ROOT, "public", "prices.json")
+PRICES = os.path.join(ROOT, "prices.json")
 SUMMARY = os.path.join(ROOT, "price-check-summary.md")
 
 # Regions used for the estimates. Change them here if you want EU prices,
@@ -169,8 +169,8 @@ def main(fetch=query, today=None):
         lines += ["### Notes", "", *[f"- {n}" for n in notes], ""]
     lines += ["### Check by hand", "",
               "- Snowflake has no price API. Compare `snowStd`, `snowEnt`, `snowBc` and `snowSto` with "
-              "https://www.snowflake.com/pricing/ (AWS US East) and edit them in this pull request if needed.",
-              "- Negotiated discounts (`dbxDisc`, `snowDisc`) are never changed automatically.", ""]
+              "https://www.snowflake.com/pricing/ (AWS US East) and edit prices.json on GitHub if needed.",
+              "- Only official vendor list prices are used.", ""]
     with open(SUMMARY, "w", encoding="utf-8") as f:
         f.write("\n".join(lines))
 
