@@ -61,7 +61,7 @@ page holds them as one array, `DQ` (`id`, `scope`, `level`, `type`,
 - **D8, quick cost estimate:** the former technical view's 6 workload inputs
   and 3 cost cards, moved unchanged (`calc()`, ids `storage`, `hours`, `days`,
   `size`, `edition`, `buy`, `cards`), shown for Data Platform at Extended and
-  Deep Dive.
+  Deep Dive, followed by "Learn more" links to official vendor pricing pages.
 - **Progress:** "N of M answered"; D8 always counts as answered.
 - **Summary and export:** scope and level first, then contact, then each shown
   section with the shown questions as "D10. Question" (unanswered: "—"). The
