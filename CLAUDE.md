@@ -29,9 +29,24 @@ use the shared `sendBox()` function.
 
 ## Running cost estimator
 
-`estCalc()` computes it and `renderEst()` draws the cards. Prices come only
-from `prices.json`; every other number is an input or an assumption, and the
-page and exports say so. It doesn't change the technical view's `calc()`.
+`estCalc(inputs)` computes one scenario, `estAll()` computes low, expected and
+high, and `renderEst()` draws the cards. Prices come only from `prices.json`;
+every other number is an input or an assumption, and the page and exports say
+so. It doesn't change the technical view's `calc()`.
+
+- **Profiles** (`PROFILES`, fields in `PF`): Small, Medium (default) and
+  Enterprise, each with a low and a high value for initial raw data, new raw
+  data per month, Bronze history, refresh frequency, ETL size, developers, BI
+  users, environments and Time Travel days. The low/high values are editable
+  in Advanced assumptions (for this visit only).
+- **Choosing a profile** fills those inputs with the expected value: the middle
+  of the range, rounded to the input's step; with two options, the first. Other
+  inputs are left as they are. Changing any input in the cards shows "Custom"
+  on the profile; clicking the profile again resets its inputs.
+- **Range:** Expected = the form's inputs. Low and High = the same inputs with
+  every profile field at its low or high value. Cards show Expected per month
+  and per year, the range, and a range bar (one scale for all three cards). The
+  "lowest estimated cost" badge uses Expected.
 
 - **Storage (TB, after compression):** Bronze = (initial raw + new raw per
   month × months kept) ÷ compression. Silver and Gold = initial raw ÷
@@ -60,8 +75,10 @@ page and exports say so. It doesn't change the technical view's `calc()`.
   their % of PROD compute and of PROD storage (defaults 25/25 and 10/20).
 - **Storage cost:** (data + time travel + Fail-safe) × `dbxSto`, `snowSto` or
   `fabSto`, per environment.
-- **Export sections:** Inputs, Assumptions, Results per platform and Breakdown
-  (a grid: one row per item, one column per platform).
+- **Export sections:** Inputs (with the profile), Profile ranges (Low |
+  Expected | High), Assumptions, Results per platform (Expected), Cost range
+  (low, expected and high per month and per year) and Breakdown (every item for
+  Low, Expected and High, one column per platform).
 
 
 ## Export
@@ -89,7 +106,8 @@ by `exportPanel()`) that opens an inline panel: which sections to include, and t
     email.
   - Prices are loaded from `prices.json`. `FALLBACK_PRICES` in `index.html` is
     used only when that file can't be loaded, e.g. when the page is opened by
-    double-click.
+    double-click. The update script keeps it equal to `prices.json`; don't
+    edit it by hand.
 - `prices.json`: current vendor list prices (USD).
   - Keys: `dbxDbu`, `dbxSto`, `snowStd`, `snowEnt`, `snowBc`, `snowSto`,
     `fabCu`, `fabRes`, `fabSto`.
@@ -99,11 +117,14 @@ by `exportPanel()`) that opens an inline panel: which sections to include, and t
   - Covers Fabric CU-hour, the Fabric reservation discount, OneLake, Databricks
     Premium Serverless SQL DBU and ADLS Gen2 hot storage.
   - Values outside a sanity range are never applied.
+  - Then copies all prices and `updated` from `prices.json` into the
+    `FALLBACK_PRICES` line of `index.html` (every run, so hand edits to
+    Snowflake prices are copied too).
   - Uses only the Python standard library.
 - `.github/workflows/update-prices.yml`: runs the script on the 1st of every
   month, or manually from Actions.
-  - Commits `prices.json` directly when prices change; GitHub Pages then
-    republishes.
+  - Commits `prices.json` and `index.html` directly when either changes;
+    GitHub Pages then republishes.
   - In January and July it opens an issue reminding us to check Snowflake.
 
 ## Rules

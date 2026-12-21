@@ -11,7 +11,9 @@ pull request reminds you to check https://www.snowflake.com/pricing/ by hand.
 
 Every value found is checked against a sensible range. A value outside the
 range, or one that could not be found, is reported and NOT written. The script
-only edits prices.json; the GitHub workflow saves it and GitHub Pages republishes.
+edits prices.json, then copies its prices into FALLBACK_PRICES in index.html
+(used when prices.json can't be loaded), so the two always match. The GitHub
+workflow saves both files and GitHub Pages republishes.
 
 Uses only the Python standard library. Run locally with:
     python scripts/update_prices.py
@@ -21,6 +23,8 @@ import datetime, json, os, re, statistics, sys, urllib.parse, urllib.request
 API = "https://prices.azure.com/api/retail/prices"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PRICES = os.path.join(ROOT, "prices.json")
+PAGE = os.path.join(ROOT, "index.html")
+FALLBACK_LINE = re.compile(r"^const FALLBACK_PRICES = \{.*\};", re.M)
 SUMMARY = os.path.join(ROOT, "price-check-summary.md")
 
 # Regions used for the estimates. Change them here if you want EU prices,
@@ -142,7 +146,26 @@ def storage(found, notes, fetch=query):
         notes.append("ADLS Gen2 hot storage price not found.")
 
 
-def main(fetch=query, today=None):
+def sync_fallback(cur, notes, page=PAGE):
+    """Copy the prices from prices.json into FALLBACK_PRICES in index.html.
+    Runs every time, so hand edits to prices.json (Snowflake) are copied too.
+    Returns True if index.html changed."""
+    rates = ",".join(f"{k}:{json.dumps(v)}" for k, v in cur["rates"].items())
+    line = f'const FALLBACK_PRICES = {{updated:{json.dumps(cur["updated"])},rates:{{{rates}}}}};'
+    with open(page, encoding="utf-8", newline="") as f:
+        html = f.read()
+    found = FALLBACK_LINE.findall(html)
+    if len(found) != 1:
+        notes.append("FALLBACK_PRICES line not found in index.html (or found more than once), so it was not updated.")
+        return False
+    if found[0] == line:
+        return False
+    with open(page, "w", encoding="utf-8", newline="") as f:
+        f.write(FALLBACK_LINE.sub(lambda m: line, html, count=1))
+    return True
+
+
+def main(fetch=query, today=None, page=PAGE):
     with open(PRICES, encoding="utf-8") as f:
         cur = json.load(f)
     rates = cur["rates"]
@@ -164,11 +187,16 @@ def main(fetch=query, today=None):
             rates[k] = v
 
     today = today or datetime.date.today().isoformat()
+    if changed:
+        cur["updated"] = today
+    page_changed = sync_fallback(cur, notes, page)
     lines = [f"Automatic price check, {today}. Source: Azure Retail Prices API (prices.azure.com).", ""]
     if changed:
         lines += ["### Prices that changed", "", "| Price | Before | Now |", "|---|---|---|", *changed, ""]
     else:
         lines += ["No Azure-based prices changed.", ""]
+    if page_changed:
+        lines += ["FALLBACK_PRICES in index.html updated to match prices.json.", ""]
     if rejected:
         lines += ["### Values that looked wrong (not applied)", "", "| Price | Current | Found | Why |", "|---|---|---|---|", *rejected, ""]
     if notes:
@@ -181,16 +209,15 @@ def main(fetch=query, today=None):
         f.write("\n".join(lines))
 
     if changed:
-        cur["updated"] = today
         with open(PRICES, "w", encoding="utf-8") as f:
             json.dump(cur, f, indent=2)
             f.write("\n")
     print("\n".join(lines))
-    # Tell the workflow whether to open a pull request.
+    # Tell the workflow whether there is anything to commit.
     out = os.environ.get("GITHUB_OUTPUT")
     if out:
         with open(out, "a") as f:
-            f.write(f"changed={'true' if changed else 'false'}\n")
+            f.write(f"changed={'true' if changed or page_changed else 'false'}\n")
     return changed, rejected, notes
 
 
