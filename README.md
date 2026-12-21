@@ -63,10 +63,15 @@ prices from these sources, then set `ingestionUpdated` to today's date:
 | Fivetran MAR tiers per connection (Standard, Enterprise, Business Critical) | `fivetranTiers`, `fivetranPlan` | Fivetran Service Consumption Table v11, 1 Nov 2026 (verify): https://www.fivetran.com/legal/service-consumption-table |
 | Airbyte plan, included credits and credit price | `airbyteBase`, `airbyteIncludedCredits`, `airbyteCreditPrice` | https://airbyte.com/pricing |
 | Airbyte credits per million API rows and per GB | `airbyteCreditsPerMRowsApi`, `airbyteCreditsPerGbDb`, `airbyteCreditsPerGbFiles` | https://docs.airbyte.com/platform/cloud/managing-airbyte-cloud/manage-credits |
-| Snowflake Openflow credits per vCPU-hour | `openflowCreditsPerVcpuHour` | Snowflake Service Consumption Table, Table 1(g): https://www.snowflake.com/legal-files/CreditConsumptionTable.pdf, and https://docs.snowflake.com/en/user-guide/data-integration/openflow/cost |
+| Snowflake Openflow credits per vCPU-hour (BYOC deployment) | `openflowCreditsPerVcpuHour` | Snowflake Service Consumption Table, Table 1(h) "Table for Snowflake Openflow": https://www.snowflake.com/legal-files/CreditConsumptionTable.pdf, and https://docs.snowflake.com/en/user-guide/data-integration/openflow/cost |
+| AWS EC2 on-demand prices for Openflow BYOC infrastructure (Linux, us-east-1) | `awsEc2Hour`, `awsEc2Source`, `awsEc2Date` | https://aws.amazon.com/ec2/pricing/on-demand/ |
+| EC2 instance types Openflow BYOC uses (management node and runtime sizes) | `openflowByocInstances` | https://docs.snowflake.com/en/user-guide/data-integration/openflow/cost-byoc |
+| Azure VM for a self-hosted integration runtime (D4s v5 Windows, East US) | `adfShirVmHour`, `adfShirVmSource` | Azure Retail Prices API, https://azure.microsoft.com/pricing/details/virtual-machines/windows/ |
 
-`openflowCreditsPerVcpuHour` is empty (`null`) for now, so the page shows
-"Rate needed" for Openflow. Fill it in to include Openflow in the comparison.
+`openflowCreditsPerVcpuHour` is the BYOC price, 0.0225 credits per vCPU-hour
+(table effective 18 December 2026). A Snowflake-hosted (SPCS) Openflow runtime
+is billed per instance instead (Table 1(f)) and isn't estimated on the page. If
+the value is set to `null`, the page shows "Rate needed" for Openflow.
 
 If you change these prices, also change `FALLBACK_INGESTION` near the top of
 `index.html`, which the page uses when `prices.json` can't be loaded.

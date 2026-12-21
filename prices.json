@@ -156,7 +156,24 @@
     "airbyteCreditsPerMRowsApi": 6,
     "airbyteCreditsPerGbDb": 4,
     "airbyteCreditsPerGbFiles": 4,
-    "openflowCreditsPerVcpuHour": null
+    "openflowCreditsPerVcpuHour": 0.0225,
+    "adfShirVmHour": 0.376,
+    "adfShirVmSource": "Azure Retail Prices API: Standard_D4s_v5 Windows (4 vCPU), East US, pay-as-you-go, checked 2026-12-21",
+    "awsEc2Hour": {
+      "m7i.xlarge": 0.2016,
+      "m7i.2xlarge": 0.4032,
+      "m7i.4xlarge": 0.8064,
+      "m7i.8xlarge": 1.6128
+    },
+    "awsEc2Source": "AWS EC2 On-Demand pricing, Linux, US East (N. Virginia) us-east-1; AWS price list published 2026-12-19",
+    "awsEc2Date": "2026-12-21",
+    "openflowByocInstances": {
+      "mgmt": "m7i.2xlarge",
+      "s": "m7i.xlarge",
+      "m": "m7i.4xlarge",
+      "l": "m7i.8xlarge"
+    },
+    "openflowSource": "Snowflake Service Consumption Table effective 2026-12-18, Table 1(h): Openflow BYOC 0.0225 Platform Credits per vCPU per hour"
   },
   "ingestionUpdated": "2026-12-21"
 }

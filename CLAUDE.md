@@ -91,8 +91,10 @@ Compares Azure Data Factory, Fivetran, Airbyte and Snowflake Openflow.
 `ingCalc(inputs)` computes one scenario, `ingAll()` low, expected and high, and
 `renderIng()` draws the cards. It uses the same profile pattern as the running
 cost estimator (`IPROFILES`, fields in `IPF`): Small, Medium (default) and
-Enterprise set database, SaaS/API and file connections, changed rows per month
-and sync frequency.
+Enterprise set database, SaaS/API and file connections, changed rows per month,
+sync frequency and the Openflow runtime (size, nodes, hours a day: Small 1 vCPU,
+1 node, 8–24 h; Medium 4 vCPU, 1–2 nodes, 24 h; Enterprise 8 vCPU, 2–4 nodes,
+24 h). Breakdown lines show cents below $10.
 
 - **Prices:** the `ingestion` section of `prices.json`, read by `loadIng()`,
   with `FALLBACK_INGESTION` in `index.html` when the file can't be loaded (keep
@@ -103,7 +105,10 @@ and sync frequency.
   that don't add up to 100% are scaled.
 - **Azure Data Factory:** pipeline runs = connections × runs a day (1 / 4 / 24
   / 96) × active days. Cost = runs × activity runs per run ÷ 1,000 ×
-  `adfRunsPer1000` + runs × copy minutes ÷ 60 × DIUs × `adfDiuHour`.
+  `adfRunsPer1000` + runs × copy minutes ÷ 60 × DIUs × `adfDiuHour`. With
+  "Sources on-premises" = Yes, add an always-on self-hosted integration runtime
+  VM: 730 × `adfShirVmHour` (4-vCPU Windows, D4s v5, East US), or the user's
+  own monthly value.
 - **Fivetran:** for each type, connections × `tierCost(MAR per connection)`,
   where MAR per connection = the type's rows ÷ its connections, on the chosen
   plan's tiers (`base + perM × (MAR − fromM)`). Frequency doesn't change MAR. A
@@ -113,8 +118,13 @@ and sync frequency.
   × credit price.
 - **Snowflake Openflow:** vCPU (1 / 4 / 8) × nodes × hours a day × days ×
   `openflowCreditsPerVcpuHour` × the edition's credit price + BYOC
-  infrastructure. While the rate is null the card says "Rate needed" and is left
-  out of the comparison.
+  infrastructure. Infrastructure, unless the user enters a value: 730 ×
+  the management node's hourly price (`openflowByocInstances.mgmt`, m7i.2xlarge)
+  + the runtime size's EC2 hourly price (m7i.xlarge / m7i.4xlarge /
+  m7i.8xlarge) × nodes × hours a day × days, from `awsEc2Hour`. This is BYOC
+  pricing; a Snowflake-hosted (SPCS) runtime is
+  billed per instance (Table 1(f)) and isn't estimated. If the rate is null the
+  card says "Rate needed" and is left out of the comparison.
 - **Initial load (one-off, not in the monthly total):** Fivetran $0 (initial
   syncs are free MAR); Airbyte = credits for the GB, split by the shares (API
   rows = GB ÷ row size), before included credits; ADF and Openflow not
@@ -164,8 +174,14 @@ by `exportPanel()`) that opens an inline panel: which sections to include, and t
       `airbyteIncludedCredits`, `airbyteCreditPrice`,
       `airbyteCreditsPerMRowsApi`, `airbyteCreditsPerGbDb`,
       `airbyteCreditsPerGbFiles` (Airbyte pricing page and credit table) and
-      `openflowCreditsPerVcpuHour` (null until filled from Snowflake's Service
-      Consumption Table, Table 1(g)).
+      `openflowCreditsPerVcpuHour` (0.0225: Openflow BYOC deployment, Snowflake
+      Service Consumption Table effective 18 Dec 2026, Table 1(h);
+      `openflowSource`).
+    - Also by hand (assumptions' price inputs): `adfShirVmHour` (Azure Retail
+      Prices API, D4s v5 Windows, East US; `adfShirVmSource`), `awsEc2Hour`
+      (AWS on-demand Linux, us-east-1, for m7i.xlarge, 2xlarge, 4xlarge and
+      8xlarge; `awsEc2Source`, `awsEc2Date`) and `openflowByocInstances` (the
+      EC2 types in Snowflake's Openflow BYOC docs).
   - `ingestionUpdated`: the date the hand-entered ingestion prices were last
     checked, `YYYY-MM-DD`.
   - `updated`: the date of the last change, `YYYY-MM-DD`.
