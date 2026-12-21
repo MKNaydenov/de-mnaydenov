@@ -1,9 +1,44 @@
 # Project: data platform cost estimate
 
-A one-page questionnaire. Visitors answer questions about their data workload
-and see an estimated monthly cost for Databricks, Snowflake and Microsoft
-Fabric. They can then email their answers to us. It's hosted on GitHub Pages
-from this public repository.
+A one-page site that prepares visitors for our first meeting. They choose a
+technical or a business questionnaire, answer it, and email their answers to
+us. The technical one also shows an estimated monthly cost for Databricks,
+Snowflake and Microsoft Fabric. It's hosted on GitHub Pages from this public
+repository.
+
+## Views
+
+`index.html` holds three views, switched with the URL hash. Each has a heading
+block in `<header>` and a content block in `<main>`, marked `data-view`; the
+`route()` function at the end of the script shows one and hides the others.
+
+- **Landing** (no hash): two cards linking to the questionnaires.
+- **Technical** (`#technical`): workload questions, cost cards, "About your
+  project" and a send box. Email subject: "Cost estimate: [company]".
+- **Business** (`#business`): plain-language questions, no cost cards. Its
+  fields and send box use ids starting with `b_`, and its summary
+  (`businessSummary()` / `businessHtml()`) contains only business answers.
+  Email subject: "Business questionnaire: [company]".
+
+Each view has its own form, so answers are kept when switching. Both send boxes
+use the shared `sendBox()` function.
+
+## Export
+
+Each send box has an **Export** button (added by `exportPanel()`) that opens an
+inline panel: which sections to include, and the format.
+
+- Sections are listed per view in `EXPORTS`; all three formats are built from
+  the same list. Notes are their own section.
+- **Excel (.xlsx):** built with ExcelJS, loaded only on the first Excel
+  download. A "Summary" sheet, then one sheet per section (Question | Answer;
+  "Prices used" has Price | Value | Region | Source).
+- **PDF:** the chosen sections as the Copy summary tables, put in `#printout`
+  and printed on their own (`body.exporting` print CSS).
+- **CSV:** Section, Question, Answer, UTF-8 with BOM. Answers that start like a
+  formula get a leading apostrophe.
+- File name: "[Company] - Cost estimate - YYYY-MM-DD" or "[Company] - Business
+  questionnaire - YYYY-MM-DD", "Draft" without a company.
 
 ## Files
 
@@ -46,7 +81,10 @@ from this public repository.
   - Fabric pay-as-you-go is billed for active hours only. A Fabric reservation
     is billed for 730 hours/month.
 - **Keep the page as one self-contained `index.html`.** No build step, no
-  frameworks. External resources: Google Fonts only.
+  frameworks. External resources: Google Fonts, plus ExcelJS 4.4.0 from
+  cdnjs, loaded only when someone downloads an Excel export and checked with
+  its published integrity hash (`EXCELJS` in the script). Change the URL and
+  the hash together.
 - **Insert user-entered values as text**, never as HTML.
 - **After changing `index.html`, check the page in Live Preview** (right-click
   `index.html` → Show Preview).

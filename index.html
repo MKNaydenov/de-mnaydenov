@@ -16,7 +16,7 @@ const SETTINGS = {
 const FALLBACK_PRICES = {updated:"2026-12-16",rates:{dbxDbu:0.70,dbxSto:23,snowStd:2,snowEnt:3,snowBc:4,snowSto:23,fabCu:0.18,fabRes:41,fabSto:23}};
 </script><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Data platform cost estimate</title>
-<meta name="description" content="Answer a few questions about your data workload and compare estimated monthly costs for Databricks, Snowflake and Microsoft Fabric.">
+<meta name="description" content="Prepare for our first meeting: a technical questionnaire with a cost estimate for Databricks, Snowflake and Microsoft Fabric, or a short business questionnaire.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -79,6 +79,18 @@ header h1{font-size:clamp(30px,5vw,44px);letter-spacing:-.02em}
 .done{padding:18px;border-radius:10px;background:var(--okbg);border:1px solid var(--ok)}
 .hp{position:absolute;left:-9999px}
 footer a,.how a,.learn a,.prices a{color:var(--acc)}
+/* Views: landing (no hash), #technical, #business. */
+[hidden]{display:none!important}
+[tabindex="-1"]:focus{outline:none}
+.back{display:inline-flex;align-items:center;min-height:44px;margin:-12px 0 2px;color:var(--acc);font-weight:500;text-decoration:none}.back:hover{text-decoration:underline}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:34px}
+@media (max-width:640px){.choices{grid-template-columns:1fr}}
+.choice{display:flex;flex-direction:column;gap:10px;min-height:190px;padding:26px 24px;background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--ink);text-decoration:none}
+.choice:hover{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 5%,var(--card))}
+.choice h2{margin:0;font-size:22px;color:var(--ink)}
+.choice p{margin:0;color:var(--mut)}
+.choice .go{margin-top:auto;color:var(--acc);font-weight:500}
+.sub.pre-send{max-width:70ch;margin:34px 0 0}.pre-send+.send{margin-top:14px}
 .prices{margin-top:16px}
 .prices summary{list-style:none;display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;min-height:48px;padding:14px 18px;background:var(--pan);border:1px solid var(--acc);border-radius:12px;color:var(--acc);font-size:16px;font-weight:500;line-height:1.25;cursor:pointer}
 .prices summary::-webkit-details-marker{display:none}
@@ -98,16 +110,40 @@ footer a,.how a,.learn a,.prices a{color:var(--acc)}
 .learn li{font-size:14px}.learn li span{display:block;color:var(--mut);font-size:13px}
 footer{border-top:1px solid var(--line);margin-top:40px;padding:20px 0 44px;font-size:13px;color:var(--mut)}
 @media print{.send,.hp,footer{display:none}input[type=range]{display:none}.c,.pc{break-inside:avoid}}
+/* Export panel (Excel, PDF, CSV) under the send box buttons. */
+.xp{margin-top:14px;background:var(--pan)}
+.xp fieldset{border:0;padding:0;margin:0 0 12px;min-width:0}
+.xp legend{float:left;width:100%;padding:0;font-weight:500;margin-bottom:4px}
+@media (min-width:641px){.xp .cks{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.xp .xpf{grid-template-columns:repeat(3,max-content)!important;column-gap:28px}
+.xpa{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:6px}
+button.lnk{background:none;border:0;padding:0 8px;color:var(--acc);text-decoration:underline}
+.xpm{margin:10px 0 0;font-size:14px}.xpm.bad{color:var(--bad)}
+/* PDF export: only #printout is printed while body has the "exporting" class. */
+#printout{display:none}
+@media print{body.exporting>*:not(#printout){display:none!important}body.exporting #printout{display:block!important}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 
 <header><div class="w">
 <div class="brand" id="brand">Your Company</div>
-<h1>Data platform cost estimate</h1>
-<p class="sub">Answer a few questions about your data workload. You'll see an estimated monthly cost for three leading platforms, and you can email the answers to our team before our first meeting.</p>
+<div data-view="landing"><h1 tabindex="-1">Let's prepare for our first meeting</h1>
+<p class="sub">Choose the questionnaire that fits you best. It takes about 5 minutes.</p></div>
+<div data-view="technical" hidden><a class="back" href="#">← Back</a><h1 tabindex="-1">Data platform cost estimate</h1>
+<p class="sub">Answer a few questions about your data workload. You'll see an estimated monthly cost for three leading platforms, and you can email the answers to our team before our first meeting.</p></div>
+<div data-view="business" hidden><a class="back" href="#">← Back</a><h1 tabindex="-1">Business questionnaire</h1>
+<p class="sub">No technical knowledge needed. Answer as best you can — rough answers are fine.</p></div>
 </div></header>
 
 <main class="w">
+<div data-view="landing">
+<div class="choices">
+ <a class="choice" href="#technical"><h2>Technical questionnaire</h2><p>For IT and data teams. Includes a cost estimate for Databricks, Snowflake and Microsoft Fabric.</p><span class="go" aria-hidden="true">Start →</span></a>
+ <a class="choice" href="#business"><h2>Business questionnaire</h2><p>For managers and business users. No technical knowledge needed.</p><span class="go" aria-hidden="true">Start →</span></a>
+</div>
+</div>
+
+<div data-view="technical" hidden>
 <form id="f" novalidate>
 
 <h2>1. Your workload</h2>
@@ -141,7 +177,6 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding:20px 0 44px;font
  <fieldset class="c cg" aria-describedby="data_sources_hint"><legend>Main data sources</legend><p class="hint" id="data_sources_hint">The systems your data comes from. Tick all that apply.</p><div class="cks"><label class="ck"><input type="checkbox" name="data_sources" value="sqlserver">SQL Server</label><label class="ck"><input type="checkbox" name="data_sources" value="oracle">Oracle</label><label class="ck"><input type="checkbox" name="data_sources" value="otherdb">Other databases</label><label class="ck"><input type="checkbox" name="data_sources" value="erp">ERP (SAP, Dynamics…)</label><label class="ck"><input type="checkbox" name="data_sources" value="crm">CRM (Salesforce, Dynamics…)</label><label class="ck"><input type="checkbox" name="data_sources" value="files">Files / Excel</label><label class="ck"><input type="checkbox" name="data_sources" value="saas">SaaS apps</label><label class="ck"><input type="checkbox" name="data_sources" value="iot">IoT / streaming</label></div><div class="oth" id="data_sources_other_wrap"><label class="sl" for="data_sources_other">Other data sources (optional)</label><textarea class="grow" id="data_sources_other" name="data_sources_other" rows="2" maxlength="200" aria-describedby="data_sources_other_cnt"></textarea><p class="cnt" id="data_sources_other_cnt">0 / 200</p></div></fieldset>
  <div class="c"><label for="biusers">Number of report / BI users</label><p class="hint" id="biusers_hint">People who view or build reports and dashboards.</p><select id="biusers" aria-describedby="biusers_hint" name="bi_users" data-k="biusers"><option value="lt25">Under 25</option><option value="25-100">25–100</option><option value="100-500">100–500</option><option value="gt500">Over 500</option></select></div>
  <div class="c"><label for="cloud">Preferred cloud</label><p class="hint" id="cloud_hint">Where you'd like the platform to run, if you know.</p><select id="cloud" aria-describedby="cloud_hint" name="preferred_cloud" data-k="cloud"><option value="azure">Microsoft Azure</option><option value="aws">AWS</option><option value="gcp">Google Cloud</option><option value="any">Undecided</option></select></div>
- <div class="c"><label for="golive">Target go-live</label><p class="hint" id="golive_hint">When you'd like the new platform to be in use.</p><select id="golive" aria-describedby="golive_hint" name="target_go_live" data-k="golive"><option value="3">Within 3 months</option><option value="6" selected>3–6 months</option><option value="12">6–12 months</option><option value="x">Exploring</option></select></div>
  <div class="c full"><label for="notes">Anything else we should know?</label><textarea id="notes" name="notes" data-k="notes" rows="3" maxlength="500" aria-describedby="notes_cnt" placeholder="Key requirements, what must work in a trial, who will join the meeting"></textarea><p class="cnt" id="notes_cnt">0 / 500</p></div>
 </div>
 
@@ -172,6 +207,64 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding:20px 0 44px;font
  <li><a href="https://docs.snowflake.com/en/user-guide/cost-understanding-overall" target="_blank" rel="noopener">Understanding Snowflake cost</a><span>How Snowflake bills compute, storage and data transfer.</span></li>
 </ul>
 </section>
+</div>
+
+<div data-view="business" hidden>
+<form id="bf" novalidate>
+
+<h2>1. About you and your business</h2>
+<div class="grid proj">
+ <div class="c"><label for="b_industry">Industry</label><p class="hint" id="b_industry_hint">The sector closest to your business.</p><select id="b_industry" name="b_industry" aria-describedby="b_industry_hint"><option value="">Choose…</option><option value="retail">Retail</option><option value="manufacturing">Manufacturing</option><option value="finance">Finance</option><option value="healthcare">Healthcare</option><option value="public">Public sector</option><option value="technology">Technology</option><option value="other">Other</option></select></div>
+ <div class="c"><label for="b_size">Company size</label><p class="hint" id="b_size_hint">Roughly, across the whole company.</p><select id="b_size" name="b_size" aria-describedby="b_size_hint"><option value="">Choose…</option><option value="lt50">Under 50 employees</option><option value="50-250">50–250 employees</option><option value="250-1000">250–1,000 employees</option><option value="gt1000">Over 1,000 employees</option></select></div>
+ <div class="c"><label for="b_role">Your role</label><p class="hint" id="b_role_hint">Your main area of work.</p><select id="b_role" name="b_role" aria-describedby="b_role_hint"><option value="">Choose…</option><option value="management">Management</option><option value="finance">Finance</option><option value="operations">Operations</option><option value="sales">Sales / Marketing</option><option value="it">IT</option><option value="other">Other</option></select></div>
+</div>
+
+<h2>2. How you work with data today</h2>
+<div class="grid proj">
+ <fieldset class="c cg" aria-describedby="b_data_kept_hint"><legend>Where is your business data kept?</legend><p class="hint" id="b_data_kept_hint">Tick all that apply.</p><div class="cks"><label class="ck"><input type="checkbox" name="b_data_kept" value="excel">Excel / spreadsheets</label><label class="ck"><input type="checkbox" name="b_data_kept" value="accounting">Accounting software</label><label class="ck"><input type="checkbox" name="b_data_kept" value="crm">CRM</label><label class="ck"><input type="checkbox" name="b_data_kept" value="erp">ERP</label><label class="ck"><input type="checkbox" name="b_data_kept" value="shop">Online shop</label><label class="ck"><input type="checkbox" name="b_data_kept" value="other">Other systems</label><label class="ck"><input type="checkbox" name="b_data_kept" value="unsure">Not sure</label></div></fieldset>
+ <div class="c"><label for="b_reports">How are reports made today?</label><p class="hint" id="b_reports_hint">How you get your numbers today.</p><select id="b_reports" name="b_reports" aria-describedby="b_reports_hint"><option value="">Choose…</option><option value="excel">Manually in Excel</option><option value="tool">With a reporting tool (e.g. Power BI)</option><option value="it">Our IT team builds them</option><option value="none">We don't really have reports</option></select></div>
+ <div class="c"><label for="b_freshness">How up to date do your numbers need to be?</label><p class="hint" id="b_freshness_hint">How fresh the numbers in your reports need to be.</p><select id="b_freshness" name="b_freshness" aria-describedby="b_freshness_hint"><option value="">Choose…</option><option value="monthly">Monthly</option><option value="weekly">Weekly</option><option value="daily">Daily</option><option value="live">Live</option></select></div>
+ <div class="c"><label for="b_viewers">How many people need to see reports?</label><p class="hint" id="b_viewers_hint">Everyone who looks at reports, even occasionally.</p><select id="b_viewers" name="b_viewers" aria-describedby="b_viewers_hint"><option value="">Choose…</option><option value="lt10">Just a few (under 10)</option><option value="10-50">10–50</option><option value="50-200">50–200</option><option value="gt200">More than 200</option></select></div>
+</div>
+
+<h2>3. What's not working</h2>
+<div class="grid proj">
+ <fieldset class="c cg" aria-describedby="b_frustrations_hint"><legend>What frustrates you most?</legend><p class="hint" id="b_frustrations_hint">Tick all that apply.</p><div class="cks"><label class="ck"><input type="checkbox" name="b_frustrations" value="slow">Reports take too long</label><label class="ck"><input type="checkbox" name="b_frustrations" value="mismatch">Numbers don't match between teams</label><label class="ck"><input type="checkbox" name="b_frustrations" value="copypaste">Too much copy-paste in Excel</label><label class="ck"><input type="checkbox" name="b_frustrations" value="find">Can't find the data I need</label><label class="ck"><input type="checkbox" name="b_frustrations" value="it_dependency">Depend on IT for every change</label><label class="ck"><input type="checkbox" name="b_frustrations" value="security">Data is not secure enough</label></div></fieldset>
+ <div class="c"><label for="b_hours">Time spent each week preparing reports</label><p class="hint" id="b_hours_hint">A rough guess is fine. Count everyone who prepares them.</p><select id="b_hours" name="b_hours" aria-describedby="b_hours_hint"><option value="">Choose…</option><option value="lt2">Under 2 hours</option><option value="2-5">2–5 hours</option><option value="5-10">5–10 hours</option><option value="gt10">More than 10 hours</option></select></div>
+ <div class="c"><label for="b_trust">How much do you trust your numbers?</label><p class="hint" id="b_trust_hint">How confident you are in the numbers you use for decisions.</p><select id="b_trust" name="b_trust" aria-describedby="b_trust_hint"><option value="">Choose…</option><option value="fully">Fully</option><option value="mostly">Mostly</option><option value="not_always">Not always</option><option value="often_wrong">Often wrong</option></select></div>
+</div>
+
+<h2>4. Your goals</h2>
+<div class="grid proj">
+ <fieldset class="c cg" aria-describedby="b_goals_hint"><legend>What would you like to achieve?</legend><p class="hint" id="b_goals_hint">Tick all that apply.</p><div class="cks"><label class="ck"><input type="checkbox" name="b_goals" value="faster">Faster decisions</label><label class="ck"><input type="checkbox" name="b_goals" value="save_time">Save time on reporting</label><label class="ck"><input type="checkbox" name="b_goals" value="one_truth">One version of the truth</label><label class="ck"><input type="checkbox" name="b_goals" value="lower_costs">Lower costs</label><label class="ck"><input type="checkbox" name="b_goals" value="ai">Forecasts and AI</label><label class="ck"><input type="checkbox" name="b_goals" value="share">Share data with customers or partners</label></div></fieldset>
+ <div class="c"><label for="b_decisions">Which decisions would better data help you make?</label><p class="hint" id="b_decisions_hint">For example: what to stock, where to cut costs, when to hire.</p><textarea class="grow" id="b_decisions" name="b_decisions" rows="2" maxlength="300" aria-describedby="b_decisions_hint b_decisions_cnt"></textarea><p class="cnt" id="b_decisions_cnt">0 / 300</p></div>
+</div>
+
+<h2>5. Practical details</h2>
+<div class="grid proj">
+ <div class="c"><label for="b_budget">Is there a budget?</label><p class="hint" id="b_budget_hint">It's fine if this isn't decided yet.</p><select id="b_budget" name="b_budget" aria-describedby="b_budget_hint"><option value="">Choose…</option><option value="approved">Yes, approved</option><option value="planned">Being planned</option><option value="not_yet">Not yet</option><option value="unknown">Don't know</option></select></div>
+ <div class="c"><label for="b_support">Who will support the project technically?</label><p class="hint" id="b_support_hint">Who would help set up and run the new solution.</p><select id="b_support" name="b_support" aria-describedby="b_support_hint"><option value="">Choose…</option><option value="own_it">Our own IT team</option><option value="partner">An external partner</option><option value="none">No one yet</option><option value="unknown">Don't know</option></select></div>
+ <div class="c full"><label for="b_involved">Who else is involved in the decision?</label><p class="hint" id="b_involved_hint">Names or roles, for example CFO or IT manager.</p><input type="text" id="b_involved" name="b_involved" maxlength="200" aria-describedby="b_involved_hint b_involved_cnt"><p class="cnt" id="b_involved_cnt">0 / 200</p></div>
+ <div class="c full"><label for="b_notes">Anything else we should know?</label><textarea id="b_notes" name="b_notes" rows="3" maxlength="500" aria-describedby="b_notes_cnt" placeholder="Goals, deadlines, who will join the meeting"></textarea><p class="cnt" id="b_notes_cnt">0 / 500</p></div>
+</div>
+
+<p class="sub pre-send">Based on your answers, we'll prepare a tailored recommendation and cost estimate for our meeting.</p>
+<section class="send">
+ <h3>Send your answers to our team</h3>
+ <p>Clicking <b>Email our team</b> opens your email app with your answers filled in. Check them and press Send. We'll review them before the meeting.</p>
+ <div class="grid">
+  <div><label class="fl" for="b_name">Your name *</label><input type="text" id="b_name" name="name" autocomplete="name" required></div>
+  <div><label class="fl" for="b_company">Company *</label><input type="text" id="b_company" name="company" autocomplete="organization" required></div>
+  <div><label class="fl" for="b_email">Work email</label><input type="email" id="b_email" name="email" autocomplete="email"></div>
+  <div><label class="fl" for="b_phone">Phone (optional)</label><input type="tel" id="b_phone" name="phone" autocomplete="tel"></div>
+ </div>
+ <div class="row" style="display:flex;flex-wrap:wrap;gap:10px;margin-top:16px"><button class="p" type="submit" id="b_go">Email our team</button><button type="button" id="b_copy">Copy summary</button><button type="button" id="b_print">Print or save as PDF</button></div>
+ <p class="note" id="b_mailnote"></p>
+ <textarea id="b_out" readonly aria-label="Summary" style="display:none;margin-top:10px;min-height:220px;font-size:14px"></textarea>
+ <p id="b_msg" role="status" aria-live="polite"></p>
+</section>
+</form>
+</div>
 </main>
 
 <footer><div class="w">Estimates only, not a quote. Prices are vendor list prices<span id="pdate"></span>, updated automatically each month: <a href="https://www.databricks.com/product/pricing" target="_blank" rel="noopener">Databricks</a>, <a href="https://www.snowflake.com/pricing/" target="_blank" rel="noopener">Snowflake</a>, <a href="https://azure.microsoft.com/pricing/details/microsoft-fabric/" target="_blank" rel="noopener">Microsoft Fabric</a>. Databricks, Snowflake and Microsoft Fabric are trademarks of their respective owners.</div></footer>
@@ -183,13 +276,14 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const usd=n=>'$'+Math.round(n).toLocaleString('en-US');
 // Prices come from SETTINGS at the top of this file.
 const R={...FALLBACK_PRICES.rates};let PV=FALLBACK_PRICES.updated;
-for(const el of document.querySelectorAll('#brand'))el.textContent=SETTINGS.company;document.title=SETTINGS.company+' — data platform cost estimate';
+for(const el of document.querySelectorAll('#brand'))el.textContent=SETTINGS.company;
 // "Prices used in this estimate": shows the loaded rates; display only, not used by calc().
 let PC='';
 const SRC={dbx:['https://azure.microsoft.com/pricing/details/databricks/','Azure Databricks pricing'],adls:['https://azure.microsoft.com/pricing/details/storage/data-lake/','Azure Data Lake Storage pricing'],snow:['https://www.snowflake.com/pricing/','Snowflake pricing'],fab:['https://azure.microsoft.com/pricing/details/microsoft-fabric/','Microsoft Fabric pricing']};
-function showPrices(){
+// [price, value, region, key into SRC]; also used by the export.
+function priceRows(){
   const m=n=>'$'+Number(n).toFixed(2);
-  const rows=[
+  return [
     ['Databricks Serverless SQL',m(R.dbxDbu)+' per DBU','Azure East US, Premium','dbx'],
     ['Databricks storage',m(R.dbxSto)+' per TB/month','ADLS Gen2 Hot LRS, East US','adls'],
     ['Snowflake compute (Standard / Enterprise / Business Critical)',m(R.snowStd)+' / '+m(R.snowEnt)+' / '+m(R.snowBc)+' per credit','AWS US East','snow'],
@@ -198,11 +292,13 @@ function showPrices(){
     ['Fabric 1-year reservation discount',R.fabRes+'%','West US 2','fab'],
     ['OneLake storage',m(R.fabSto)+' per TB/month','West US 2','fab'],
   ];
+}
+function showPrices(){
+  const rows=priceRows();
   $('#ptable').innerHTML=rows.map(([n,x,r,s])=>`<tr><th scope="row">${esc(n)}</th><td>${esc(x)}</td><td>${esc(r)}</td><td><a href="${SRC[s][0]}" target="_blank" rel="noopener">${esc(SRC[s][1])}</a></td></tr>`).join('');
   $('#pdates').textContent='Updated: '+PV+(PC?' · Checked: '+PC:'');
 }
 const showDate=()=>{const d=new Date(PV+'T12:00:00');if(!isNaN(d)){const t=d.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});document.getElementById('pdate').textContent=' as of '+t;document.getElementById('pupd').textContent='Updated '+t}};showDate();
-$('#mailnote').textContent='The email goes to '+SETTINGS.salesEmail+'. If no email app opens, use Copy summary and send it to that address.';
 const SZ={s:{d:12,c:2,f:16,n:'Small'},m:{d:24,c:4,f:32,n:'Medium'},l:{d:40,c:8,f:64,n:'Large'},xl:{d:80,c:16,f:128,n:'X-Large'}};
 const PRICING={databricks:'https://www.databricks.com/product/pricing',snowflake:'https://www.snowflake.com/pricing/',fabric:'https://azure.microsoft.com/pricing/details/microsoft-fabric/'};
 const ED={std:'Standard',ent:'Enterprise',bc:'Business Critical'};
@@ -238,17 +334,17 @@ fetch('prices.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{
 
 
 
-const msg=(t,bad)=>{const m=$('#msg');m.textContent=t;m.className=bad?'bad':''};
-const ticked=name=>{const a=[...document.querySelectorAll('input[name="'+name+'"]:checked')].map(el=>el.parentElement.textContent.trim()),o=$('#'+name+'_other').value.trim();if(o)a.push('Other: '+o);return a.join(', ')||'—'};
+const ticked=name=>{const a=[...document.querySelectorAll('input[name="'+name+'"]:checked')].map(el=>el.parentElement.textContent.trim()),oe=$('#'+name+'_other'),o=oe?oe.value.trim():'';if(o)a.push('Other: '+o);return a.join(', ')||'—'};
 // Free-text fields: auto-grow the 'other' boxes and show a character counter under each field.
 const grow=el=>{if(!el.classList.contains('grow')||!el.offsetParent)return;el.style.height='auto';el.style.height=(el.scrollHeight+el.offsetHeight-el.clientHeight)+'px'};
 const count=el=>{const c=$('#'+el.id+'_cnt'),mx=+el.maxLength,n=el.value.length;c.textContent=n+' / '+mx;c.classList.toggle('near',n>=mx*0.9)};
-for(const el of document.querySelectorAll('#workload_other,#challenges_other,#data_sources_other,#notes')){el.addEventListener('input',()=>{grow(el);count(el)});grow(el);count(el)}
+for(const el of document.querySelectorAll('#workload_other,#challenges_other,#data_sources_other,#notes,#b_decisions,#b_involved,#b_notes')){el.addEventListener('input',()=>{grow(el);count(el)});grow(el);count(el)}
 const showOther=()=>{const on=$('#workload').value==='other';$('#workload_other_wrap').hidden=!on;if(on)grow($('#workload_other'));return on};showOther();
 $('#workload').addEventListener('change',()=>{if(showOther())$('#workload_other').focus()});
 const opt=id=>{const el=$('#'+id);return el.options?el.options[el.selectedIndex].text:el.value};
 const v=id=>$('#'+id).value.trim();
-const contactRows=()=>[['Name',v('name')||'—'],['Company',v('company')||'—'],['Email',v('email')||'—'],['Phone',v('phone')||'—']];
+// p is the id prefix of a send box: '' for the technical view, 'b_' for the business view.
+const contactRows=(p='')=>[['Name',v(p+'name')||'—'],['Company',v(p+'company')||'—'],['Email',v(p+'email')||'—'],['Phone',v(p+'phone')||'—']];
 const workloadRows=()=>[['Storage',S.storage+' TB'],['Compute',S.hours+' hrs/day, '+opt('days')],['Environment',opt('size')],['Governance',opt('edition')],['Purchasing',opt('buy')]];
 const projectRows=()=>[
   ['Workload focus',S.workload==='other'?'Other: '+(v('workload_other')||'—'):opt('workload')],
@@ -256,7 +352,6 @@ const projectRows=()=>[
   ['Main data sources',ticked('data_sources')],
   ['Report / BI users',opt('biusers')],
   ['Preferred cloud',opt('cloud')],
-  ['Target go-live',opt('golive')],
   ['Notes',v('notes')||'—'],
 ];
 const lowest=P=>P.reduce((a,b)=>a.c+a.s<=b.c+b.s?a:b);
@@ -280,67 +375,254 @@ function summary(){
     ...projectRows().map(line),
   ].join('\n');
 }
-// Rich-text summary for pasting into Outlook, Gmail, Word and Teams: inline styles only, every value escaped.
-function summaryHtml(){
-  const P=calc(),low=lowest(P);
-  const F='font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#1f2937';
-  const TB='border-collapse:collapse;margin:0 0 6px;'+F;
-  const TD='border:1px solid #d1d5db;padding:6px 10px;text-align:left;vertical-align:top';
-  const TH=TD+';background:#f3f4f6;font-weight:bold';
-  const H2='font-family:Arial,Helvetica,sans-serif;font-size:16px;color:#2563eb;margin:20px 0 8px';
-  const cell=x=>esc(x).replace(/\r?\n/g,'<br>');
-  const pairs=rows=>`<table style="${TB}">${rows.map(([l,x])=>`<tr><th style="${TH};width:170px">${esc(l)}</th><td style="${TD}">${cell(x)}</td></tr>`).join('')}</table>`;
+// Rich-text summaries for pasting into Outlook, Gmail, Word and Teams: inline styles only, every value escaped.
+const F='font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#1f2937';
+const TB='border-collapse:collapse;margin:0 0 6px;'+F;
+const TD='border:1px solid #d1d5db;padding:6px 10px;text-align:left;vertical-align:top';
+const TH=TD+';background:#f3f4f6;font-weight:bold';
+const H2='font-family:Arial,Helvetica,sans-serif;font-size:16px;color:#2563eb;margin:20px 0 8px';
+const cell=x=>esc(x).replace(/\r?\n/g,'<br>');
+const pairs=rows=>`<table style="${TB}">${rows.map(([l,x])=>`<tr><th style="${TH};width:170px">${esc(l)}</th><td style="${TD}">${cell(x)}</td></tr>`).join('')}</table>`;
+const richHead=title=>`<div style="${F}">`
+  +`<h1 style="font-family:Arial,Helvetica,sans-serif;font-size:20px;color:#2563eb;margin:0 0 4px">${esc(title)}</h1>`
+  +`<p style="${F};color:#6b7280;margin:0 0 8px">${esc(SETTINGS.company)}</p>`;
+// Platform | Monthly | Yearly table plus the price date; shared by Copy summary and the PDF export.
+function costTableHtml(P,low){
   const cost=P.map(p=>{const t=p.c+p.s,lo=p===low,st=lo?';font-weight:bold;color:#15803d':'';
     return `<tr><td style="${TD+st}">${esc(p.n)}${lo?' (lowest)':''}</td><td style="${TD+st};text-align:right">${usd(t)}</td><td style="${TD+st};text-align:right">${usd(t*12)}</td></tr>`}).join('');
-  return `<div style="${F}">`
-    +`<h1 style="font-family:Arial,Helvetica,sans-serif;font-size:20px;color:#2563eb;margin:0 0 4px">Data platform cost estimate</h1>`
-    +`<p style="${F};color:#6b7280;margin:0 0 8px">${esc(SETTINGS.company)}</p>`
+  return `<table style="${TB}"><tr><th style="${TH}">Platform</th><th style="${TH};text-align:right">Monthly</th><th style="${TH};text-align:right">Yearly</th></tr>${cost}</table>`
+    +`<p style="${F};color:#6b7280;font-size:12px;margin:4px 0 0">List prices as of ${esc(PV)}</p>`;
+}
+function summaryHtml(){
+  const P=calc(),low=lowest(P);
+  return richHead('Data platform cost estimate')
     +`<h2 style="${H2}">Contact</h2>${pairs(contactRows())}`
-    +`<h2 style="${H2}">Estimated cost</h2><table style="${TB}"><tr><th style="${TH}">Platform</th><th style="${TH};text-align:right">Monthly</th><th style="${TH};text-align:right">Yearly</th></tr>${cost}</table>`
-    +`<p style="${F};color:#6b7280;font-size:12px;margin:4px 0 0">List prices as of ${esc(PV)}</p>`
+    +`<h2 style="${H2}">Estimated cost</h2>`+costTableHtml(P,low)
     +`<h2 style="${H2}">Workload</h2>${pairs(workloadRows())}`
     +`<h2 style="${H2}">Project</h2>${pairs(projectRows())}`
     +`</div>`;
 }
-$('#f').addEventListener('submit',async e=>{
-  e.preventDefault();
-  const company=$('#company').value.trim(),name=$('#name').value.trim();
-  if(!name||!company)return msg('Please add your name and company.',1);
-  msg('');
-  const subject='Cost estimate: '+company;
-  const body=summary();
-  const mail=b=>{window.location.href='mailto:'+encodeURIComponent(SETTINGS.salesEmail)+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(b)};
-  // Copy the formatted summary first (still inside the click), then open the email with a short "paste here" body.
-  try{
-    await copyRich(body);
-    mail('Press Ctrl+V (Cmd+V on Mac) here to paste your answers.\n\nIf nothing appears, go back to the page and click Copy summary.');
-    msg('Your answers are copied. Paste them into the email that just opened (Ctrl+V).');
-  }catch(err){
-    // No rich copy: put the plain-text summary in the email, as before.
-    mail(body);
-    msg(body.length>1800
-      ?'Your email app should open now. Your answers are long, so some email apps may cut them off. If the email looks incomplete, use Copy summary instead.'
-      :'Your email app should open now. If it does not, click Copy summary and email it to '+SETTINGS.salesEmail+'.');
-  }
-});
+// Business questionnaire (#business): only these answers go into its summary and email.
+const bopt=id=>{const el=$('#'+id);return el.value?el.options[el.selectedIndex].text:'—'};
+const businessSections=()=>[
+  ['About you and your business',[['Industry',bopt('b_industry')],['Company size',bopt('b_size')],['Role',bopt('b_role')]]],
+  ['How you work with data today',[['Where data is kept',ticked('b_data_kept')],['How reports are made',bopt('b_reports')],['How up to date numbers must be',bopt('b_freshness')],['People who need reports',bopt('b_viewers')]]],
+  ["What's not working",[['Biggest frustrations',ticked('b_frustrations')],['Weekly time preparing reports',bopt('b_hours')],['Trust in the numbers',bopt('b_trust')]]],
+  ['Goals',[['Would like to achieve',ticked('b_goals')],['Decisions better data would help',v('b_decisions')||'—']]],
+  ['Practical details',[['Budget',bopt('b_budget')],['Technical support',bopt('b_support')],['Also involved in the decision',v('b_involved')||'—'],['Notes',v('b_notes')||'—']]],
+];
+function businessSummary(){
+  return [
+    'Business questionnaire',
+    '',
+    'CONTACT',
+    ...contactRows('b_').map(line),
+    ...businessSections().flatMap(([h,rows])=>['',h.toUpperCase(),...rows.map(line)]),
+  ].join('\n');
+}
+function businessHtml(){
+  return richHead('Business questionnaire')
+    +`<h2 style="${H2}">Contact</h2>${pairs(contactRows('b_'))}`
+    +businessSections().map(([h,rows])=>`<h2 style="${H2}">${esc(h)}</h2>${pairs(rows)}`).join('')
+    +`</div>`;
+}
 // Copies the formatted summary (text/html) with the plain-text version (text/plain); rejects if rich copy isn't available.
-function copyRich(t){
+function copyRich(t,html){
   if(!window.ClipboardItem||!navigator.clipboard||!navigator.clipboard.write)return Promise.reject(new Error('no rich copy'));
-  const h='<meta charset="utf-8">'+summaryHtml();
+  const h='<meta charset="utf-8">'+html();
   return navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([h],{type:'text/html'}),'text/plain':new Blob([t],{type:'text/plain'})})]);
 }
-$('#copy').onclick=async()=>{
-  const t=summary(),out=$('#out');out.value=t;
-  const done='Summary copied, paste it into an email or document.';
-  try{
-    await copyRich(t);
-    msg(done);
-  }catch(e){
-    try{await navigator.clipboard.writeText(t);msg(done)}
-    catch(e2){out.style.display='block';out.select();msg('Select the text below and copy it.')}
-  }
+// One send box per view: p is its id prefix, subject the start of the email subject, text/html build its summary.
+function sendBox(form,p,subject,text,html){
+  const el=id=>$('#'+p+id);
+  const msg=(t,bad)=>{const m=el('msg');m.textContent=t;m.className=bad?'bad':''};
+  el('mailnote').textContent='The email goes to '+SETTINGS.salesEmail+'. If no email app opens, use Copy summary and send it to that address.';
+  form.addEventListener('submit',async e=>{
+    e.preventDefault();
+    const company=el('company').value.trim(),name=el('name').value.trim();
+    if(!name||!company)return msg('Please add your name and company.',1);
+    msg('');
+    const body=text();
+    const mail=b=>{window.location.href='mailto:'+encodeURIComponent(SETTINGS.salesEmail)+'?subject='+encodeURIComponent(subject+company)+'&body='+encodeURIComponent(b)};
+    // Copy the formatted summary first (still inside the click), then open the email with a short "paste here" body.
+    try{
+      await copyRich(body,html);
+      mail('Press Ctrl+V (Cmd+V on Mac) here to paste your answers.\n\nIf nothing appears, go back to the page and click Copy summary.');
+      msg('Your answers are copied. Paste them into the email that just opened (Ctrl+V).');
+    }catch(err){
+      // No rich copy: put the plain-text summary in the email, as before.
+      mail(body);
+      msg(body.length>1800
+        ?'Your email app should open now. Your answers are long, so some email apps may cut them off. If the email looks incomplete, use Copy summary instead.'
+        :'Your email app should open now. If it does not, click Copy summary and email it to '+SETTINGS.salesEmail+'.');
+    }
+  });
+  el('copy').onclick=async()=>{
+    const t=text(),out=el('out');out.value=t;
+    const done='Summary copied, paste it into an email or document.';
+    try{
+      await copyRich(t,html);
+      msg(done);
+    }catch(e){
+      try{await navigator.clipboard.writeText(t);msg(done)}
+      catch(e2){out.style.display='block';out.select();msg('Select the text below and copy it.')}
+    }
+  };
+  el('print').onclick=()=>window.print();
+}
+sendBox($('#f'),'','Cost estimate: ',summary,summaryHtml);
+sendBox($('#bf'),'b_','Business questionnaire: ',businessSummary,businessHtml);
+
+// ---------- Export: Excel (.xlsx), PDF and CSV, from the same list of sections ----------
+// A section is {key,label,kind}: kind 'pairs' has rows of [question, answer]; 'cost' has the estimates P and
+// the lowest one; 'prices' has priceRows(). Notes are their own section, so they are left out of the others.
+const noNotes=rows=>rows.filter(([l])=>l!=='Notes');
+const EXPORTS={
+  technical:{p:'',type:'Technical',title:'Data platform cost estimate',file:'Cost estimate',sections:()=>{const P=calc();return [
+    {key:'contact',label:'Contact details',kind:'pairs',rows:contactRows()},
+    {key:'workload',label:'Workload',kind:'pairs',rows:workloadRows()},
+    {key:'cost',label:'Cost estimate',kind:'cost',P,low:lowest(P)},
+    {key:'project',label:'About your project',kind:'pairs',rows:noNotes(projectRows())},
+    {key:'prices',label:'Prices used',kind:'prices',rows:priceRows()},
+    {key:'notes',label:'Notes',kind:'pairs',rows:[['Notes',v('notes')||'—']]},
+  ]}},
+  business:{p:'b_',type:'Business',title:'Business questionnaire',file:'Business questionnaire',sections:()=>[
+    {key:'contact',label:'Contact details',kind:'pairs',rows:contactRows('b_')},
+    ...businessSections().map(([h,rows],i)=>({key:'s'+i,label:h==='Goals'?'Your goals':h,kind:'pairs',rows:noNotes(rows)})),
+    {key:'notes',label:'Notes',kind:'pairs',rows:[['Notes',v('b_notes')||'—']]},
+  ]},
 };
-$('#print').onclick=()=>window.print();
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+// "[Company] - Cost estimate - YYYY-MM-DD.ext", without characters Windows and macOS refuse in file names.
+const fileName=(X,ext)=>{const c=(v(X.p+'company')||'').replace(/[<>:"\/\\|?*\u0000-\u001f]/g,'').replace(/[. ]+$/,'').trim()||'Draft';return c+' - '+X.file+' - '+today()+'.'+ext};
+function download(blob,name){
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
+}
+// CSV: Section, Question, Answer. Answers that a spreadsheet would run as a formula get a leading apostrophe.
+const csvCell=x=>{let s=String(x??'');if(/^[=@\t\r]/.test(s)||/^[+-](?![0-9 (])/.test(s))s="'"+s;return /[",\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+function toCsv(secs){
+  const rows=[['Section','Question','Answer']];
+  for(const s of secs){
+    if(s.kind==='cost'){
+      for(const p of s.P){const t=p.c+p.s;rows.push([s.label,p.n+' (monthly, USD)',Math.round(t)],[s.label,p.n+' (yearly, USD)',Math.round(t*12)])}
+      rows.push([s.label,'Lowest estimate',s.low.n],[s.label,'List prices as of',PV]);
+    }else if(s.kind==='prices'){
+      for(const [n,x,r,k] of s.rows)rows.push([s.label,n,x+' · '+r+' · '+SRC[k][0]]);
+      rows.push([s.label,'Updated',PV]);
+    }else for(const [q,a] of s.rows)rows.push([s.label,q,a]);
+  }
+  return String.fromCharCode(0xFEFF)+rows.map(r=>r.map(csvCell).join(',')).join('\r\n')+'\r\n';
+}
+// PDF: the chosen sections as the same inline-styled tables as Copy summary, printed on their own.
+function exportHtml(X,secs){
+  const SM=`color:#6b7280;font-size:12px`;
+  return richHead(X.title)+secs.map(s=>`<h2 style="${H2}">${esc(s.label)}</h2>`+(
+    s.kind==='cost'?costTableHtml(s.P,s.low)
+    :s.kind==='prices'?`<table style="${TB}"><tr><th style="${TH}">Price</th><th style="${TH}">Value</th><th style="${TH}">Region</th><th style="${TH}">Source</th></tr>`
+      +s.rows.map(([n,x,r,k])=>`<tr><td style="${TD}">${esc(n)}</td><td style="${TD}">${esc(x)}</td><td style="${TD}">${esc(r)}</td><td style="${TD}"><a href="${SRC[k][0]}">${esc(SRC[k][1])}</a><br><span style="${SM}">${esc(SRC[k][0])}</span></td></tr>`).join('')
+      +`</table><p style="${F};${SM};margin:4px 0 0">Updated ${esc(PV)}</p>`
+    :pairs(s.rows))).join('')+'</div>';
+}
+function printPdf(X,secs){
+  let box=$('#printout');if(!box){box=document.createElement('div');box.id='printout';document.body.appendChild(box)}
+  box.innerHTML=exportHtml(X,secs);
+  // The browser suggests the page title as the PDF's file name.
+  const title=document.title;document.title=fileName(X,'pdf').replace(/\.pdf$/,'');
+  document.body.classList.add('exporting');
+  const done=()=>{removeEventListener('afterprint',done);document.body.classList.remove('exporting');document.title=title;box.innerHTML=''};
+  addEventListener('afterprint',done);
+  window.print();
+}
+// Excel: ExcelJS is loaded from cdnjs only on the first Excel download, checked against its published hash.
+const EXCELJS={src:'https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js',sri:'sha512-dlPw+ytv/6JyepmelABrgeYgHI0O+frEwgfnPdXDTOIZz+eDgfW07QXG02/O8COfivBdGNINy+Vex+lYmJ5rxw=='};
+let excelLoading=null;
+const loadExcel=()=>excelLoading||(excelLoading=new Promise((ok,fail)=>{
+  if(window.ExcelJS)return ok(window.ExcelJS);
+  const s=document.createElement('script');s.src=EXCELJS.src;s.integrity=EXCELJS.sri;s.crossOrigin='anonymous';s.referrerPolicy='no-referrer';
+  s.onload=()=>window.ExcelJS?ok(window.ExcelJS):fail(new Error('ExcelJS missing'));s.onerror=()=>{s.remove();fail(new Error('ExcelJS failed to load'))};
+  document.head.appendChild(s);
+}).catch(e=>{excelLoading=null;throw e}));
+async function toXlsx(X,secs){
+  const ExcelJS=await loadExcel();
+  const wb=new ExcelJS.Workbook();wb.creator=SETTINGS.company;wb.created=new Date();
+  const GREY={type:'pattern',pattern:'solid',fgColor:{argb:'FFF3F4F6'}},GREEN={bold:true,color:{argb:'FF15803D'}},USD='$#,##0';
+  const header=row=>{row.font={bold:true};row.eachCell(c=>{c.fill=GREY})};
+  const wrap=ws=>ws.eachRow(r=>r.eachCell(c=>{c.alignment={...c.alignment,wrapText:true,vertical:'top'}}));
+  const sheet=(name,cols)=>{const ws=wb.addWorksheet(name.replace(/[\[\]:*?\/\\]/g,'').slice(0,31),{views:[{state:'frozen',ySplit:1}]});ws.columns=cols.map(([h,w])=>({header:h,width:w}));header(ws.getRow(1));return ws};
+  // Summary: title, company, date, questionnaire type and (technical, if chosen) the three estimates.
+  const sum=wb.addWorksheet('Summary');sum.columns=[{width:45},{width:30},{width:20}];
+  sum.addRow([X.title]).font={bold:true,size:16};
+  sum.addRow([SETTINGS.company]).font={color:{argb:'FF6B7280'}};
+  sum.addRow([]);
+  sum.addRow(['Company',v(X.p+'company')||'—']);sum.addRow(['Date',today()]);sum.addRow(['Questionnaire',X.type]);
+  const cost=secs.find(s=>s.kind==='cost');
+  if(cost){
+    sum.addRow([]);header(sum.addRow(['Estimated cost (list prices as of '+PV+')','Monthly','Yearly']));
+    for(const p of cost.P){const t=p.c+p.s,r=sum.addRow([p.n+(p===cost.low?' (lowest)':''),Math.round(t),Math.round(t*12)]);r.getCell(2).numFmt=USD;r.getCell(3).numFmt=USD;if(p===cost.low)r.font=GREEN}
+  }
+  wrap(sum);
+  // One sheet per chosen section.
+  for(const s of secs){
+    if(s.kind==='prices'){
+      const ws=sheet(s.label,[['Price',45],['Value',30],['Region',30],['Source',60]]);
+      for(const [n,x,r,k] of s.rows)ws.addRow([n,x,r,{text:SRC[k][1]+' ('+SRC[k][0]+')',hyperlink:SRC[k][0]}]).getCell(4).font={color:{argb:'FF2563EB'},underline:true};
+      ws.addRow([]);ws.addRow(['Updated',PV]);wrap(ws);continue;
+    }
+    const ws=sheet(s.label,[['Question',45],['Answer',60]]);
+    if(s.kind==='cost'){
+      for(const p of s.P){const t=p.c+p.s;for(const [q,n] of [[p.n+', monthly',t],[p.n+', yearly',t*12]]){const r=ws.addRow([q,Math.round(n)]);r.getCell(2).numFmt=USD;if(p===s.low)r.font=GREEN}}
+      ws.addRow(['Lowest estimate',s.low.n]).font=GREEN;ws.addRow(['List prices as of',PV]);
+    }else for(const [q,a] of s.rows)ws.addRow([q,a]);
+    wrap(ws);
+  }
+  return new Blob([await wb.xlsx.writeBuffer()],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+// The Export button and its panel, added next to Copy summary in each send box.
+function exportPanel(view){
+  const X=EXPORTS[view],p=X.p,copyBtn=$('#'+p+'copy'),id=s=>p+'xp_'+s;
+  const btn=document.createElement('button');btn.type='button';btn.id=p+'export';btn.textContent='Export';
+  btn.setAttribute('aria-expanded','false');btn.setAttribute('aria-controls',id('panel'));copyBtn.after(btn);
+  const panel=document.createElement('div');panel.className='c xp';panel.id=id('panel');panel.hidden=true;
+  panel.innerHTML=`<fieldset><legend>What to include</legend><div class="cks">`
+    +X.sections().map(s=>`<label class="ck"><input type="checkbox" name="${id('sec')}" value="${s.key}" checked>${esc(s.label)}</label>`).join('')
+    +`</div></fieldset><fieldset><legend>Format</legend><div class="cks xpf">`
+    +[['xlsx','Excel (.xlsx)'],['pdf','PDF'],['csv','CSV']].map(([f,t],i)=>`<label class="ck"><input type="radio" name="${id('fmt')}" value="${f}"${i?'':' checked'}>${t}</label>`).join('')
+    +`</div></fieldset><p class="note" id="${id('hint')}" hidden>Choose 'Save as PDF' as the printer.</p>`
+    +`<div class="xpa"><button type="button" class="p" id="${id('go')}">Download</button><button type="button" class="lnk" id="${id('cancel')}">Cancel</button></div>`
+    +`<p class="xpm" id="${id('msg')}" role="status" aria-live="polite"></p>`;
+  copyBtn.parentElement.after(panel);
+  const say=(t,bad)=>{const m=$('#'+id('msg'));m.textContent=t;m.className='xpm'+(bad?' bad':'')};
+  const show=on=>{panel.hidden=!on;btn.setAttribute('aria-expanded',String(on));if(on)panel.querySelector('input').focus();else{say('');btn.focus()}};
+  btn.onclick=()=>show(panel.hidden);
+  $('#'+id('cancel')).onclick=()=>show(false);
+  panel.addEventListener('change',e=>{if(e.target.name===id('fmt'))$('#'+id('hint')).hidden=e.target.value!=='pdf'});
+  $('#'+id('go')).onclick=async()=>{
+    const keys=new Set([...panel.querySelectorAll('input[name="'+id('sec')+'"]:checked')].map(i=>i.value));
+    if(!keys.size)return say('Choose at least one section to include.',1);
+    const fmt=panel.querySelector('input[name="'+id('fmt')+'"]:checked').value,secs=X.sections().filter(s=>keys.has(s.key));
+    say('');
+    if(fmt==='pdf')return printPdf(X,secs);
+    if(fmt==='csv'){const name=fileName(X,'csv');download(new Blob([toCsv(secs)],{type:'text/csv;charset=utf-8'}),name);return say('Downloaded '+name+'.')}
+    say('Preparing the Excel file…');
+    try{const blob=await toXlsx(X,secs),name=fileName(X,'xlsx');download(blob,name);say('Downloaded '+name+'.')}
+    catch(e){say("Excel export isn't available right now, please choose PDF or CSV.",1)}
+  };
+}
+exportPanel('technical');exportPanel('business');
+
+// Views: no hash = landing page, #technical, #business. Each view keeps its own answers while you switch.
+const TITLES={landing:'let\'s prepare for our first meeting',technical:'data platform cost estimate',business:'business questionnaire'};
+function route(moved){
+  const h=location.hash.slice(1),view=h==='technical'||h==='business'?h:'landing';
+  for(const el of document.querySelectorAll('[data-view]'))el.hidden=el.dataset.view!==view;
+  document.title=SETTINGS.company+' — '+TITLES[view];
+  // Textareas measure 0 while hidden, so size the auto-growing ones again now they are visible.
+  for(const el of document.querySelectorAll('[data-view="'+view+'"] textarea.grow'))grow(el);
+  if(moved){window.scrollTo(0,0);const h1=document.querySelector('header [data-view="'+view+'"] h1');if(h1)h1.focus({preventScroll:true})}
+}
+addEventListener('hashchange',()=>route(true));
+route(false);
 }
 </script>
 </body></html>
