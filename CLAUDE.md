@@ -92,9 +92,9 @@ Compares Azure Data Factory, Fivetran, Airbyte and Snowflake Openflow.
 `renderIng()` draws the cards. It uses the same profile pattern as the running
 cost estimator (`IPROFILES`, fields in `IPF`): Small, Medium (default) and
 Enterprise set database, SaaS/API and file connections, changed rows per month,
-sync frequency and the Openflow runtime (size, nodes, hours a day: Small 1 vCPU,
-1 node, 8–24 h; Medium 4 vCPU, 1–2 nodes, 24 h; Enterprise 8 vCPU, 2–4 nodes,
-24 h). Breakdown lines show cents below $10.
+sync frequency, self-hosted IR nodes (Small 1, Medium 1–2, Enterprise 2–4) and
+the Openflow runtime (size, nodes, hours a day: Small 1 vCPU, 1 node, 8–24 h;
+Medium 4 vCPU, 1–2 nodes, 24 h; Enterprise 8 vCPU, 2–4 nodes, 24 h). Breakdown lines show cents below $10.
 
 - **Prices:** the `ingestion` section of `prices.json`, read by `loadIng()`,
   with `FALLBACK_INGESTION` in `index.html` when the file can't be loaded (keep
@@ -105,10 +105,14 @@ sync frequency and the Openflow runtime (size, nodes, hours a day: Small 1 vCPU,
   that don't add up to 100% are scaled.
 - **Azure Data Factory:** pipeline runs = connections × runs a day (1 / 4 / 24
   / 96) × active days. Cost = runs × activity runs per run ÷ 1,000 ×
-  `adfRunsPer1000` + runs × copy minutes ÷ 60 × DIUs × `adfDiuHour`. With
-  "Sources on-premises" = Yes, add an always-on self-hosted integration runtime
-  VM: 730 × `adfShirVmHour` (4-vCPU Windows, D4s v5, East US), or the user's
-  own monthly value.
+  `adfRunsPer1000` + runs × copy minutes ÷ 60 × DIUs × `adfDiuHour` (Azure
+  integration runtime). With "Sources on-premises" = Yes, it uses the
+  self-hosted integration runtime instead: runs × activity runs per run ÷
+  1,000 × `adfShirRunsPer1000` + runs × copy minutes ÷ 60 × the self-hosted
+  copy-time multiplier (assumption, default ×2) × `adfShirMoveHour` (no DIUs;
+  the DIU input is disabled), plus self-hosted IR nodes × an always-on VM per
+  node: 730 × `adfShirVmHour` (4-vCPU Windows, D4s v5, East US), or the
+  user's own monthly value per node.
 - **Fivetran:** for each type, connections × `tierCost(MAR per connection)`,
   where MAR per connection = the type's rows ÷ its connections, on the chosen
   plan's tiers (`base + perM × (MAR − fromM)`). Frequency doesn't change MAR. A
@@ -166,7 +170,9 @@ by `exportPanel()`) that opens an inline panel: which sections to include, and t
   - Keys in `ingestion`, used by the data ingestion estimator:
     - Updated by the script: `adfRunsPer1000` (Azure Data Factory
       orchestration, $ per 1,000 activity runs) and `adfDiuHour` (cloud data
-      movement, $ per DIU-hour), Azure integration runtime, East US.
+      movement, $ per DIU-hour), Azure integration runtime, East US; and
+      `adfShirRunsPer1000` ($ per 1,000 activity runs) and `adfShirMoveHour`
+      ($ per hour of copy time), self-hosted integration runtime, East US.
     - Entered by hand: `fivetranPlan` (default plan), `fivetranTiers`
       (`standard`, `enterprise`, `businessCritical`: lists of `{fromM, toM,
       base, perM}`, `toM` null for the last tier; source: Fivetran Service
@@ -189,9 +195,10 @@ by `exportPanel()`) that opens an inline panel: which sections to include, and t
   API.
   - Covers Fabric CU-hour, the Fabric reservation discount, OneLake, Databricks
     Premium Serverless SQL DBU and ADLS Gen2 hot storage (into `rates`), and
-    Azure Data Factory orchestration and DIU-hour (into `ingestion`).
-  - Ignores $0 rows. Data Factory uses only the "Cloud" SKU (the Azure
-    integration runtime), not Managed VNET or Self Hosted.
+    Azure Data Factory orchestration and data movement for the Azure and the
+    self-hosted integration runtime (into `ingestion`).
+  - Ignores $0 rows. Data Factory uses the "Cloud" SKU (Azure integration
+    runtime) and the "Self Hosted" SKU, not Managed VNET.
   - Values outside a sanity range are never applied.
   - Then copies all prices and `updated` from `prices.json` into the
     `FALLBACK_PRICES` line of `index.html` (every run, so hand edits to

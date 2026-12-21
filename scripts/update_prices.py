@@ -5,9 +5,9 @@ What is checked automatically (no login, no API key, free):
   - Microsoft Fabric: pay-as-you-go price per CU-hour, 1-year reservation discount, OneLake storage
   - Azure Databricks: Premium Serverless SQL price per DBU
   - Azure Data Lake Storage Gen2 (hot, LRS): used as Databricks storage
-  - Azure Data Factory: orchestration per 1,000 activity runs and cloud data
-    movement per DIU-hour, both on the Azure integration runtime (saved under
-    "ingestion" in prices.json)
+  - Azure Data Factory: orchestration per 1,000 activity runs and data movement,
+    on the Azure integration runtime (per DIU-hour) and on the self-hosted
+    integration runtime (per hour), saved under "ingestion" in prices.json
 
 Snowflake publishes no price API, so its values are left unchanged and the
 pull request reminds you to check https://www.snowflake.com/pricing/ by hand.
@@ -46,6 +46,8 @@ RANGES = {
     "dbxSto": (5, 80),        # USD per TB per month
     "adfRunsPer1000": (0.2, 5),   # USD per 1,000 activity runs
     "adfDiuHour": (0.05, 2),      # USD per DIU-hour
+    "adfShirRunsPer1000": (0.2, 5),   # USD per 1,000 activity runs, self-hosted IR
+    "adfShirMoveHour": (0.01, 1),     # USD per hour of copy time, self-hosted IR
 }
 LABELS = {
     "fabCu": "Fabric pay-as-you-go, $ per CU-hour",
@@ -55,9 +57,11 @@ LABELS = {
     "dbxSto": "Databricks storage (ADLS Gen2 hot), $ per TB/month",
     "adfRunsPer1000": "Data Factory orchestration, $ per 1,000 activity runs",
     "adfDiuHour": "Data Factory cloud data movement, $ per DIU-hour",
+    "adfShirRunsPer1000": "Data Factory orchestration (self-hosted IR), $ per 1,000 activity runs",
+    "adfShirMoveHour": "Data Factory data movement (self-hosted IR), $ per hour",
 }
 # The prices.json section each value is saved in ("rates" unless listed here).
-GROUPS = {"adfRunsPer1000": "ingestion", "adfDiuHour": "ingestion"}
+GROUPS = {k: "ingestion" for k in ("adfRunsPer1000", "adfDiuHour", "adfShirRunsPer1000", "adfShirMoveHour")}
 
 
 def query(filt):
@@ -183,21 +187,26 @@ def sync_fallback(cur, notes, page=PAGE):
 
 def data_factory(found, notes, fetch=query):
     rows = fetch(f"serviceName eq 'Azure Data Factory v2' and armRegionName eq '{ADF_REGION}'")
-    # The Azure integration runtime is the "Cloud" SKU (not Managed VNET or Self Hosted). Ignore $0 rows.
+    # Ignore $0 rows. The Azure integration runtime is the "Cloud" SKU; the self-hosted one is "Self Hosted"
+    # (Managed VNET rows are skipped).
     rows = [r for r in rows if r.get("type") == "Consumption" and (r.get("unitPrice") or 0) > 0
-            and (r.get("skuName") or "").strip().lower() == "cloud" and not r.get("tierMinimumUnits")]
-    runs = [r["unitPrice"] / per_k_factor(r.get("unitOfMeasure")) * 1000 for r in rows
-            if has(r, "orchestration", "activity run") and per_k_factor(r.get("unitOfMeasure"))]
-    if runs:
-        found["adfRunsPer1000"] = round(statistics.median(runs), 4)
-    else:
-        notes.append("Data Factory orchestration price (Azure integration runtime) not found.")
-    diu = [r["unitPrice"] / per_hour_factor(r.get("unitOfMeasure")) for r in rows
-           if has(r, "data movement") and not has(r, "vnet") and per_hour_factor(r.get("unitOfMeasure"))]
-    if diu:
-        found["adfDiuHour"] = round(statistics.median(diu), 4)
-    else:
-        notes.append("Data Factory cloud data movement price (DIU-hour) not found.")
+            and not r.get("tierMinimumUnits")]
+    for sku, runs_key, move_key, move_label, ir in (
+            ("cloud", "adfRunsPer1000", "adfDiuHour", "cloud data movement price (DIU-hour)", "Azure integration runtime"),
+            ("self hosted", "adfShirRunsPer1000", "adfShirMoveHour", "self-hosted data movement price (per hour)", "self-hosted integration runtime")):
+        ir_rows = [r for r in rows if (r.get("skuName") or "").strip().lower() == sku]
+        runs = [r["unitPrice"] / per_k_factor(r.get("unitOfMeasure")) * 1000 for r in ir_rows
+                if has(r, "orchestration", "activity run") and per_k_factor(r.get("unitOfMeasure"))]
+        if runs:
+            found[runs_key] = round(statistics.median(runs), 4)
+        else:
+            notes.append(f"Data Factory orchestration price ({ir}) not found.")
+        move = [r["unitPrice"] / per_hour_factor(r.get("unitOfMeasure")) for r in ir_rows
+                if has(r, "data movement") and not has(r, "vnet") and per_hour_factor(r.get("unitOfMeasure"))]
+        if move:
+            found[move_key] = round(statistics.median(move), 4)
+        else:
+            notes.append(f"Data Factory {move_label} not found.")
 
 
 def main(fetch=query, today=None, page=PAGE):

@@ -34,7 +34,8 @@ prices update automatically; the others are entered by hand.
   OneLake storage.
 - **Databricks:** Premium Serverless SQL price per DBU, plus storage.
 - **Azure Data Factory:** orchestration per 1,000 activity runs and data
-  movement per DIU-hour (Azure integration runtime, East US).
+  movement, for the Azure integration runtime (per DIU-hour) and the
+  self-hosted integration runtime (per hour of copy time), East US.
 
 These come from Microsoft's public Azure Retail Prices API. If a price changed,
 the workflow updates `prices.json` and saves it, and GitHub Pages republishes
