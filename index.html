@@ -83,14 +83,30 @@ footer a,.how a,.learn a,.prices a{color:var(--acc)}
 [hidden]{display:none!important}
 [tabindex="-1"]:focus{outline:none}
 .back{display:inline-flex;align-items:center;min-height:44px;margin:-12px 0 2px;color:var(--acc);font-weight:500;text-decoration:none}.back:hover{text-decoration:underline}
-.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:34px}
-@media (max-width:640px){.choices{grid-template-columns:1fr}}
+.choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:34px}
+@media (max-width:900px){.choices{grid-template-columns:1fr}}
 .choice{display:flex;flex-direction:column;gap:10px;min-height:190px;padding:26px 24px;background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--ink);text-decoration:none}
 .choice:hover{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 5%,var(--card))}
 .choice h2{margin:0;font-size:22px;color:var(--ink)}
 .choice p{margin:0;color:var(--mut)}
 .choice .go{margin-top:auto;color:var(--acc);font-weight:500}
 .sub.pre-send{max-width:70ch;margin:34px 0 0}.pre-send+.send{margin-top:14px}
+/* Running cost estimator (#estimator) */
+.eg{margin:0;min-width:0}.eg legend{float:left;width:100%;padding:0;font-weight:700;margin-bottom:4px}.eg>.hint{clear:both;margin:0 0 12px}
+.ef{margin-top:14px}.ef:first-of-type{margin-top:0}.ef .hint{margin:-6px 0 8px}
+.est input[type=number]{width:100%;font-size:16px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--pan)}
+.est .cks{margin-bottom:6px}
+.cks.one{grid-template-columns:minmax(0,1fr)}.enote{margin:8px 0 0}.enote.warn{color:var(--acc)}
+.eadv summary{cursor:pointer;font-weight:500;min-height:44px;display:list-item;padding:10px 0}
+.eadvg{grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin-top:8px}.eadvg .ef{margin-top:0}
+.elist{margin:14px 0 0;padding-left:18px}.elist li{margin-top:4px}
+.bd{width:100%;border-collapse:collapse;font-size:13px;margin-top:14px}
+.bd th,.bd td{padding:5px 0;border-top:1px solid var(--line);text-align:left;font-weight:400}
+.bd td{text-align:right;font-variant-numeric:tabular-nums}
+.bd .grp th{font-weight:700;color:var(--mut);font-size:12px;padding-top:10px;border-top:0}
+.bd .tot th,.bd .tot td{font-weight:700}
+.ehow{font-size:13px}.ehow summary{cursor:pointer;color:var(--acc);min-height:44px;display:list-item;padding:12px 0 0}
+.ehow ul{margin:8px 0 0;padding-left:16px;color:var(--mut)}.ehow li{margin-top:4px}
 .prices{margin-top:16px}
 .prices summary{list-style:none;display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;min-height:48px;padding:14px 18px;background:var(--pan);border:1px solid var(--acc);border-radius:12px;color:var(--acc);font-size:16px;font-weight:500;line-height:1.25;cursor:pointer}
 .prices summary::-webkit-details-marker{display:none}
@@ -131,6 +147,8 @@ button.lnk{background:none;border:0;padding:0 8px;color:var(--acc);text-decorati
 <p class="sub">Choose the questionnaire that fits you best. It takes about 5 minutes.</p></div>
 <div data-view="technical" hidden><a class="back" href="#">← Back</a><h1 tabindex="-1">Data platform cost estimate</h1>
 <p class="sub">Answer a few questions about your data workload. You'll see an estimated monthly cost for three leading platforms, and you can email the answers to our team before our first meeting.</p></div>
+<div data-view="estimator" hidden><a class="back" href="#">← Back</a><h1 tabindex="-1">Running cost estimator</h1>
+<p class="sub">Detailed monthly running cost with medallion layers, environments and retention. Prices are vendor list prices; everything else is an assumption you can change.</p></div>
 <div data-view="business" hidden><a class="back" href="#">← Back</a><h1 tabindex="-1">Business questionnaire</h1>
 <p class="sub">No technical knowledge needed. Answer as best you can — rough answers are fine.</p></div>
 </div></header>
@@ -140,6 +158,7 @@ button.lnk{background:none;border:0;padding:0 8px;color:var(--acc);text-decorati
 <div class="choices">
  <a class="choice" href="#technical"><h2>Technical questionnaire</h2><p>For IT and data teams. Includes a cost estimate for Databricks, Snowflake and Microsoft Fabric.</p><span class="go" aria-hidden="true">Start →</span></a>
  <a class="choice" href="#business"><h2>Business questionnaire</h2><p>For managers and business users. No technical knowledge needed.</p><span class="go" aria-hidden="true">Start →</span></a>
+ <a class="choice" href="#estimator"><h2>Running cost estimator</h2><p>For architects and data teams. Detailed monthly running cost with medallion layers, environments and retention.</p><span class="go" aria-hidden="true">Start →</span></a>
 </div>
 </div>
 
@@ -265,6 +284,41 @@ button.lnk{background:none;border:0;padding:0 8px;color:var(--acc);text-decorati
 </section>
 </form>
 </div>
+
+<div data-view="estimator" hidden>
+<form id="ef" novalidate>
+
+<h2>Your inputs</h2>
+<div class="grid proj est">
+ <fieldset class="c eg"><legend>1. Data</legend><p class="hint">How much raw data you have and how fast it grows, before compression.</p><div class="ef"><label for="e_raw">Initial raw data volume <output id="o_e_raw"></output></label><input type="range" id="e_raw" min="1" max="1000" step="1" value="100"></div><div class="ef"><label for="e_new">New raw data per month <output id="o_e_new"></output></label><input type="range" id="e_new" min="0" max="100" step="1" value="5"></div><div class="ef"><label for="e_comp">Compression ratio (x:1)</label><p class="hint">Columnar formats usually compress raw data 3 to 5 times.</p><input type="number" id="e_comp" min="1" max="20" step="0.5" value="3" inputmode="decimal"></div></fieldset>
+ <fieldset class="c eg"><legend>2. Medallion layers</legend><p class="hint">Which layers you keep. Silver and Gold are sized as a share of Bronze.</p><div class="cks"><label class="ck"><input type="checkbox" id="e_bronze" checked>Bronze</label><label class="ck"><input type="checkbox" id="e_silver" checked>Silver</label><label class="ck"><input type="checkbox" id="e_gold" checked>Gold</label></div><div class="ef"><label for="e_silver_pct">Silver size (% of Bronze)</label><input type="number" id="e_silver_pct" min="0" max="500" step="5" value="80" inputmode="decimal"></div><div class="ef"><label for="e_gold_pct">Gold size (% of Bronze)</label><input type="number" id="e_gold_pct" min="0" max="500" step="5" value="20" inputmode="decimal"></div></fieldset>
+ <fieldset class="c eg"><legend>3. Retention and recovery</legend><p class="hint">How long history and old versions of the data are kept.</p><div class="ef"><label for="e_months">Bronze history kept (months)</label><input type="number" id="e_months" min="0" max="120" step="1" value="12" inputmode="decimal"></div><div class="ef"><label for="e_tt">Time Travel / Delta version retention (days)</label><input type="number" id="e_tt" min="0" max="90" step="1" value="7" inputmode="decimal"></div><p class="hint enote" id="e_tt_note" hidden></p><div class="ef"><label for="e_change">Daily change rate (% of data changed per day)</label><input type="number" id="e_change" min="0" max="100" step="0.5" value="5" inputmode="decimal"></div><div class="cks one"><label class="ck"><input type="checkbox" id="e_transient">Use transient tables for Bronze (Snowflake)</label></div><p class="hint">Transient tables have no Fail-safe and keep Time Travel for 1 day.</p></fieldset>
+ <fieldset class="c eg"><legend>4. Processing</legend><p class="hint">How often pipelines run and how big the ETL compute is.</p><div class="ef"><label for="e_freq">Refresh frequency</label><select id="e_freq"><option value="daily" selected>Daily (1 run)</option><option value="h4">Every 4 hours (6 runs)</option><option value="hourly">Hourly (24 runs)</option><option value="m15">Every 15 minutes (96 runs)</option><option value="stream">Streaming (continuous)</option></select></div><div class="ef"><label for="e_runmin">Average run duration (minutes)</label><input type="number" id="e_runmin" min="1" max="1440" step="5" value="30" inputmode="decimal"></div><div class="ef"><label for="e_etlsize">ETL compute size</label><select id="e_etlsize"><option value="s">Small</option><option value="m" selected>Medium</option><option value="l">Large</option><option value="xl">X-Large</option></select></div><p class="hint enote" id="e_etl_note"></p></fieldset>
+ <fieldset class="c eg"><legend>5. People and usage</legend><p class="hint">Who uses the platform, and for how long each day.</p><div class="ef"><label for="e_devs">Developers <output id="o_e_devs"></output></label><input type="range" id="e_devs" min="0" max="100" step="1" value="5"></div><div class="ef"><label for="e_devhours">Developer hours per day</label><input type="number" id="e_devhours" min="0" max="24" step="0.5" value="6" inputmode="decimal"></div><div class="ef"><label for="e_bi">Active BI users <output id="o_e_bi"></output></label><input type="range" id="e_bi" min="0" max="5000" step="10" value="100"></div><div class="ef"><label for="e_bihours">BI hours per day</label><input type="number" id="e_bihours" min="0" max="24" step="0.5" value="10" inputmode="decimal"></div><div class="ef"><label for="e_peak">Peak concurrency (% of BI users at once)</label><input type="number" id="e_peak" min="0" max="100" step="1" value="10" inputmode="decimal"></div><div class="ef"><label for="e_days">Active days per month</label><select id="e_days"><option value="22" selected>Weekdays (22 days)</option><option value="30">Every day (30 days)</option></select></div></fieldset>
+ <fieldset class="c eg"><legend>6. Environments</legend><p class="hint">DEV and QA are sized as a share of PROD.</p><div class="cks"><label class="ck"><input type="checkbox" id="e_dev" checked>DEV</label><label class="ck"><input type="checkbox" id="e_qa" checked>QA</label><label class="ck"><input type="checkbox" id="e_prod" checked>PROD</label></div><div class="ef"><label for="e_dev_c">DEV compute (% of PROD)</label><input type="number" id="e_dev_c" min="0" max="200" step="5" value="25" inputmode="decimal"></div><div class="ef"><label for="e_qa_c">QA compute (% of PROD)</label><input type="number" id="e_qa_c" min="0" max="200" step="5" value="25" inputmode="decimal"></div><div class="ef"><label for="e_dev_d">DEV data (% of PROD)</label><input type="number" id="e_dev_d" min="0" max="200" step="5" value="10" inputmode="decimal"></div><div class="ef"><label for="e_qa_d">QA data (% of PROD)</label><input type="number" id="e_qa_d" min="0" max="200" step="5" value="20" inputmode="decimal"></div></fieldset>
+ <fieldset class="c eg"><legend>7. Purchasing</legend><p class="hint">A 1-year reservation only discounts Microsoft Fabric, using Microsoft's published reservation price.</p><div class="ef"><label for="e_edition">Snowflake edition</label><select id="e_edition"><option value="std">Standard</option><option value="ent" selected>Enterprise</option><option value="bc">Business Critical</option></select></div><div class="ef"><label for="e_buy">Purchasing model</label><select id="e_buy"><option value="payg" selected>Pay-as-you-go</option><option value="commit">1-year reservation</option></select></div></fieldset>
+<details class="c full eadv">
+ <summary>Advanced assumptions</summary>
+ <p class="hint">These are assumptions, not vendor prices. All the defaults on this page are assumptions too: change them to match how your team works.</p>
+ <div class="grid eadvg"><div class="ef"><label for="e_bi_per">Concurrent BI users per compute cluster</label><input type="number" id="e_bi_per" min="1" max="1000" step="1" value="8" inputmode="decimal"></div><div class="ef"><label for="e_dev_per">Developers per shared compute cluster</label><input type="number" id="e_dev_per" min="1" max="100" step="1" value="4" inputmode="decimal"></div><div class="ef"><label for="e_devsize">Developer cluster size</label><select id="e_devsize"><option value="s" selected>Small</option><option value="m">Medium</option><option value="l">Large</option><option value="xl">X-Large</option></select></div></div>
+ <ul class="hint elist"><li>BI clusters are Medium: 24 DBU/hr, 4 credits/hr or 32 CU.</li><li>Sizes map as in the technical questionnaire: Small, Medium, Large, X-Large = Databricks 12/24/40/80 DBU/hr, Snowflake 2/4/8/16 credits/hr, Fabric 16/32/64/128 CU.</li><li>Streaming ETL runs all month (730 hours).</li><li>Fabric: one capacity per environment, sized as the smallest F SKU that covers the average CU over the active hours (the longest of the ETL, BI and developer hours per day). Its cost is split across workloads by CU-hours.</li><li>DEV and QA cost a share of PROD compute and data, as set in Environments.</li></ul>
+</details>
+</div>
+
+<h2>Estimated monthly running cost</h2>
+<div class="legend"><span><i style="background:var(--acc)"></i>Compute</span><span><i style="background:var(--sto)"></i>Storage</span></div>
+<div class="grid" id="e_cards"></div>
+<p class="note" id="e_notes"></p>
+<p class="note">Vendor list prices in USD from prices.json (US regions, as in the technical questionnaire). Every other number on this page is an assumption. Networking, egress and support are not included.</p>
+
+<section class="send">
+ <h3>Export this estimate</h3>
+ <p>Download the inputs, assumptions and results as Excel, PDF or CSV.</p>
+ <div class="grid"><div><label class="fl" for="e_company">Company or project (for the file name)</label><input type="text" id="e_company" autocomplete="organization"></div></div>
+ <div class="row" id="e_actions" style="display:flex;flex-wrap:wrap;gap:10px;margin-top:16px"></div>
+</section>
+</form>
+</div>
 </main>
 
 <footer><div class="w">Estimates only, not a quote. Prices are vendor list prices<span id="pdate"></span>, updated automatically each month: <a href="https://www.databricks.com/product/pricing" target="_blank" rel="noopener">Databricks</a>, <a href="https://www.snowflake.com/pricing/" target="_blank" rel="noopener">Snowflake</a>, <a href="https://azure.microsoft.com/pricing/details/microsoft-fabric/" target="_blank" rel="noopener">Microsoft Fabric</a>. Databricks, Snowflake and Microsoft Fabric are trademarks of their respective owners.</div></footer>
@@ -330,6 +384,7 @@ fetch('prices.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{
   if(j.checked)PC=String(j.checked);
   showPrices();
   calc();
+  renderEst();
 }).catch(()=>{});
 
 
@@ -510,6 +565,8 @@ function toCsv(secs){
     }else if(s.kind==='prices'){
       for(const [n,x,r,k] of s.rows)rows.push([s.label,n,x+' · '+r+' · '+SRC[k][0]]);
       rows.push([s.label,'Updated',PV]);
+    }else if(s.kind==='grid'){
+      for(const r of s.rows)for(let j=1;j<s.cols.length;j++)rows.push([s.label,r[0]+', '+s.cols[j]+' (USD)',Math.round(r[j])]);
     }else for(const [q,a] of s.rows)rows.push([s.label,q,a]);
   }
   return String.fromCharCode(0xFEFF)+rows.map(r=>r.map(csvCell).join(',')).join('\r\n')+'\r\n';
@@ -523,6 +580,8 @@ function exportHtml(X,secs){
     :s.kind==='prices'?`<table style="${TB}"><tr><th style="${TH}">Price</th><th style="${TH}">Value</th><th style="${TH}">Region</th><th style="${TH}">Source</th></tr>`
       +s.rows.map(([n,x,r,k])=>`<tr><td style="${TD}">${esc(n)}</td><td style="${TD}">${esc(x)}</td><td style="${TD}">${esc(r)}</td><td style="${TD}"><a href="${SRC[k][0]}">${esc(SRC[k][1])}</a><br><span style="${SM}">${esc(SRC[k][0])}</span></td></tr>`).join('')
       +`</table><p style="${F};${SM};margin:4px 0 0">Updated ${esc(PV)}</p>`
+    :s.kind==='grid'?`<table style="${TB}"><tr>${s.cols.map((c,i)=>`<th style="${TH}${i?';text-align:right':''}">${esc(c)}</th>`).join('')}</tr>`
+      +s.rows.map(r=>`<tr>${r.map((x,i)=>i?`<td style="${TD};text-align:right">${usd(x)}</td>`:`<td style="${TD}">${esc(x)}</td>`).join('')}</tr>`).join('')+`</table>`
     :pairs(s.rows))+'</div>').join('')+'</div>';
 }
 function printPdf(X,secs){
@@ -570,6 +629,11 @@ async function toXlsx(X,secs){
       for(const [n,x,r,k] of s.rows)ws.addRow([n,x,r,{text:SRC[k][1]+' ('+SRC[k][0]+')',hyperlink:SRC[k][0]}]).getCell(4).font={color:{argb:'FF2563EB'},underline:true};
       ws.addRow([]);ws.addRow(['Updated',PV]);wrap(ws);continue;
     }
+    if(s.kind==='grid'){
+      const ws=sheet(s.label,s.cols.map((c,i)=>[c,i?20:45]));
+      for(const r of s.rows){const row=ws.addRow(r.map((x,i)=>i?Math.round(x):x));for(let j=2;j<=r.length;j++)row.getCell(j).numFmt=USD;if(/^Total/.test(r[0]))row.font={bold:true}}
+      wrap(ws);continue;
+    }
     const ws=sheet(s.label,[['Question',45],['Answer',60]]);
     if(s.kind==='cost'){
       for(const p of s.P){const t=p.c+p.s;for(const [q,n] of [[p.n+', monthly',t],[p.n+', yearly',t*12]]){const r=ws.addRow([q,Math.round(n)]);r.getCell(2).numFmt=USD;if(p===s.low)r.font=GREEN}}
@@ -581,9 +645,10 @@ async function toXlsx(X,secs){
 }
 // The Export button and its panel, added next to Copy summary in each send box.
 function exportPanel(view){
-  const X=EXPORTS[view],p=X.p,copyBtn=$('#'+p+'copy'),id=s=>p+'xp_'+s;
+  // The button goes after Copy summary, or at the end of the view's actions row when it has no send box.
+  const X=EXPORTS[view],p=X.p,copyBtn=$('#'+p+'copy'),actions=copyBtn?copyBtn.parentElement:$('#'+p+'actions'),id=s=>p+'xp_'+s;
   const btn=document.createElement('button');btn.type='button';btn.id=p+'export';btn.textContent='Export';
-  btn.setAttribute('aria-expanded','false');btn.setAttribute('aria-controls',id('panel'));copyBtn.after(btn);
+  btn.setAttribute('aria-expanded','false');btn.setAttribute('aria-controls',id('panel'));if(copyBtn)copyBtn.after(btn);else actions.appendChild(btn);
   const panel=document.createElement('div');panel.className='c xp';panel.id=id('panel');panel.hidden=true;
   panel.innerHTML=`<fieldset><legend>What to include</legend><div class="cks">`
     +X.sections().map(s=>`<label class="ck"><input type="checkbox" name="${id('sec')}" value="${s.key}" checked>${esc(s.label)}</label>`).join('')
@@ -592,7 +657,7 @@ function exportPanel(view){
     +`</div></fieldset><p class="note" id="${id('hint')}" hidden>Choose 'Save as PDF' as the printer.</p>`
     +`<div class="xpa"><button type="button" class="p" id="${id('go')}">Download</button><button type="button" class="lnk" id="${id('cancel')}">Cancel</button></div>`
     +`<p class="xpm" id="${id('msg')}" role="status" aria-live="polite"></p>`;
-  copyBtn.parentElement.after(panel);
+  actions.after(panel);
   const say=(t,bad)=>{const m=$('#'+id('msg'));m.textContent=t;m.className='xpm'+(bad?' bad':'')};
   const show=on=>{panel.hidden=!on;btn.setAttribute('aria-expanded',String(on));if(on)panel.querySelector('input').focus();else{say('');btn.focus()}};
   btn.onclick=()=>show(panel.hidden);
@@ -610,12 +675,136 @@ function exportPanel(view){
     catch(e){say("Excel export isn't available right now, please choose PDF or CSV.",1)}
   };
 }
-exportPanel('technical');exportPanel('business');
+// ---------- Running cost estimator (#estimator) ----------
+// Prices come from prices.json (R). Every other number is an input or an assumption; see CLAUDE.md for the formulas.
+const eNum=(id,def,min,max)=>{const x=parseFloat($('#e_'+id).value);return isFinite(x)?Math.min(max,Math.max(min,x)):def};
+const eOn=id=>$('#e_'+id).checked;
+const eVal=id=>$('#e_'+id).value;
+const num1=x=>(Math.round(x*10)/10).toLocaleString('en-US');
+const RUNS={daily:1,h4:6,hourly:24,m15:96,stream:0};
+function estInputs(){
+  return {raw:eNum('raw',100,1,1000),newRaw:eNum('new',5,0,100),comp:eNum('comp',3,1,20),
+    bronze:eOn('bronze'),silver:eOn('silver'),gold:eOn('gold'),silverPct:eNum('silver_pct',80,0,500),goldPct:eNum('gold_pct',20,0,500),
+    months:eNum('months',12,0,120),ttDays:eNum('tt',7,0,90),change:eNum('change',5,0,100),transient:eOn('transient'),
+    freq:eVal('freq'),runMin:eNum('runmin',30,1,1440),etlSize:eVal('etlsize'),
+    devs:eNum('devs',5,0,100),devHours:eNum('devhours',6,0,24),bi:eNum('bi',100,0,5000),biHours:eNum('bihours',10,0,24),peak:eNum('peak',10,0,100),days:+eVal('days'),
+    dev:eOn('dev'),qa:eOn('qa'),prod:eOn('prod'),devC:eNum('dev_c',25,0,200),qaC:eNum('qa_c',25,0,200),devD:eNum('dev_d',10,0,200),qaD:eNum('qa_d',20,0,200),
+    edition:eVal('edition'),commit:eVal('buy')==='commit',biPer:eNum('bi_per',8,1,1000),devPer:eNum('dev_per',4,1,100),devSize:eVal('devsize')};
+}
+function estCalc(){
+  const I=estInputs(),E=SZ[I.etlSize]||SZ.m,D=SZ[I.devSize]||SZ.s,M=SZ.m;
+  // Storage in TB after compression. Bronze keeps history; Silver and Gold are current-state.
+  const cur=I.raw/I.comp;
+  const L={bronze:I.bronze?(I.raw+I.newRaw*I.months)/I.comp:0,silver:I.silver?cur*I.silverPct/100:0,gold:I.gold?cur*I.goldPct/100:0};
+  const data=L.bronze+L.silver+L.gold,ch=I.change/100;
+  // Processing hours.
+  const stream=I.freq==='stream',etlRaw=RUNS[I.freq]*I.runMin/60,etlDay=stream?24:Math.min(24,etlRaw);
+  const etlH=stream?730:etlDay*I.days,biH=I.biHours*I.days,devH=I.devHours*I.days;
+  const biCl=I.bi>0?Math.max(1,Math.ceil(I.bi*I.peak/100/I.biPer)):0,devCl=I.devs>0?Math.ceil(I.devs/I.devPer):0;
+  // Environments: DEV and QA are shares of PROD.
+  const envC=(I.prod?1:0)+(I.dev?I.devC/100:0)+(I.qa?I.qaC/100:0),envD=(I.prod?1:0)+(I.dev?I.devD/100:0)+(I.qa?I.qaD/100:0);
+  const plat=(k,n,sku,pc,st,price,how)=>{
+    const parts={etl:pc.etl*envC,bi:pc.bi*envC,dev:pc.dev*envC,data:st.data*price*envD,tt:st.tt*price*envD,fs:st.fs*price*envD};
+    const C=pc.etl+pc.bi+pc.dev,Sp=(st.data+st.tt+st.fs)*price;
+    return {k,n,sku,st,price,parts,how,c:parts.etl+parts.bi+parts.dev,s:parts.data+parts.tt+parts.fs,
+      env:{PROD:I.prod?C+Sp:null,DEV:I.dev?C*I.devC/100+Sp*I.devD/100:null,QA:I.qa?C*I.qaC/100+Sp*I.qaD/100:null}};
+  };
+  const tb=st=>num1(st.data+st.tt+st.fs)+' TB';
+  const envLine='Environments: compute × '+num1(envC*100)+'% of PROD, storage × '+num1(envD*100)+'% of PROD.';
+  // Databricks: DBU/hr × dbxDbu. Delta history uses the full retention.
+  const dS={data,tt:data*ch*I.ttDays,fs:0};
+  const dC={etl:etlH*E.d*R.dbxDbu,bi:biH*M.d*R.dbxDbu*biCl,dev:devH*D.d*R.dbxDbu*devCl};
+  const dbx=plat('databricks','Databricks',`SQL Serverless · ETL ${E.n} (${E.d} DBU/hr) · BI ${biCl}× Medium · dev ${devCl}× ${D.n}`,dC,dS,R.dbxSto,[
+    `ETL: ${num1(etlH)} h × ${E.d} DBU/h × $${R.dbxDbu} = ${usd(dC.etl)}`,
+    `BI: ${num1(biH)} h × ${M.d} DBU/h × ${biCl} cluster(s) × $${R.dbxDbu} = ${usd(dC.bi)}`,
+    `Developers: ${num1(devH)} h × ${D.d} DBU/h × ${devCl} cluster(s) × $${R.dbxDbu} = ${usd(dC.dev)}`,
+    `Storage: ${tb(dS)} × $${R.dbxSto}/TB = ${usd((dS.data+dS.tt)*R.dbxSto)} (PROD)`,envLine]);
+  // Snowflake: credits/hr × edition price. Time Travel is capped by edition; Fail-safe adds 7 days for permanent tables.
+  const credit={std:R.snowStd,ent:R.snowEnt,bc:R.snowBc}[I.edition]||R.snowEnt,ttMax=I.edition==='std'?1:90,snowTT=Math.min(I.ttDays,ttMax);
+  const ttB=L.bronze*ch*(I.transient?Math.min(snowTT,1):snowTT);
+  const sS={data,tt:ttB+(L.silver+L.gold)*ch*snowTT,fs:((I.transient?0:L.bronze)+L.silver+L.gold)*ch*7};
+  const sC={etl:etlH*E.c*credit,bi:biH*M.c*credit*biCl,dev:devH*D.c*credit*devCl};
+  const snow=plat('snowflake','Snowflake',`${ED[I.edition]} · ETL ${E.n} (${E.c} credits/hr) · BI ${biCl}× Medium · dev ${devCl}× ${D.n}`,sC,sS,R.snowSto,[
+    `ETL: ${num1(etlH)} h × ${E.c} credits/h × $${credit} = ${usd(sC.etl)}`,
+    `BI: ${num1(biH)} h × ${M.c} credits/h × ${biCl} cluster(s) × $${credit} = ${usd(sC.bi)}`,
+    `Developers: ${num1(devH)} h × ${D.c} credits/h × ${devCl} cluster(s) × $${credit} = ${usd(sC.dev)}`,
+    `Storage: ${tb(sS)} (Time Travel ${snowTT} day(s)${I.transient?', Bronze transient':''}, Fail-safe 7 days) × $${R.snowSto}/TB = ${usd((sS.data+sS.tt+sS.fs)*R.snowSto)} (PROD)`,envLine]);
+  // Fabric: CU-hours ÷ active hours → smallest F SKU; billed for active hours, or 730 with streaming or a reservation.
+  const cu={etl:etlH*E.f,bi:biH*M.f*biCl,dev:devH*D.f*devCl},cuH=cu.etl+cu.bi+cu.dev;
+  const activeH=stream?730:Math.max(etlDay,I.bi>0?I.biHours:0,I.devs>0?I.devHours:0)*I.days;
+  const avgCU=activeH?cuH/activeH:0;let fsku=2;while(fsku<avgCU&&fsku<2048)fsku*=2;
+  const billH=stream||I.commit?730:activeH,fCost=cuH?billH*fsku*R.fabCu*(I.commit?1-R.fabRes/100:1):0;
+  const share=x=>cuH?fCost*x/cuH:0;
+  const fS={data,tt:data*ch*I.ttDays,fs:0};
+  const fab=plat('fabric','Microsoft Fabric',`F${fsku} capacity (${fsku} CUs)${I.commit?' · reserved':''}${stream?' · always on':''}`,
+    {etl:share(cu.etl),bi:share(cu.bi),dev:share(cu.dev)},fS,R.fabSto,[
+    `CU-hours: ETL ${num1(cu.etl)} + BI ${num1(cu.bi)} + developers ${num1(cu.dev)} = ${num1(cuH)}`,
+    `Average ${num1(avgCU)} CU over ${num1(activeH)} active hours → F${fsku}`,
+    `Capacity: ${num1(billH)} h × ${fsku} CU × $${R.fabCu}${I.commit?` × (1 − ${R.fabRes}%)`:''} = ${usd(fCost)}, split by CU-hours`,
+    `Storage: ${tb(fS)} × $${R.fabSto}/TB = ${usd((fS.data+fS.tt)*R.fabSto)} (PROD)`,envLine]);
+  const P=[dbx,snow,fab];
+  const notes=[];
+  if(I.edition==='std'&&I.ttDays>1)notes.push('Snowflake Standard keeps Time Travel for at most 1 day, so 1 day is used for Snowflake.');
+  if(!stream&&etlRaw>24)notes.push('ETL runs add up to more than 24 hours a day, so 24 hours is used.');
+  if(avgCU>2048)notes.push('The workload needs more than F2048, the largest Fabric capacity; F2048 is shown.');
+  if(I.commit)notes.push('The 1-year reservation only lowers Microsoft Fabric; Databricks and Snowflake discounts are negotiated, so list price is shown.');
+  return {I,L,data,stream,etlDay,etlH,biCl,devCl,snowTT,P,low:lowest(P),notes};
+}
+function renderEst(){
+  const X=estCalc(),I=X.I;
+  $('#o_e_raw').textContent=I.raw+' TB';$('#o_e_new').textContent=I.newRaw+' TB/month';$('#o_e_devs').textContent=I.devs;$('#o_e_bi').textContent=I.bi.toLocaleString('en-US');
+  $('#e_runmin').disabled=X.stream;
+  $('#e_etl_note').textContent=X.stream?'Streaming: ETL runs continuously, 730 hours a month.':'ETL hours per day: '+num1(X.etlDay);
+  const ttn=$('#e_tt_note');ttn.hidden=!(I.edition==='std'&&I.ttDays>1);ttn.textContent='Snowflake Standard allows at most 1 day; Enterprise and above up to 90.';
+  const row=(l,x)=>`<tr><th scope="row">${esc(l)}</th><td>${usd(x)}</td></tr>`;
+  $('#e_cards').innerHTML=X.P.map(p=>{const t=p.c+p.s,low=p===X.low,pct=t?p.c/t*100:0,q=p.parts;
+    const envs=['PROD','DEV','QA'].filter(e=>p.env[e]!==null);
+    return `<article class="pc${low?' low':''}">${low?'<span class="badge">Lowest estimated cost</span>':''}<h3>${esc(p.n)}</h3><p class="sku">${esc(p.sku)}</p>`
+      +`<p class="big">${usd(t)}<small>/mo</small></p><p class="yr">≈ ${usd(t*12)} estimated / year</p>`
+      +`<div class="sb" role="img" aria-label="Compute ${Math.round(pct)}%, storage ${Math.round(100-pct)}%"><i style="width:${pct.toFixed(1)}%"></i></div>`
+      +`<table class="bd"><tbody><tr class="grp"><th colspan="2">Compute ${usd(p.c)}</th></tr>${row('ETL',q.etl)}${row('BI',q.bi)}${row('Developers',q.dev)}`
+      +`<tr class="grp"><th colspan="2">Storage ${usd(p.s)}</th></tr>${row('Data',q.data)}${row('Time travel',q.tt)}${row('Fail-safe',q.fs)}`
+      +`<tr class="grp"><th colspan="2">Environments</th></tr>${envs.map(e=>row(e,p.env[e])).join('')}<tr class="tot"><th scope="row">Total</th><td>${usd(t)}</td></tr></tbody></table>`
+      +`<details class="ehow"><summary>How is this calculated?</summary><ul>${p.how.map(h=>`<li>${esc(h)}</li>`).join('')}</ul></details></article>`}).join('');
+  $('#e_notes').textContent=X.notes.join(' ');
+  return X;
+}
+$('#ef').addEventListener('input',renderEst);$('#ef').addEventListener('change',renderEst);
+$('#ef').addEventListener('submit',e=>e.preventDefault());
+renderEst();
+EXPORTS.estimator={p:'e_',type:'Running cost estimator',title:'Running cost estimate',file:'Running cost estimate',sections:()=>{
+  const X=estCalc(),I=X.I,yn=b=>b?'Yes':'No',list=o=>Object.keys(o).filter(k=>o[k]).join(', ')||'None';
+  return [
+    {key:'inputs',label:'Inputs',kind:'pairs',rows:[
+      ['Initial raw data volume',I.raw+' TB'],['New raw data per month',I.newRaw+' TB'],['Compression ratio',I.comp+':1'],
+      ['Medallion layers',list({Bronze:I.bronze,Silver:I.silver,Gold:I.gold})],['Silver size',I.silverPct+'% of Bronze'],['Gold size',I.goldPct+'% of Bronze'],
+      ['Bronze history kept',I.months+' months'],['Time Travel / Delta retention',I.ttDays+' days'+(X.snowTT<I.ttDays?' ('+X.snowTT+' day for Snowflake Standard)':'')],
+      ['Daily change rate',I.change+'%'],['Transient tables for Bronze (Snowflake)',yn(I.transient)],
+      ['Refresh frequency',opt('e_freq')],['Average run duration',X.stream?'— (streaming)':I.runMin+' minutes'],['ETL compute size',opt('e_etlsize')],['ETL hours per day',X.stream?'24 (streaming)':num1(X.etlDay)],
+      ['Developers',I.devs],['Developer hours per day',I.devHours],['Active BI users',I.bi],['BI hours per day',I.biHours],['Peak concurrency',I.peak+'% of BI users'],['Active days per month',I.days],
+      ['Environments',list({DEV:I.dev,QA:I.qa,PROD:I.prod})],['DEV compute / data',I.devC+'% / '+I.devD+'% of PROD'],['QA compute / data',I.qaC+'% / '+I.qaD+'% of PROD'],
+      ['Snowflake edition',opt('e_edition')],['Purchasing model',opt('e_buy')]]},
+    {key:'assumptions',label:'Assumptions',kind:'pairs',rows:[
+      ['Note','These are assumptions, not vendor prices.'],
+      ['Concurrent BI users per compute cluster',I.biPer],['Developers per shared compute cluster',I.devPer],['Developer cluster size',opt('e_devsize')],
+      ['BI clusters needed',X.biCl+' (Medium)'],['Developer clusters needed',X.devCl],
+      ['Size mapping','Small / Medium / Large / X-Large = Databricks 12/24/40/80 DBU/hr, Snowflake 2/4/8/16 credits/hr, Fabric 16/32/64/128 CU'],
+      ['Silver and Gold','Current state: initial raw ÷ compression × their %'],['Time travel storage','Layer size × daily change rate × retention days'],
+      ['Snowflake Fail-safe','7 days × daily changes, permanent tables only'],['Streaming','ETL runs 730 hours a month'],
+      ['Fabric capacity','Smallest F SKU covering average CU over active hours; cost split by CU-hours'],['Environments','DEV and QA cost a share of PROD compute and data']]},
+    {key:'results',label:'Results per platform',kind:'cost',P:X.P,low:X.low},
+    {key:'breakdown',label:'Breakdown',kind:'grid',cols:['Monthly cost','Databricks','Snowflake','Microsoft Fabric'],rows:[
+      ...[['ETL compute','etl'],['BI compute','bi'],['Developer compute','dev'],['Data storage','data'],['Time travel storage','tt'],['Fail-safe storage','fs']].map(([l,k])=>[l,...X.P.map(p=>p.parts[k])]),
+      ...['PROD','DEV','QA'].filter(e=>X.P[0].env[e]!==null).map(e=>[e+' total',...X.P.map(p=>p.env[e])]),
+      ['Total per month',...X.P.map(p=>p.c+p.s)]]},
+  ];
+}};
+exportPanel('technical');exportPanel('business');exportPanel('estimator');
 
-// Views: no hash = landing page, #technical, #business. Each view keeps its own answers while you switch.
-const TITLES={landing:'let\'s prepare for our first meeting',technical:'data platform cost estimate',business:'business questionnaire'};
+// Views: no hash = landing page, #technical, #business, #estimator. Each view keeps its own answers while you switch.
+const TITLES={landing:'let\'s prepare for our first meeting',technical:'data platform cost estimate',business:'business questionnaire',estimator:'running cost estimator'};
 function route(moved){
-  const h=location.hash.slice(1),view=h==='technical'||h==='business'?h:'landing';
+  const h=location.hash.slice(1),view=h==='technical'||h==='business'||h==='estimator'?h:'landing';
   for(const el of document.querySelectorAll('[data-view]'))el.hidden=el.dataset.view!==view;
   document.title=SETTINGS.company+' — '+TITLES[view];
   // Textareas measure 0 while hidden, so size the auto-growing ones again now they are visible.

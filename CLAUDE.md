@@ -3,30 +3,71 @@
 A one-page site that prepares visitors for our first meeting. They choose a
 technical or a business questionnaire, answer it, and email their answers to
 us. The technical one also shows an estimated monthly cost for Databricks,
-Snowflake and Microsoft Fabric. It's hosted on GitHub Pages from this public
+Snowflake and Microsoft Fabric. A third view, the running cost estimator, gives
+a detailed monthly running cost. It's hosted on GitHub Pages from this public
 repository.
 
 ## Views
 
-`index.html` holds three views, switched with the URL hash. Each has a heading
+`index.html` holds four views, switched with the URL hash. Each has a heading
 block in `<header>` and a content block in `<main>`, marked `data-view`; the
 `route()` function at the end of the script shows one and hides the others.
 
-- **Landing** (no hash): two cards linking to the questionnaires.
+- **Landing** (no hash): three cards linking to the other views.
 - **Technical** (`#technical`): workload questions, cost cards, "About your
   project" and a send box. Email subject: "Cost estimate: [company]".
 - **Business** (`#business`): plain-language questions, no cost cards. Its
   fields and send box use ids starting with `b_`, and its summary
   (`businessSummary()` / `businessHtml()`) contains only business answers.
   Email subject: "Business questionnaire: [company]".
+- **Running cost estimator** (`#estimator`): detailed inputs (form `#ef`, ids
+  starting with `e_`), three cost cards with a breakdown, and an export box with
+  no email. See "Running cost estimator" below.
 
 Each view has its own form, so answers are kept when switching. Both send boxes
 use the shared `sendBox()` function.
 
+## Running cost estimator
+
+`estCalc()` computes it and `renderEst()` draws the cards. Prices come only
+from `prices.json`; every other number is an input or an assumption, and the
+page and exports say so. It doesn't change the technical view's `calc()`.
+
+- **Storage (TB, after compression):** Bronze = (initial raw + new raw per
+  month × months kept) ÷ compression. Silver and Gold = initial raw ÷
+  compression × their % of Bronze. Data = sum of the ticked layers.
+- **Time travel:** layer size × daily change rate × retention days.
+  Snowflake: Standard allows at most 1 day, Enterprise and above 90 (the input
+  is clamped and a note shown). Fail-safe = 7 days × daily changes for
+  permanent tables. "Transient tables for Bronze" removes Bronze's Fail-safe
+  and limits its Time Travel to 1 day (Snowflake only).
+- **Hours per month:** ETL = runs per day (1 / 6 / 24 / 96) × run minutes ÷
+  60, capped at 24, × active days; streaming = 730. BI = BI hours × days.
+  Developers = developer hours × days.
+- **Clusters:** BI = ceil(BI users × peak % ÷ users per cluster), at least 1
+  (0 with no users), Medium size. Developers = ceil(developers ÷ developers per
+  cluster), at the developer cluster size.
+- **Compute:** hours × size rate × clusters × price. Databricks DBU/hr ×
+  `dbxDbu`; Snowflake credits/hr × the edition price; same size mapping as the
+  technical view.
+- **Fabric:** CU-hours (hours × CU × clusters) ÷ active hours (the longest of
+  ETL, BI and developer hours per day × days; 730 for streaming) gives the
+  average CU. The smallest F SKU from F2 to F2048 that covers it is billed for
+  the active hours, or 730 hours with streaming or a reservation (with the
+  `fabRes` discount). The cost is split over ETL, BI and developers by
+  CU-hours.
+- **Environments:** compute and storage are worked out for PROD. DEV and QA add
+  their % of PROD compute and of PROD storage (defaults 25/25 and 10/20).
+- **Storage cost:** (data + time travel + Fail-safe) × `dbxSto`, `snowSto` or
+  `fabSto`, per environment.
+- **Export sections:** Inputs, Assumptions, Results per platform and Breakdown
+  (a grid: one row per item, one column per platform).
+
+
 ## Export
 
-Each send box has an **Export** button (added by `exportPanel()`) that opens an
-inline panel: which sections to include, and the format.
+Each send box, and the estimator's export box, has an **Export** button (added
+by `exportPanel()`) that opens an inline panel: which sections to include, and the format.
 
 - Sections are listed per view in `EXPORTS`; all three formats are built from
   the same list. Notes are their own section.
@@ -37,8 +78,9 @@ inline panel: which sections to include, and the format.
   and printed on their own (`body.exporting` print CSS).
 - **CSV:** Section, Question, Answer, UTF-8 with BOM. Answers that start like a
   formula get a leading apostrophe.
-- File name: "[Company] - Cost estimate - YYYY-MM-DD" or "[Company] - Business
-  questionnaire - YYYY-MM-DD", "Draft" without a company.
+- File name: "[Company] - Cost estimate - YYYY-MM-DD", "[Company] - Business
+  questionnaire - YYYY-MM-DD" or "[Company] - Running cost estimate -
+  YYYY-MM-DD", "Draft" without a company.
 
 ## Files
 
