@@ -222,7 +222,7 @@ button.lnk{background:none;border:0;padding:0 8px;color:var(--acc);text-decorati
 <h2>2. How you work with data today</h2>
 <div class="grid proj">
  <fieldset class="c cg" aria-describedby="b_data_kept_hint"><legend>Where is your business data kept?</legend><p class="hint" id="b_data_kept_hint">Tick all that apply.</p><div class="cks"><label class="ck"><input type="checkbox" name="b_data_kept" value="excel">Excel / spreadsheets</label><label class="ck"><input type="checkbox" name="b_data_kept" value="accounting">Accounting software</label><label class="ck"><input type="checkbox" name="b_data_kept" value="crm">CRM</label><label class="ck"><input type="checkbox" name="b_data_kept" value="erp">ERP</label><label class="ck"><input type="checkbox" name="b_data_kept" value="shop">Online shop</label><label class="ck"><input type="checkbox" name="b_data_kept" value="other">Other systems</label><label class="ck"><input type="checkbox" name="b_data_kept" value="unsure">Not sure</label></div></fieldset>
- <div class="c"><label for="b_reports">How are reports made today?</label><p class="hint" id="b_reports_hint">How you get your numbers today.</p><select id="b_reports" name="b_reports" aria-describedby="b_reports_hint"><option value="">Choose…</option><option value="excel">Manually in Excel</option><option value="tool">With a reporting tool (e.g. Power BI)</option><option value="it">Our IT team builds them</option><option value="none">We don't really have reports</option></select></div>
+ <div class="c"><label for="b_reports">How are reports made today?</label><p class="hint" id="b_reports_hint">How you get your numbers today.</p><select id="b_reports" name="b_reports" aria-describedby="b_reports_hint"><option value="">Choose…</option><option value="excel">Manually in Excel</option><option value="tool">Power BI or similar tool</option><option value="it">Our IT team builds them</option><option value="none">No real reports yet</option></select></div>
  <div class="c"><label for="b_freshness">How up to date do your numbers need to be?</label><p class="hint" id="b_freshness_hint">How fresh the numbers in your reports need to be.</p><select id="b_freshness" name="b_freshness" aria-describedby="b_freshness_hint"><option value="">Choose…</option><option value="monthly">Monthly</option><option value="weekly">Weekly</option><option value="daily">Daily</option><option value="live">Live</option></select></div>
  <div class="c"><label for="b_viewers">How many people need to see reports?</label><p class="hint" id="b_viewers_hint">Everyone who looks at reports, even occasionally.</p><select id="b_viewers" name="b_viewers" aria-describedby="b_viewers_hint"><option value="">Choose…</option><option value="lt10">Just a few (under 10)</option><option value="10-50">10–50</option><option value="50-200">50–200</option><option value="gt200">More than 200</option></select></div>
 </div>
@@ -517,12 +517,13 @@ function toCsv(secs){
 // PDF: the chosen sections as the same inline-styled tables as Copy summary, printed on their own.
 function exportHtml(X,secs){
   const SM=`color:#6b7280;font-size:12px`;
-  return richHead(X.title)+secs.map(s=>`<h2 style="${H2}">${esc(s.label)}</h2>`+(
+  // Each section is wrapped so its heading and table stay on the same printed page.
+  return richHead(X.title)+secs.map(s=>`<div style="break-inside:avoid;page-break-inside:avoid"><h2 style="${H2}">${esc(s.label)}</h2>`+(
     s.kind==='cost'?costTableHtml(s.P,s.low)
     :s.kind==='prices'?`<table style="${TB}"><tr><th style="${TH}">Price</th><th style="${TH}">Value</th><th style="${TH}">Region</th><th style="${TH}">Source</th></tr>`
       +s.rows.map(([n,x,r,k])=>`<tr><td style="${TD}">${esc(n)}</td><td style="${TD}">${esc(x)}</td><td style="${TD}">${esc(r)}</td><td style="${TD}"><a href="${SRC[k][0]}">${esc(SRC[k][1])}</a><br><span style="${SM}">${esc(SRC[k][0])}</span></td></tr>`).join('')
       +`</table><p style="${F};${SM};margin:4px 0 0">Updated ${esc(PV)}</p>`
-    :pairs(s.rows))).join('')+'</div>';
+    :pairs(s.rows))+'</div>').join('')+'</div>';
 }
 function printPdf(X,secs){
   let box=$('#printout');if(!box){box=document.createElement('div');box.id='printout';document.body.appendChild(box)}
