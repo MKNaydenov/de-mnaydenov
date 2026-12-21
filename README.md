@@ -1,7 +1,9 @@
 # Data platform cost estimate
 
-A one-page site with two questionnaires and two cost estimators. Visitors see an
-estimated monthly cost for Databricks, Snowflake and Microsoft Fabric, and can
+A one-page site with a discovery questionnaire and two cost estimators.
+Visitors choose a scope (Data Platform, BI & Analytics, AI & GenAI) and a level
+of detail, answer the questions and email them to us. They can also see an
+estimated monthly cost for Databricks, Snowflake and Microsoft Fabric, and
 compare data ingestion tools (Azure Data Factory, Fivetran, Airbyte and
 Snowflake Openflow), based on **official vendor list prices**. Microsoft's
 prices update automatically; the others are entered by hand.
@@ -11,6 +13,7 @@ prices update automatically; the others are entered by hand.
 | File | What it is |
 |---|---|
 | `index.html` | The page. Change only the `SETTINGS` block at the top (company name, email). |
+| `discovery-questions.md` | The questions of the Discovery questionnaire. The page is built from this file: to add, remove or reword a question, edit it and ask Claude Code to sync the page. |
 | `prices.json` | The prices. Updated automatically. Don't edit it by hand, except for Snowflake, Fivetran, Airbyte and Openflow (see below). |
 | `scripts/update_prices.py` | Reads current prices from Microsoft's public price list. |
 | `.github/workflows/update-prices.yml` | Runs the price check every month and saves new prices. |

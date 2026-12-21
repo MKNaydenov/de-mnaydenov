@@ -18,7 +18,7 @@ const FALLBACK_PRICES = {updated:"2026-12-17",rates:{dbxDbu:0.7,dbxSto:20.8,snow
 const FALLBACK_INGESTION = {"adfRunsPer1000":1.0,"adfDiuHour":0.25,"adfShirRunsPer1000":1.5,"adfShirMoveHour":0.1,"fivetranPlan":"standard","fivetranTiers":{"standard":[{"fromM":0,"toM":1,"base":5,"perM":495},{"fromM":1,"toM":4,"base":500,"perM":170},{"fromM":4,"toM":16,"base":1010,"perM":58},{"fromM":16,"toM":64,"base":1706,"perM":19.7},{"fromM":64,"toM":250,"base":2651.6,"perM":6.72},{"fromM":250,"toM":1000,"base":3901.52,"perM":2.29},{"fromM":1000,"toM":null,"base":5619.02,"perM":1.18}],"enterprise":[{"fromM":0,"toM":1,"base":5,"perM":661.67},{"fromM":1,"toM":4,"base":666.67,"perM":226.67},{"fromM":4,"toM":16,"base":1346.67,"perM":77.33},{"fromM":16,"toM":64,"base":2274.67,"perM":26.27},{"fromM":64,"toM":250,"base":3535.47,"perM":8.96},{"fromM":250,"toM":1000,"base":5202.03,"perM":3.05},{"fromM":1000,"toM":null,"base":7492.03,"perM":1.57}],"businessCritical":[{"fromM":0,"toM":1,"base":5,"perM":1061.67},{"fromM":1,"toM":4,"base":1066.67,"perM":362.67},{"fromM":4,"toM":16,"base":2154.67,"perM":123.73},{"fromM":16,"toM":64,"base":3639.47,"perM":42.03},{"fromM":64,"toM":250,"base":5656.75,"perM":14.34},{"fromM":250,"toM":1000,"base":8323.24,"perM":4.89},{"fromM":1000,"toM":null,"base":11987.24,"perM":2.52}]},"airbyteBase":20,"airbyteIncludedCredits":5,"airbyteCreditPrice":5,"airbyteCreditsPerMRowsApi":6,"airbyteCreditsPerGbDb":4,"airbyteCreditsPerGbFiles":4,"openflowCreditsPerVcpuHour":0.0225,"adfShirVmHour":0.376,"adfShirVmSource":"Azure Retail Prices API: Standard_D4s_v5 Windows (4 vCPU), East US, pay-as-you-go, checked 2026-12-21","awsEc2Hour":{"m7i.xlarge":0.2016,"m7i.2xlarge":0.4032,"m7i.4xlarge":0.8064,"m7i.8xlarge":1.6128},"awsEc2Source":"AWS EC2 On-Demand pricing, Linux, US East (N. Virginia) us-east-1; AWS price list published 2026-12-19","awsEc2Date":"2026-12-21","openflowByocInstances":{"mgmt":"m7i.2xlarge","s":"m7i.xlarge","m":"m7i.4xlarge","l":"m7i.8xlarge"},"openflowSource":"Snowflake Service Consumption Table effective 2026-12-18, Table 1(h): Openflow BYOC 0.0225 Platform Credits per vCPU per hour"};
 </script><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Data platform cost estimate</title>
-<meta name="description" content="Prepare for our first meeting: a technical questionnaire with a cost estimate for Databricks, Snowflake and Microsoft Fabric, or a short business questionnaire.">
+<meta name="description" content="Prepare for our first meeting: a discovery questionnaire about your data platform, BI and AI plans, and cost estimators for Databricks, Snowflake, Microsoft Fabric and data ingestion tools.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -40,7 +40,7 @@ button.p{background:var(--acc);border-color:var(--acc);color:#fff}button:disable
 .c p{margin:10px 0 0;font-size:13px;color:var(--mut)}
 .c p.hint{clear:both;margin:-4px 0 10px}
 .full{grid-column:1/-1}
-/* Section 3: 3 columns above 900px (checkbox cards span 2), 2 columns down to 640px, then 1 (narrower 2-column cards would cut off the dropdown text). */
+/* Question cards: 3 columns above 900px (checkbox cards span 2), 2 columns down to 640px, then 1 (narrower 2-column cards would cut off the dropdown text). */
 .proj{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}
 @media (max-width:900px){.proj{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:640px){.proj{grid-template-columns:1fr}}
@@ -77,11 +77,11 @@ header h1{font-size:clamp(30px,5vw,44px);letter-spacing:-.02em}
 .send h3{font-size:22px;margin-bottom:6px}.send>p{color:var(--mut);margin:0 0 16px}
 .fl{display:block;font-size:14px;font-weight:500;margin-bottom:4px}
 .consent{display:flex;gap:10px;align-items:flex-start;font-size:14px;margin:16px 0}.consent input{width:20px;height:20px;margin-top:2px;accent-color:var(--acc);flex:none}
-#msg{margin-top:12px;font-size:15px}#msg.bad{color:var(--bad)}
+#msg,#d_msg{margin-top:12px;font-size:15px}#msg.bad,#d_msg.bad{color:var(--bad)}
 .done{padding:18px;border-radius:10px;background:var(--okbg);border:1px solid var(--ok)}
 .hp{position:absolute;left:-9999px}
 footer a,.how a,.learn a,.prices a{color:var(--acc)}
-/* Views: landing (no hash), #technical, #business. */
+/* Views: landing (no hash), #discovery, #estimator, #ingestion. */
 [hidden]{display:none!important}
 [tabindex="-1"]:focus{outline:none}
 .back{display:inline-flex;align-items:center;min-height:44px;margin:-12px 0 2px;color:var(--acc);font-weight:500;text-decoration:none}.back:hover{text-decoration:underline}
@@ -91,7 +91,7 @@ footer a,.how a,.learn a,.prices a{color:var(--acc)}
 @media (max-width:640px){.choices{grid-template-columns:1fr}}
 .choice{display:flex;flex-direction:column;gap:10px;min-height:190px;padding:26px 24px;background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--ink);text-decoration:none}
 .choice:hover{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 5%,var(--card))}
-.choice h2{margin:0;font-size:22px;color:var(--ink)}
+.choice h2,.choice h3{margin:0;font-size:22px;color:var(--ink)}
 .choice p{margin:0;color:var(--mut)}
 .choice .go{margin-top:auto;color:var(--acc);font-weight:500}
 .sub.pre-send{max-width:70ch;margin:34px 0 0}.pre-send+.send{margin-top:14px}
@@ -163,6 +163,30 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding:20px 0 44px;font
 .xpa{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:6px}
 button.lnk{background:none;border:0;padding:0 8px;color:var(--acc);text-decoration:underline}
 .xpm{margin:10px 0 0;font-size:14px}.xpm.bad{color:var(--bad)}
+/* Landing page groups and the Discovery questionnaire (#discovery). */
+.lgroup h2{margin:34px 0 14px}.lgroup .choices{margin-top:0}
+.choices.two{grid-template-columns:repeat(2,minmax(0,1fr))}@media (max-width:640px){.choices.two{grid-template-columns:1fr}}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.dscope{max-width:720px}@media (min-width:641px){.dscope .cks{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.dlv{border:0;margin:0;padding:0;min-width:0}
+.lvls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}@media (max-width:640px){.lvls{grid-template-columns:1fr}}
+.lvl{position:relative;display:flex;flex-direction:column;gap:6px;min-height:96px;padding:18px 20px;background:var(--card);border:1px solid var(--line);border-radius:12px;cursor:pointer}
+.lvl input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+.lvl b{font-size:19px}.lvl span{color:var(--mut);font-size:14px}
+.lvl:hover{border-color:var(--acc)}
+.lvl:has(input:checked){border:2px solid var(--acc);padding:17px 19px;background:color-mix(in srgb,var(--acc) 6%,var(--card))}
+.lvl:has(input:focus-visible){outline:3px solid var(--acc);outline-offset:2px}
+.dgo{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:22px}.dgo .qn{color:var(--mut);font-variant-numeric:tabular-nums}
+.dmsg{margin:10px 0 0;color:var(--bad)}.dmsg:empty{display:none}
+.dbar{display:flex;flex-wrap:wrap;align-items:center;gap:0 18px;margin-top:22px}.dbar p{margin:0;font-weight:500}
+.dbar a,.dlink a{color:var(--acc);font-weight:500}.dbar a{display:inline-flex;align-items:center;min-height:44px}
+.dprog{margin:0;color:var(--mut);font-size:14px;font-variant-numeric:tabular-nums}
+.c p.dlink{margin:0 0 10px;font-size:14px}.dblock>.dlink{margin:12px 0 0;font-size:15px}
+.dslot{margin-top:14px}.dslot+.grid{margin-top:14px}
+.dblock>h3{font-size:18px;margin:0 0 4px}.dblock>.hint{color:var(--mut);font-size:13px;margin:0 0 14px}.dblock .legend{margin-top:18px}
+@media (min-width:901px){.proj .wide{grid-column:span 2}}
+.nums{clear:both;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#df input[type=number]{width:100%;font-size:16px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--pan)}
 /* PDF export: only #printout is printed while body has the "exporting" class. */
 #printout{display:none}
 @media print{body.exporting>*:not(#printout){display:none!important}body.exporting #printout{display:block!important}}
@@ -172,31 +196,66 @@ button.lnk{background:none;border:0;padding:0 8px;color:var(--acc);text-decorati
 <header><div class="w">
 <div class="brand" id="brand">Your Company</div>
 <div data-view="landing"><h1 tabindex="-1">Let's prepare for our first meeting</h1>
-<p class="sub">Choose the questionnaire that fits you best. It takes about 5 minutes.</p></div>
-<div data-view="technical" hidden><a class="back" href="#">← Back</a><h1 tabindex="-1">Data platform cost estimate</h1>
-<p class="sub">Answer a few questions about your data workload. You'll see an estimated monthly cost for three leading platforms, and you can email the answers to our team before our first meeting.</p></div>
+<p class="sub">Answer a few questions or estimate costs before our first meeting.</p></div>
+<div data-view="discovery" hidden><a class="back" href="#">← Back</a><h1 tabindex="-1">Discovery questionnaire</h1>
+<p class="sub">Choose what you'd like to talk about and how much detail to give. Rough answers are fine: we'll use them to prepare our first meeting.</p></div>
 <div data-view="estimator" hidden><a class="back" href="#">← Back</a><h1 tabindex="-1">Running cost estimator</h1>
 <p class="sub">Detailed monthly running cost with medallion layers, environments and retention. Prices are vendor list prices; everything else is an assumption you can change.</p></div>
 <div data-view="ingestion" hidden><a class="back" href="#">← Back</a><h1 tabindex="-1">Data ingestion cost estimator</h1>
 <p class="sub">Monthly cost of loading your data sources with Azure Data Factory, Fivetran, Airbyte or Snowflake Openflow. Prices are vendor list prices; everything else is an assumption you can change.</p></div>
-<div data-view="business" hidden><a class="back" href="#">← Back</a><h1 tabindex="-1">Business questionnaire</h1>
-<p class="sub">No technical knowledge needed. Answer as best you can — rough answers are fine.</p></div>
 </div></header>
 
 <main class="w">
 <div data-view="landing">
-<div class="choices">
- <a class="choice" href="#technical"><h2>Technical questionnaire</h2><p>For IT and data teams. Includes a cost estimate for Databricks, Snowflake and Microsoft Fabric.</p><span class="go" aria-hidden="true">Start →</span></a>
- <a class="choice" href="#business"><h2>Business questionnaire</h2><p>For managers and business users. No technical knowledge needed.</p><span class="go" aria-hidden="true">Start →</span></a>
- <a class="choice" href="#estimator"><h2>Running cost estimator</h2><p>For architects and data teams. Detailed monthly running cost with medallion layers, environments and retention.</p><span class="go" aria-hidden="true">Start →</span></a>
- <a class="choice" href="#ingestion"><h2>Data ingestion cost estimator</h2><p>Compare Azure Data Factory, Fivetran, Airbyte and Snowflake Openflow for your data sources.</p><span class="go" aria-hidden="true">Start →</span></a>
-</div>
+<section class="lgroup" aria-labelledby="lg_disc"><h2 id="lg_disc">Discovery</h2>
+<div class="choices two">
+ <a class="choice" href="#discovery"><h3>Discovery questionnaire</h3><p>Choose your scope and level of detail.</p><span class="go" aria-hidden="true">Start →</span></a>
+</div></section>
+<section class="lgroup" aria-labelledby="lg_est"><h2 id="lg_est">Cost estimators</h2>
+<div class="choices two">
+ <a class="choice" href="#estimator"><h3>Running cost estimator</h3><p>For architects and data teams. Detailed monthly running cost with medallion layers, environments and retention.</p><span class="go" aria-hidden="true">Start →</span></a>
+ <a class="choice" href="#ingestion"><h3>Data ingestion cost estimator</h3><p>Compare Azure Data Factory, Fivetran, Airbyte and Snowflake Openflow for your data sources.</p><span class="go" aria-hidden="true">Start →</span></a>
+</div></section>
 </div>
 
-<div data-view="technical" hidden>
-<form id="f" novalidate>
+<div data-view="discovery" hidden>
+<form id="df" novalidate>
+<div id="d_start">
+<h2>1. Choose your scope</h2>
+<fieldset class="c cg dscope" aria-describedby="d_scope_hint"><legend>What should the questionnaire cover?</legend><p class="hint" id="d_scope_hint">Tick one or more. General questions about your company are always included.</p><div class="cks"><label class="ck"><input type="checkbox" name="d_scope" value="data">Data Platform</label><label class="ck"><input type="checkbox" name="d_scope" value="bi">BI &amp; Analytics</label><label class="ck"><input type="checkbox" name="d_scope" value="ai">AI &amp; GenAI</label></div></fieldset>
+<h2>2. Choose the level of detail</h2>
+<fieldset class="dlv"><legend class="vh">Level of detail</legend><div class="lvls">
+ <label class="lvl"><input type="radio" name="d_level" value="essential" checked><b>Essential</b><span>About 5 minutes. The minimum for a first assessment.</span></label>
+ <label class="lvl"><input type="radio" name="d_level" value="extended"><b>Extended</b><span>About 10–15 minutes. A more precise picture of your needs.</span></label>
+ <label class="lvl"><input type="radio" name="d_level" value="deep"><b>Technical Deep Dive</b><span>For IT specialists and architects. Detailed technical questions.</span></label>
+</div></fieldset>
+<div class="dgo"><button type="button" class="p" id="d_gen">Generate questionnaire</button><span class="qn" id="d_count" aria-live="polite"></span></div>
+<p class="dmsg" id="d_startmsg" role="alert"></p>
+</div>
 
-<h2>1. Your workload</h2>
+<div id="d_q" hidden>
+<div class="dbar"><p id="d_chosen"></p><a href="#discovery" id="d_change">Change scope or level</a></div>
+<p class="dprog" id="d_prog"></p>
+<div id="d_secs"></div>
+<p class="sub pre-send">Based on your answers, we'll prepare a tailored recommendation for our meeting.</p>
+<section class="send">
+ <h3>Send your answers to our team</h3>
+ <p>Clicking <b>Email our team</b> opens your email app with your answers filled in. Check them and press Send. We'll review them before the meeting.</p>
+ <div class="grid">
+  <div><label class="fl" for="d_name">Your name *</label><input type="text" id="d_name" name="name" autocomplete="name" required></div>
+  <div><label class="fl" for="d_company">Company *</label><input type="text" id="d_company" name="company" autocomplete="organization" required></div>
+  <div><label class="fl" for="d_email">Work email</label><input type="email" id="d_email" name="email" autocomplete="email"></div>
+  <div><label class="fl" for="d_phone">Phone (optional)</label><input type="tel" id="d_phone" name="phone" autocomplete="tel"></div>
+ </div>
+ <div class="row" style="display:flex;flex-wrap:wrap;gap:10px;margin-top:16px"><button class="p" type="submit" id="d_go">Email our team</button><button type="button" id="d_copy">Copy summary</button><button type="button" id="d_print">Print or save as PDF</button></div>
+ <p class="note" id="d_mailnote"></p>
+ <textarea id="d_out" readonly aria-label="Summary" style="display:none;margin-top:10px;min-height:220px;font-size:14px"></textarea>
+ <p id="d_msg" role="status" aria-live="polite"></p>
+</section>
+</div>
+<div class="dblock" id="d8" hidden>
+ <h3>Quick cost estimate</h3>
+ <p class="hint"></p>
 <div class="grid">
  <div class="c"><label for="storage">Total data storage <output id="o_storage"></output></label><input type="range" id="storage" name="storage_tb" data-k="storage" min="1" max="500" step="1" value="50"><p>Tables, lakehouse files and historical data, after compression.</p></div>
  <div class="c"><label for="hours">Active compute per day <output id="o_hours"></output></label><input type="range" id="hours" name="hours_per_day" data-k="hours" min="1" max="24" step="1" value="10"><p>Hours per day that queries and data pipelines are running.</p></div>
@@ -205,8 +264,6 @@ button.lnk{background:none;border:0;padding:0 8px;color:var(--acc);text-decorati
  <div class="c"><label for="edition">Security and governance level</label><select id="edition" name="governance" data-k="edition"><option value="std">Standard</option><option value="ent" selected>Enterprise — advanced governance</option><option value="bc">Business Critical — regulated data</option></select><p>Higher levels add controls such as private connectivity and stricter compliance.</p></div>
  <div class="c"><label for="buy">Purchasing model</label><select id="buy" name="purchasing" data-k="buy"><option value="payg">Pay-as-you-go</option><option value="commit">1-year commitment</option></select><p>Applies Microsoft's published Fabric reservation discount. Databricks and Snowflake commitment discounts are negotiated, so list price is shown.</p></div>
 </div>
-
-<h2>2. Estimated platform cost comparison</h2>
 <div class="legend"><span><i style="background:var(--acc)"></i>Compute</span><span><i style="background:var(--sto)"></i>Storage</span></div>
 <div class="grid" id="cards"></div>
 <details class="prices">
@@ -218,104 +275,10 @@ button.lnk{background:none;border:0;padding:0 8px;color:var(--acc);text-decorati
  <p class="note" id="pdates"></p>
 </details>
 <p class="note" id="pinfo">These are list-price estimates in USD for US regions. EU regions usually cost more, and the estimates leave out networking, egress and support. Your final price depends on your contract, region and how the platform is used.</p>
-
-<h2>3. About your project</h2>
-<p class="sub intro">These questions aren't used for the cost estimate above. They help us understand your current setup, the technologies you use and the challenges you want to solve, so we can come to our first meeting with relevant ideas instead of generic slides. There are no wrong answers. If you're not sure, choose the closest option or leave it blank.</p>
-<div class="grid proj">
- <div class="c"><label for="workload">Primary workload focus</label><p class="hint" id="workload_hint">What you mainly use data for: reports and dashboards, moving and preparing data, or AI and machine learning.</p><select id="workload" aria-describedby="workload_hint" name="workload_focus" data-k="workload"><option value="bi">BI and SQL analytics</option><option value="mixed" selected>Data prep and analytics</option><option value="eng">Data pipelines (Spark)</option><option value="stream">Real-time / streaming</option><option value="dwh">Warehouse migration</option><option value="ai">AI and machine learning</option><option value="other">Other</option></select><div class="oth" id="workload_other_wrap" hidden><label class="sl" for="workload_other">Describe your workload</label><textarea class="grow" id="workload_other" name="workload_other" rows="2" maxlength="200" aria-describedby="workload_other_cnt"></textarea><p class="cnt" id="workload_other_cnt">0 / 200</p></div></div>
- <fieldset class="c cg" aria-describedby="challenges_hint"><legend>Main challenges</legend><p class="hint" id="challenges_hint">What isn't working well today. Tick all that apply.</p><div class="cks"><label class="ck"><input type="checkbox" name="challenges" value="slow_reports">Slow reports</label><label class="ck"><input type="checkbox" name="challenges" value="high_costs">High costs</label><label class="ck"><input type="checkbox" name="challenges" value="silos">Data in many systems</label><label class="ck"><input type="checkbox" name="challenges" value="quality">Poor data quality</label><label class="ck"><input type="checkbox" name="challenges" value="manual">Manual work / spreadsheets</label><label class="ck"><input type="checkbox" name="challenges" value="slow_delivery">New reports take too long</label><label class="ck"><input type="checkbox" name="challenges" value="scale">Growing data volumes</label><label class="ck"><input type="checkbox" name="challenges" value="maintenance">High maintenance effort</label><label class="ck"><input type="checkbox" name="challenges" value="security">Security / compliance</label><label class="ck"><input type="checkbox" name="challenges" value="no_ai">No AI / ML yet</label></div><div class="oth" id="challenges_other_wrap"><label class="sl" for="challenges_other">Other challenges (optional)</label><textarea class="grow" id="challenges_other" name="challenges_other" rows="2" maxlength="200" aria-describedby="challenges_other_cnt"></textarea><p class="cnt" id="challenges_other_cnt">0 / 200</p></div></fieldset>
- <fieldset class="c cg" aria-describedby="data_sources_hint"><legend>Main data sources</legend><p class="hint" id="data_sources_hint">The systems your data comes from. Tick all that apply.</p><div class="cks"><label class="ck"><input type="checkbox" name="data_sources" value="sqlserver">SQL Server</label><label class="ck"><input type="checkbox" name="data_sources" value="oracle">Oracle</label><label class="ck"><input type="checkbox" name="data_sources" value="otherdb">Other databases</label><label class="ck"><input type="checkbox" name="data_sources" value="erp">ERP (SAP, Dynamics…)</label><label class="ck"><input type="checkbox" name="data_sources" value="crm">CRM (Salesforce, Dynamics…)</label><label class="ck"><input type="checkbox" name="data_sources" value="files">Files / Excel</label><label class="ck"><input type="checkbox" name="data_sources" value="saas">SaaS apps</label><label class="ck"><input type="checkbox" name="data_sources" value="iot">IoT / streaming</label></div><div class="oth" id="data_sources_other_wrap"><label class="sl" for="data_sources_other">Other data sources (optional)</label><textarea class="grow" id="data_sources_other" name="data_sources_other" rows="2" maxlength="200" aria-describedby="data_sources_other_cnt"></textarea><p class="cnt" id="data_sources_other_cnt">0 / 200</p></div></fieldset>
- <div class="c"><label for="biusers">Number of report / BI users</label><p class="hint" id="biusers_hint">People who view or build reports and dashboards.</p><select id="biusers" aria-describedby="biusers_hint" name="bi_users" data-k="biusers"><option value="lt25">Under 25</option><option value="25-100">25–100</option><option value="100-500">100–500</option><option value="gt500">Over 500</option></select></div>
- <div class="c"><label for="cloud">Preferred cloud</label><p class="hint" id="cloud_hint">Where you'd like the platform to run, if you know.</p><select id="cloud" aria-describedby="cloud_hint" name="preferred_cloud" data-k="cloud"><option value="azure">Microsoft Azure</option><option value="aws">AWS</option><option value="gcp">Google Cloud</option><option value="any">Undecided</option></select></div>
- <div class="c full"><label for="notes">Anything else we should know?</label><textarea id="notes" name="notes" data-k="notes" rows="3" maxlength="500" aria-describedby="notes_cnt" placeholder="Key requirements, what must work in a trial, who will join the meeting"></textarea><p class="cnt" id="notes_cnt">0 / 500</p></div>
+ <p class="dlink"><a href="#estimator"></a></p>
 </div>
-
-<section class="send" id="sendbox">
- <h3>Send your answers to our team</h3>
- <p>Clicking <b>Email our team</b> opens your email app with your answers filled in. Check them and press Send. We'll review them before the meeting.</p>
- <div class="grid">
-  <div><label class="fl" for="name">Your name *</label><input type="text" id="name" name="name" autocomplete="name" required></div>
-  <div><label class="fl" for="company">Company *</label><input type="text" id="company" name="company" autocomplete="organization" required></div>
-  <div><label class="fl" for="email">Work email</label><input type="email" id="email" name="email" autocomplete="email"></div>
-  <div><label class="fl" for="phone">Phone (optional)</label><input type="tel" id="phone" name="phone" autocomplete="tel"></div>
- </div>
- <div class="row" style="display:flex;flex-wrap:wrap;gap:10px;margin-top:16px"><button class="p" type="submit" id="go">Email our team</button><button type="button" id="copy">Copy summary</button><button type="button" id="print">Print or save as PDF</button></div>
- <p class="note" id="mailnote"></p>
- <textarea id="out" readonly aria-label="Summary" style="display:none;margin-top:10px;min-height:220px;font-size:14px"></textarea>
- <p id="msg" role="status" aria-live="polite"></p>
-</section>
-</form>
-
-<section class="learn" aria-labelledby="learn-h">
-<h2 id="learn-h">Learn more</h2>
-<ul>
- <li><a href="https://www.databricks.com/product/pricing" target="_blank" rel="noopener">Databricks pricing</a><span>Official list prices for Databricks products on each cloud.</span></li>
- <li><a href="https://www.snowflake.com/pricing/" target="_blank" rel="noopener">Snowflake pricing</a><span>Credit prices by edition, cloud and region.</span></li>
- <li><a href="https://azure.microsoft.com/pricing/details/microsoft-fabric/" target="_blank" rel="noopener">Microsoft Fabric pricing</a><span>Fabric capacity prices, pay-as-you-go and reserved.</span></li>
- <li><a href="https://azure.microsoft.com/pricing/calculator/" target="_blank" rel="noopener">Azure pricing calculator</a><span>Build a detailed estimate for your own Azure region and services.</span></li>
- <li><a href="https://learn.microsoft.com/fabric/enterprise/licenses" target="_blank" rel="noopener">Microsoft Fabric licenses and capacity</a><span>How Fabric capacities, capacity units (CUs) and licenses work.</span></li>
- <li><a href="https://docs.snowflake.com/en/user-guide/cost-understanding-overall" target="_blank" rel="noopener">Understanding Snowflake cost</a><span>How Snowflake bills compute, storage and data transfer.</span></li>
-</ul>
-</section>
-</div>
-
-<div data-view="business" hidden>
-<form id="bf" novalidate>
-
-<h2>1. About you and your business</h2>
-<div class="grid proj">
- <div class="c"><label for="b_industry">Industry</label><p class="hint" id="b_industry_hint">The sector closest to your business.</p><select id="b_industry" name="b_industry" aria-describedby="b_industry_hint"><option value="">Choose…</option><option value="retail">Retail</option><option value="manufacturing">Manufacturing</option><option value="finance">Finance</option><option value="healthcare">Healthcare</option><option value="public">Public sector</option><option value="technology">Technology</option><option value="other">Other</option></select></div>
- <div class="c"><label for="b_size">Company size</label><p class="hint" id="b_size_hint">Roughly, across the whole company.</p><select id="b_size" name="b_size" aria-describedby="b_size_hint"><option value="">Choose…</option><option value="lt50">Under 50 employees</option><option value="50-250">50–250 employees</option><option value="250-1000">250–1,000 employees</option><option value="gt1000">Over 1,000 employees</option></select></div>
- <div class="c"><label for="b_role">Your role</label><p class="hint" id="b_role_hint">Your main area of work.</p><select id="b_role" name="b_role" aria-describedby="b_role_hint"><option value="">Choose…</option><option value="management">Management</option><option value="finance">Finance</option><option value="operations">Operations</option><option value="sales">Sales / Marketing</option><option value="it">IT</option><option value="other">Other</option></select></div>
-</div>
-
-<h2>2. How you work with data today</h2>
-<div class="grid proj">
- <fieldset class="c cg" aria-describedby="b_data_kept_hint"><legend>Where is your business data kept?</legend><p class="hint" id="b_data_kept_hint">Tick all that apply.</p><div class="cks"><label class="ck"><input type="checkbox" name="b_data_kept" value="excel">Excel / spreadsheets</label><label class="ck"><input type="checkbox" name="b_data_kept" value="accounting">Accounting software</label><label class="ck"><input type="checkbox" name="b_data_kept" value="crm">CRM</label><label class="ck"><input type="checkbox" name="b_data_kept" value="erp">ERP</label><label class="ck"><input type="checkbox" name="b_data_kept" value="shop">Online shop</label><label class="ck"><input type="checkbox" name="b_data_kept" value="other">Other systems</label><label class="ck"><input type="checkbox" name="b_data_kept" value="unsure">Not sure</label></div></fieldset>
- <div class="c"><label for="b_reports">How are reports made today?</label><p class="hint" id="b_reports_hint">How you get your numbers today.</p><select id="b_reports" name="b_reports" aria-describedby="b_reports_hint"><option value="">Choose…</option><option value="excel">Manually in Excel</option><option value="tool">Power BI or similar tool</option><option value="it">Our IT team builds them</option><option value="none">No real reports yet</option></select></div>
- <div class="c"><label for="b_freshness">How up to date do your numbers need to be?</label><p class="hint" id="b_freshness_hint">How fresh the numbers in your reports need to be.</p><select id="b_freshness" name="b_freshness" aria-describedby="b_freshness_hint"><option value="">Choose…</option><option value="monthly">Monthly</option><option value="weekly">Weekly</option><option value="daily">Daily</option><option value="live">Live</option></select></div>
- <div class="c"><label for="b_viewers">How many people need to see reports?</label><p class="hint" id="b_viewers_hint">Everyone who looks at reports, even occasionally.</p><select id="b_viewers" name="b_viewers" aria-describedby="b_viewers_hint"><option value="">Choose…</option><option value="lt10">Just a few (under 10)</option><option value="10-50">10–50</option><option value="50-200">50–200</option><option value="gt200">More than 200</option></select></div>
-</div>
-
-<h2>3. What's not working</h2>
-<div class="grid proj">
- <fieldset class="c cg" aria-describedby="b_frustrations_hint"><legend>What frustrates you most?</legend><p class="hint" id="b_frustrations_hint">Tick all that apply.</p><div class="cks"><label class="ck"><input type="checkbox" name="b_frustrations" value="slow">Reports take too long</label><label class="ck"><input type="checkbox" name="b_frustrations" value="mismatch">Numbers don't match between teams</label><label class="ck"><input type="checkbox" name="b_frustrations" value="copypaste">Too much copy-paste in Excel</label><label class="ck"><input type="checkbox" name="b_frustrations" value="find">Can't find the data I need</label><label class="ck"><input type="checkbox" name="b_frustrations" value="it_dependency">Depend on IT for every change</label><label class="ck"><input type="checkbox" name="b_frustrations" value="security">Data is not secure enough</label></div></fieldset>
- <div class="c"><label for="b_hours">Time spent each week preparing reports</label><p class="hint" id="b_hours_hint">A rough guess is fine. Count everyone who prepares them.</p><select id="b_hours" name="b_hours" aria-describedby="b_hours_hint"><option value="">Choose…</option><option value="lt2">Under 2 hours</option><option value="2-5">2–5 hours</option><option value="5-10">5–10 hours</option><option value="gt10">More than 10 hours</option></select></div>
- <div class="c"><label for="b_trust">How much do you trust your numbers?</label><p class="hint" id="b_trust_hint">How confident you are in the numbers you use for decisions.</p><select id="b_trust" name="b_trust" aria-describedby="b_trust_hint"><option value="">Choose…</option><option value="fully">Fully</option><option value="mostly">Mostly</option><option value="not_always">Not always</option><option value="often_wrong">Often wrong</option></select></div>
-</div>
-
-<h2>4. Your goals</h2>
-<div class="grid proj">
- <fieldset class="c cg" aria-describedby="b_goals_hint"><legend>What would you like to achieve?</legend><p class="hint" id="b_goals_hint">Tick all that apply.</p><div class="cks"><label class="ck"><input type="checkbox" name="b_goals" value="faster">Faster decisions</label><label class="ck"><input type="checkbox" name="b_goals" value="save_time">Save time on reporting</label><label class="ck"><input type="checkbox" name="b_goals" value="one_truth">One version of the truth</label><label class="ck"><input type="checkbox" name="b_goals" value="lower_costs">Lower costs</label><label class="ck"><input type="checkbox" name="b_goals" value="ai">Forecasts and AI</label><label class="ck"><input type="checkbox" name="b_goals" value="share">Share data with customers or partners</label></div></fieldset>
- <div class="c"><label for="b_decisions">Which decisions would better data help you make?</label><p class="hint" id="b_decisions_hint">For example: what to stock, where to cut costs, when to hire.</p><textarea class="grow" id="b_decisions" name="b_decisions" rows="2" maxlength="300" aria-describedby="b_decisions_hint b_decisions_cnt"></textarea><p class="cnt" id="b_decisions_cnt">0 / 300</p></div>
-</div>
-
-<h2>5. Practical details</h2>
-<div class="grid proj">
- <div class="c"><label for="b_budget">Is there a budget?</label><p class="hint" id="b_budget_hint">It's fine if this isn't decided yet.</p><select id="b_budget" name="b_budget" aria-describedby="b_budget_hint"><option value="">Choose…</option><option value="approved">Yes, approved</option><option value="planned">Being planned</option><option value="not_yet">Not yet</option><option value="unknown">Don't know</option></select></div>
- <div class="c"><label for="b_support">Who will support the project technically?</label><p class="hint" id="b_support_hint">Who would help set up and run the new solution.</p><select id="b_support" name="b_support" aria-describedby="b_support_hint"><option value="">Choose…</option><option value="own_it">Our own IT team</option><option value="partner">An external partner</option><option value="none">No one yet</option><option value="unknown">Don't know</option></select></div>
- <div class="c full"><label for="b_involved">Who else is involved in the decision?</label><p class="hint" id="b_involved_hint">Names or roles, for example CFO or IT manager.</p><input type="text" id="b_involved" name="b_involved" maxlength="200" aria-describedby="b_involved_hint b_involved_cnt"><p class="cnt" id="b_involved_cnt">0 / 200</p></div>
- <div class="c full"><label for="b_notes">Anything else we should know?</label><textarea id="b_notes" name="b_notes" rows="3" maxlength="500" aria-describedby="b_notes_cnt" placeholder="Goals, deadlines, who will join the meeting"></textarea><p class="cnt" id="b_notes_cnt">0 / 500</p></div>
-</div>
-
-<p class="sub pre-send">Based on your answers, we'll prepare a tailored recommendation and cost estimate for our meeting.</p>
-<section class="send">
- <h3>Send your answers to our team</h3>
- <p>Clicking <b>Email our team</b> opens your email app with your answers filled in. Check them and press Send. We'll review them before the meeting.</p>
- <div class="grid">
-  <div><label class="fl" for="b_name">Your name *</label><input type="text" id="b_name" name="name" autocomplete="name" required></div>
-  <div><label class="fl" for="b_company">Company *</label><input type="text" id="b_company" name="company" autocomplete="organization" required></div>
-  <div><label class="fl" for="b_email">Work email</label><input type="email" id="b_email" name="email" autocomplete="email"></div>
-  <div><label class="fl" for="b_phone">Phone (optional)</label><input type="tel" id="b_phone" name="phone" autocomplete="tel"></div>
- </div>
- <div class="row" style="display:flex;flex-wrap:wrap;gap:10px;margin-top:16px"><button class="p" type="submit" id="b_go">Email our team</button><button type="button" id="b_copy">Copy summary</button><button type="button" id="b_print">Print or save as PDF</button></div>
- <p class="note" id="b_mailnote"></p>
- <textarea id="b_out" readonly aria-label="Summary" style="display:none;margin-top:10px;min-height:220px;font-size:14px"></textarea>
- <p id="b_msg" role="status" aria-live="polite"></p>
-</section>
 </form>
 </div>
-
 <div data-view="estimator" hidden>
 <form id="ef" novalidate>
 
@@ -412,6 +375,166 @@ const usd=n=>'$'+Math.round(n).toLocaleString('en-US');
 // Prices come from SETTINGS at the top of this file.
 const R={...FALLBACK_PRICES.rates};let PV=FALLBACK_PRICES.updated;
 for(const el of document.querySelectorAll('#brand'))el.textContent=SETTINGS.company;
+// ---------- Discovery questionnaire (#discovery) ----------
+// The questions come from discovery-questions.md, the source of truth: to change them, edit that file and sync this array from it.
+// Every question is rendered once; choosing a scope and level only shows or hides them, so answers are kept.
+const DQ=[
+ {"id":"G1","scope":"general","level":"E","type":"single","question":"Industry","options":["Retail","Manufacturing","Finance and insurance","Healthcare","Public sector","Technology","Energy and utilities","Other"],"hint":"Your main line of business."},
+ {"id":"G2","scope":"general","level":"E","type":"single","question":"Company size","options":["Under 50","50–250","250–1,000","Over 1,000 employees"],"hint":"Approximate number of employees."},
+ {"id":"G3","scope":"general","level":"E","type":"single","question":"Your role","options":["Management","Finance","Operations","Sales / Marketing","IT / Data","Other"],"hint":"So we know which questions matter most to you."},
+ {"id":"G4","scope":"general","level":"E","type":"multi","question":"What would you like to achieve?","options":["Faster decisions","Save time on reporting","One version of the truth","Lower costs","Modernize legacy systems","Use AI","Share data with customers or partners"],"hint":"Tick all that apply."},
+ {"id":"G5","scope":"general","level":"E","type":"single","question":"When would you like to start?","options":["Within 3 months","3–6 months","6–12 months","Just exploring"],"hint":"A rough timeline is fine."},
+ {"id":"G6","scope":"general","level":"E","type":"single","question":"Is there a budget?","options":["Yes, approved","Being planned","Not yet","Don't know"],"hint":"Helps us propose the right first step."},
+ {"id":"G7","scope":"general","level":"X","type":"multi","question":"Main challenges today","options":["Slow reports","High costs","Data in many systems","Poor data quality","Manual work / spreadsheets","New reports take too long","Growing data volumes","High maintenance effort","Security / compliance","No AI / ML yet"],"hint":"What isn't working well today. Tick all that apply."},
+ {"id":"G8","scope":"general","level":"X","type":"text","maxLength":200,"question":"Who else is involved in the decision?","hint":"Roles are enough, e.g. CFO, IT manager."},
+ {"id":"G9","scope":"general","level":"X","type":"single","question":"Who will support the project technically?","options":["Our own IT team","An external partner","No one yet","Don't know"],"hint":""},
+ {"id":"G10","scope":"general","level":"X","type":"single","question":"Size of your internal data / IT team","options":["None","1–3 people","4–10","More than 10"],"hint":"People who work with data or BI today."},
+ {"id":"G11","scope":"general","level":"D","type":"single","question":"Preferred cloud","options":["Microsoft Azure","AWS","Google Cloud","Undecided"],"hint":"Where you'd like the platform to run.","k":"cloud","values":["azure","aws","gcp","any"]},
+ {"id":"G12","scope":"general","level":"D","type":"multi","question":"Compliance requirements","options":["GDPR","Data must stay in the EU","ISO 27001","SOC 2","NIS2","HIPAA","PCI-DSS","None / not sure"],"hint":"Rules your data must follow."},
+ {"id":"G13","scope":"general","level":"D","type":"single","question":"Identity provider / single sign-on","options":["Microsoft Entra ID","Okta","Google","Other","None"],"hint":"How your users sign in to company systems."},
+ {"id":"G14","scope":"general","level":"D","type":"multi","question":"Network requirements","options":["Private connectivity (Private Link / VPN)","Sources on-premises","IP restrictions","None / not sure"],"hint":""},
+ {"id":"G15","scope":"general","level":"E","type":"text","maxLength":500,"question":"Anything else we should know?","hint":"Key requirements, what must work in a trial, who will join the meeting."},
+ {"id":"D1","scope":"data","level":"E","type":"multi","question":"Where is your data kept today?","options":["SQL Server","Oracle","Other databases","ERP (SAP, Dynamics…)","CRM (Salesforce, Dynamics…)","Files / Excel","SaaS apps","IoT / streaming","Not sure"],"hint":"The systems your data comes from."},
+ {"id":"D2","scope":"data","level":"E","type":"single","question":"Approximate total data volume","options":["Under 100 GB","100 GB – 1 TB","1–10 TB","10–100 TB","Over 100 TB","Don't know"],"hint":"A rough estimate is fine."},
+ {"id":"D3","scope":"data","level":"E","type":"single","question":"How up to date must your data be?","options":["Monthly","Weekly","Daily","Hourly","Near real-time"],"hint":"How fresh the numbers need to be."},
+ {"id":"D4","scope":"data","level":"X","type":"single","question":"Primary workload focus","options":["BI and SQL analytics","Data prep and analytics","Data pipelines (Spark)","Real-time / streaming","Warehouse migration","AI and machine learning","Other"],"hint":"What you mainly use data for.","k":"workload","values":["bi","mixed","eng","stream","dwh","ai","other"]},
+ {"id":"D5","scope":"data","level":"X","type":"single","question":"How does data get from one system to another today?","options":["Someone copies it by hand","Transferred automatically on a schedule","Our IT team runs scripts","Don't know"],"hint":""},
+ {"id":"D6","scope":"data","level":"X","type":"single","question":"How many systems need to share data?","options":["1–2","3–5","6–10","More than 10"],"hint":""},
+ {"id":"D7","scope":"data","level":"X","type":"single","question":"Expected data growth per year","options":["Under 20%","20–50%","Over 50%","Not sure"],"hint":""},
+ {"id":"D8","scope":"data","level":"X","type":"block","question":"Quick cost estimate","hint":"Six questions about your workload give an estimated monthly cost for Databricks, Snowflake and Microsoft Fabric at vendor list prices.","link":{"href":"#estimator","text":"Need a detailed breakdown? Open the running cost estimator →"}},
+ {"id":"D9","scope":"data","level":"D","type":"multi","question":"Current data platform","options":["SQL Server (on-premises)","Oracle","Teradata","Hadoop","Azure Synapse","Databricks","Snowflake","Microsoft Fabric","BigQuery","Redshift","None"],"hint":""},
+ {"id":"D10","scope":"data","level":"D","type":"multi","question":"How are pipelines orchestrated today?","options":["Azure Data Factory","SSIS","Apache Airflow","Databricks Workflows","Fabric Data Factory","Custom scripts / cron","Manual","None yet"],"hint":"The tools that schedule and run your data loads."},
+ {"id":"D11","scope":"data","level":"D","type":"single","question":"Number of pipelines or scheduled jobs","options":["Under 10","10–50","50–200","Over 200"],"hint":""},
+ {"id":"D12","scope":"data","level":"D","type":"multi","question":"How do pipelines run?","options":["Scheduled batch (daily)","Frequent batch (hourly)","Event-driven / triggered","Real-time streaming"],"hint":""},
+ {"id":"D13","scope":"data","level":"D","type":"single","question":"Is change data capture (CDC) needed?","options":["Yes","No","Not sure"],"hint":"Loading only changed rows from source databases."},
+ {"id":"D14","scope":"data","level":"D","type":"single","question":"Medallion / layered architecture (Bronze, Silver, Gold)","options":["Already in use","Planned","No","Not sure"],"hint":""},
+ {"id":"D15","scope":"data","level":"D","type":"multi","question":"Environments needed","options":["DEV","QA / TEST","PROD"],"hint":""},
+ {"id":"D16","scope":"data","level":"D","type":"single","question":"How long must data be kept?","options":["Under 1 year","1–3 years","3–7 years","Over 7 years","Not sure"],"hint":"Legal or business retention requirements."},
+ {"id":"D17","scope":"data","level":"D","type":"multi","question":"Data governance needs","options":["Data catalog","Lineage","Data quality checks","Master data management","None yet"],"hint":""},
+ {"id":"D18","scope":"data","level":"D","type":"multi","question":"Preferred ingestion tools","options":["Azure Data Factory","Fivetran","Airbyte","Snowflake Openflow","Other","No preference"],"hint":"","link":{"href":"#ingestion","text":"Compare ingestion costs →"}},
+ {"id":"B1","scope":"bi","level":"E","type":"single","question":"How are reports made today?","options":["Manually in Excel","With a reporting tool (e.g. Power BI)","Our IT team builds them","We don't really have reports"],"hint":""},
+ {"id":"B2","scope":"bi","level":"E","type":"single","question":"How many people need to see reports?","options":["Under 10","10–50","50–200","200–1,000","Over 1,000"],"hint":""},
+ {"id":"B3","scope":"bi","level":"E","type":"multi","question":"What frustrates you most about reporting?","options":["Reports take too long","Numbers don't match between teams","Too much copy-paste in Excel","Can't find the data I need","Depend on IT for every change","Not available on mobile"],"hint":"Tick all that apply."},
+ {"id":"B4","scope":"bi","level":"X","type":"multi","question":"Which areas need reports first?","options":["Finance","Sales","Operations / supply chain","HR","Marketing","Management dashboards","Customer-facing reports"],"hint":""},
+ {"id":"B5","scope":"bi","level":"X","type":"text","maxLength":300,"question":"Key KPIs or reports you need","hint":"E.g. monthly revenue by region, stock levels."},
+ {"id":"B6","scope":"bi","level":"X","type":"single","question":"Should business users build their own reports?","options":["Yes, most users","Some power users","No, a central team builds them","Not sure"],"hint":"Self-service reporting."},
+ {"id":"B7","scope":"bi","level":"X","type":"multi","question":"Where should reports be viewed?","options":["Web browser","Mobile","Microsoft Teams / SharePoint","Embedded in our app or portal","Email / PDF subscriptions"],"hint":""},
+ {"id":"B8","scope":"bi","level":"X","type":"single","question":"Time spent each week preparing reports","options":["Under 2 hours","2–5 hours","5–10 hours","More than 10 hours"],"hint":""},
+ {"id":"B9","scope":"bi","level":"X","type":"single","question":"How much do you trust your numbers?","options":["Fully","Mostly","Not always","Often wrong"],"hint":""},
+ {"id":"B10","scope":"bi","level":"D","type":"multi","question":"Current BI tools","options":["Power BI","Tableau","Qlik","Looker","SSRS","Excel only","Other","None"],"hint":""},
+ {"id":"B11","scope":"bi","level":"D","type":"single","question":"Current BI licensing","options":["Power BI Pro / Premium Per User","Fabric or Power BI Premium capacity","Licences for another tool","None","Not sure"],"hint":""},
+ {"id":"B12","scope":"bi","level":"D","type":"number","question":"Report authors and viewers","fields":["Authors","Viewers"],"hint":"People who build reports vs. people who only view them."},
+ {"id":"B13","scope":"bi","level":"D","type":"single","question":"Semantic model approach","options":["One central semantic model","A model per report","Not sure"],"hint":"Shared definitions of measures like revenue."},
+ {"id":"B14","scope":"bi","level":"D","type":"single","question":"Is row-level security needed?","options":["Yes","No","Not sure"],"hint":"Users see only their own region, team, etc."},
+ {"id":"B15","scope":"bi","level":"D","type":"single","question":"How often must report data refresh?","options":["Daily","Several times a day","Near real-time (DirectQuery)","Not sure"],"hint":""},
+ {"id":"B16","scope":"bi","level":"D","type":"single","question":"Reports for external users?","options":["Yes, for customers or partners","No","Not sure"],"hint":"Embedding reports outside your company."},
+ {"id":"A1","scope":"ai","level":"E","type":"multi","question":"What would you like to use AI for?","options":["Answer questions from our documents (assistant)","Forecasting and predictions","Automating manual tasks","Customer service","Writing or summarizing text","Detecting anomalies or fraud","Not sure yet"],"hint":"Tick all that apply."},
+ {"id":"A2","scope":"ai","level":"E","type":"single","question":"How far along are you with AI?","options":["Just exploring","Some experiments","Pilots running","In production"],"hint":""},
+ {"id":"A3","scope":"ai","level":"E","type":"multi","question":"Biggest concerns about AI","options":["Data privacy and security","Cost","Accuracy of answers","Skills in our team","Regulation (e.g. EU AI Act)","None"],"hint":""},
+ {"id":"A4","scope":"ai","level":"X","type":"multi","question":"Which data would AI use?","options":["Documents (PDF, Word)","Emails","Databases / structured data","Website or knowledge base","Images","Audio or call recordings"],"hint":""},
+ {"id":"A5","scope":"ai","level":"X","type":"multi","question":"Who would use it?","options":["Employees","Customers","Partners"],"hint":""},
+ {"id":"A6","scope":"ai","level":"X","type":"single","question":"Expected number of users","options":["Under 50","50–500","500–5,000","Over 5,000"],"hint":""},
+ {"id":"A7","scope":"ai","level":"X","type":"text","maxLength":500,"question":"Describe 1–2 concrete use cases","hint":"What should the AI do, for whom, and with which data?"},
+ {"id":"A8","scope":"ai","level":"X","type":"text","maxLength":300,"question":"How would you measure success?","hint":"E.g. hours saved, faster answers, fewer errors."},
+ {"id":"A9","scope":"ai","level":"D","type":"multi","question":"Preferred AI platform or models","options":["Azure OpenAI","Microsoft Copilot (Microsoft 365 / Copilot Studio)","Databricks Mosaic AI","Snowflake Cortex","Amazon Bedrock","Google Vertex AI","Open-source models","No preference"],"hint":""},
+ {"id":"A10","scope":"ai","level":"D","type":"multi","question":"Approach","options":["RAG over our own data","Fine-tuning","Agents / automated workflows","Classic machine learning","Not sure"],"hint":""},
+ {"id":"A11","scope":"ai","level":"D","type":"single","question":"Is personal or sensitive data in scope?","options":["Yes","No","Not sure"],"hint":""},
+ {"id":"A12","scope":"ai","level":"D","type":"single","question":"Where must AI processing happen?","options":["Must stay in the EU","No requirement","Not sure"],"hint":"Data residency for AI services."},
+ {"id":"A13","scope":"ai","level":"D","type":"multi","question":"Operations and monitoring needs","options":["Model versioning","Answer quality evaluation","Cost tracking","Human review of answers","None yet"],"hint":""},
+ {"id":"A14","scope":"ai","level":"D","type":"single","question":"Expected requests per day","options":["Under 1,000","1,000–10,000","10,000–100,000","Over 100,000"],"hint":"Helps estimate AI running costs."}
+];
+const DSCOPES={general:'General',data:'Data Platform',bi:'BI & Analytics',ai:'AI & GenAI'};
+const DINTRO={general:'About your company, your goals and your timeline. Always included.',
+  data:'Where your data is kept today, how it moves and what a new platform must handle.',
+  bi:'How reports are made today, who uses them and what they need.',
+  ai:'What you would like AI to do, for whom and with which data.'};
+const DLEVELS={essential:{n:'Essential',r:1},extended:{n:'Extended',r:2},deep:{n:'Technical Deep Dive',r:3}};
+const DLR={E:1,X:2,D:3};
+const qid=q=>'q_'+q.id;
+const hasOther=q=>!!(q.options&&q.options.includes('Other'));
+function dCard(q){
+  const id=qid(q),h=q.hint?`<p class="hint" id="${id}_hint">${esc(q.hint)}</p>`:'',db=q.hint?` aria-describedby="${id}_hint"`:'';
+  const link=q.link?`<p class="dlink"><a href="${esc(q.link.href)}">${esc(q.link.text)}</a></p>`:'';
+  const other=hasOther(q)?`<div class="oth" id="${id}_other_wrap" hidden><label class="sl" for="${id}_other">Please describe (optional)</label><textarea class="grow" id="${id}_other" rows="2" maxlength="200" aria-describedby="${id}_other_cnt"></textarea><p class="cnt" id="${id}_other_cnt">0 / 200</p></div>`:'';
+  // A dropdown with a long option spans two columns on wide screens, so the chosen text isn't cut off.
+  if(q.type==='single')return `<div class="c${Math.max(...q.options.map(o=>o.length))>=35?' wide':''}" data-q="${q.id}"><label for="${id}">${esc(q.question)}</label>${h}<select id="${id}"${db}${q.k?` data-k="${q.k}"`:''}><option value="">Choose…</option>`
+    +q.options.map((o,i)=>`<option value="${esc(q.values?q.values[i]:'o'+i)}">${esc(o)}</option>`).join('')+`</select>${other}${link}</div>`;
+  if(q.type==='multi')return `<fieldset class="c cg" data-q="${q.id}"${db}><legend>${esc(q.question)}</legend>${h}${link}<div class="cks">`
+    +q.options.map((o,i)=>`<label class="ck"><input type="checkbox" name="${id}" value="o${i}">${esc(o)}</label>`).join('')+`</div>${other}</fieldset>`;
+  if(q.type==='text')return `<div class="c${q.maxLength>=500?' full':''}" data-q="${q.id}"><label for="${id}">${esc(q.question)}</label>${h}`
+    +`<textarea class="grow" id="${id}" rows="2" maxlength="${q.maxLength}" aria-describedby="${q.hint?id+'_hint ':''}${id}_cnt"></textarea><p class="cnt" id="${id}_cnt">0 / ${q.maxLength}</p></div>`;
+  if(q.type==='number')return `<fieldset class="c cg" data-q="${q.id}"${db}><legend>${esc(q.question)}</legend>${h}<div class="nums">`
+    +q.fields.map((f,i)=>`<div><label class="sl" for="${id}_${i}">${esc(f)}</label><input type="number" id="${id}_${i}" min="0" max="1000000" step="1" inputmode="numeric"></div>`).join('')+`</div></fieldset>`;
+  return '';
+}
+// Sections in a fixed order; a block question (D8) breaks the card grid and holds a static part of the page.
+(function dRender(){
+  let html='';
+  for(const sc of Object.keys(DSCOPES)){
+    html+=`<section class="dsec" data-sec="${sc}" aria-labelledby="dh_${sc}"><h2 id="dh_${sc}">${esc(DSCOPES[sc])}</h2><p class="sub intro">${esc(DINTRO[sc])}</p>`;
+    let open=false;
+    for(const q of DQ.filter(q=>q.scope===sc)){
+      if(q.type==='block'){if(open){html+='</div>';open=false}html+=`<div class="dslot" data-q="${q.id}"></div>`;continue}
+      if(!open){html+='<div class="grid proj">';open=true}
+      html+=dCard(q);
+    }
+    html+=(open?'</div>':'')+'</section>';
+  }
+  $('#d_secs').innerHTML=html;
+  const d8=DQ.find(q=>q.id==='D8'),blk=$('#d8');
+  blk.querySelector('h3').textContent=d8.question;blk.querySelector('.hint').textContent=d8.hint;
+  blk.querySelector('.dlink a').textContent=d8.link.text;blk.querySelector('.dlink a').href=d8.link.href;
+  $('#d_secs .dslot[data-q="D8"]').appendChild(blk);blk.hidden=false;
+})();
+let dSel=null;   // the chosen {sc:[scopes], lv:level}, or null before a questionnaire is generated
+const dShown=(q,s)=>(q.scope==='general'||s.sc.includes(q.scope))&&DLR[q.level]<=DLEVELS[s.lv].r;
+const dCount=s=>DQ.filter(q=>dShown(q,s)).length;
+const dScopeText=()=>dSel?dSel.sc.map(s=>DSCOPES[s]).join(', '):'—';
+const dLevelText=()=>dSel?DLEVELS[dSel.lv].n:'—';
+// The answer as text, or '' when it hasn't been answered.
+function dAnswer(q){
+  const id=qid(q),other=()=>{const el=$('#'+id+'_other');return el?el.value.trim():''};
+  if(q.type==='single'){const el=$('#'+id);if(!el.value)return '';const t=el.options[el.selectedIndex].text;return t==='Other'&&other()?'Other: '+other():t}
+  if(q.type==='multi')return [...document.querySelectorAll(`input[name="${id}"]:checked`)].map(i=>{const t=i.parentElement.textContent.trim();return t==='Other'&&other()?'Other: '+other():t}).join(', ');
+  if(q.type==='text')return $('#'+id).value.trim();
+  if(q.type==='number')return q.fields.map((f,i)=>{const x=$('#'+id+'_'+i).value.trim();return x===''?'':f+': '+x}).filter(Boolean).join(', ');
+  if(q.type==='block')return workloadRows().map(line).join('; ');
+  return '';
+}
+function dProg(){
+  if(!dSel)return;
+  const qs=DQ.filter(q=>dShown(q,dSel));
+  $('#d_prog').textContent=qs.filter(q=>dAnswer(q)!=='').length+' of '+qs.length+' answered';
+}
+// Shows the questions for a scope and level.
+function dApply(s){
+  dSel=s;
+  for(const q of DQ)document.querySelector(`#d_secs [data-q="${q.id}"]`).hidden=!dShown(q,s);
+  for(const sec of document.querySelectorAll('#d_secs .dsec'))sec.hidden=!(sec.dataset.sec==='general'||s.sc.includes(sec.dataset.sec));
+  $('#d_chosen').textContent=dScopeText()+' · '+dLevelText()+' · '+dCount(s)+' questions';
+  dProg();
+  const pn=$('#d_xp_panel');if(pn&&pn._fill)pn._fill();
+}
+// The "Other" box: shown while "Other" is chosen or ticked; its text is kept if it's hidden again.
+function dOther(q,focus){
+  const id=qid(q),wrap=$('#'+id+'_other_wrap');
+  const on=q.type==='single'?$('#'+id).selectedOptions[0].text==='Other':[...document.querySelectorAll(`input[name="${id}"]:checked`)].some(i=>i.parentElement.textContent.trim()==='Other');
+  const was=!wrap.hidden;wrap.hidden=!on;
+  if(on){grow($('#'+id+'_other'));if(focus&&!was&&q.type==='single')$('#'+id+'_other').focus()}
+}
+// Start step: scope, level and a live question count.
+const dRead=()=>({sc:[...document.querySelectorAll('input[name="d_scope"]:checked')].map(i=>i.value),lv:(document.querySelector('input[name="d_level"]:checked')||{}).value||'essential'});
+function dStartCount(){
+  const s=dRead();
+  $('#d_count').textContent=s.sc.length?dCount(s)+' questions':'Choose at least one scope';
+  if(s.sc.length)$('#d_startmsg').textContent='';
+}
+// "#discovery?scope=data,bi&level=extended": the scopes (in a fixed order) and the level, when valid.
+function dParse(){
+  const m=location.hash.match(/^#discovery\?(.*)$/),p=new URLSearchParams(m?m[1]:'');
+  const want=(p.get('scope')||'').split(',');
+  return {sc:['data','bi','ai'].filter(s=>want.includes(s)),lv:DLEVELS[p.get('level')]?p.get('level'):null};
+}
 // "Prices used in this estimate": shows the loaded rates; display only, not used by calc().
 let PC='';
 const SRC={dbx:['https://azure.microsoft.com/pricing/details/databricks/','Azure Databricks pricing'],adls:['https://azure.microsoft.com/pricing/details/storage/data-lake/','Azure Data Lake Storage pricing'],snow:['https://www.snowflake.com/pricing/','Snowflake pricing'],fab:['https://azure.microsoft.com/pricing/details/microsoft-fabric/','Microsoft Fabric pricing']};
@@ -455,8 +578,8 @@ function calc(){
     return `<article class="pc${low?' low':''}">${low?'<span class="badge">Lowest estimated cost</span>':''}<h3>${esc(p.n)}</h3><p class="sku">${esc(p.sku)}</p><p class="big">${usd(t)}<small>/mo</small></p><p class="yr">≈ ${usd(t*12)} estimated / year</p><div class="ln"><span>${esc(p.ch)}</span><b>${usd(p.c)}</b></div><div class="ln"><span>Storage (${tb} TB)</span><b>${usd(p.s)}</b></div><div class="sb"><i style="width:${pct.toFixed(1)}%"></i></div><ul class="fit">${p.fit.filter(Boolean).map(f=>`<li>${esc(f)}</li>`).join('')}</ul><p class="how"><a href="${PRICING[p.k]}" target="_blank" rel="noopener">How is this priced?</a></p></article>`}).join('');
   return P;
 }
-$('#f').addEventListener('input',e=>{if(e.target.dataset.k)calc()});
-$('#f').addEventListener('change',e=>{if(e.target.dataset.k)calc()});
+$('#df').addEventListener('input',e=>{if(e.target.dataset.k)calc()});
+$('#df').addEventListener('change',e=>{if(e.target.dataset.k)calc()});
 calc();showPrices();
 fetch('prices.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{
   if(!j||!j.rates)return;
@@ -472,47 +595,33 @@ fetch('prices.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{
 
 
 
-const ticked=name=>{const a=[...document.querySelectorAll('input[name="'+name+'"]:checked')].map(el=>el.parentElement.textContent.trim()),oe=$('#'+name+'_other'),o=oe?oe.value.trim():'';if(o)a.push('Other: '+o);return a.join(', ')||'—'};
-// Free-text fields: auto-grow the 'other' boxes and show a character counter under each field.
+// Free-text fields: auto-grow the text boxes and show a character counter under each one.
 const grow=el=>{if(!el.classList.contains('grow')||!el.offsetParent)return;el.style.height='auto';el.style.height=(el.scrollHeight+el.offsetHeight-el.clientHeight)+'px'};
 const count=el=>{const c=$('#'+el.id+'_cnt'),mx=+el.maxLength,n=el.value.length;c.textContent=n+' / '+mx;c.classList.toggle('near',n>=mx*0.9)};
-for(const el of document.querySelectorAll('#workload_other,#challenges_other,#data_sources_other,#notes,#b_decisions,#b_involved,#b_notes')){el.addEventListener('input',()=>{grow(el);count(el)});grow(el);count(el)}
-const showOther=()=>{const on=$('#workload').value==='other';$('#workload_other_wrap').hidden=!on;if(on)grow($('#workload_other'));return on};showOther();
-$('#workload').addEventListener('change',()=>{if(showOther())$('#workload_other').focus()});
+function dOn(e){
+  const t=e.target;
+  if(t.id&&t.maxLength>0&&$('#'+t.id+'_cnt')){grow(t);count(t)}
+  const card=t.closest('#d_secs [data-q]'),q=card&&DQ.find(q=>q.id===card.dataset.q);
+  if(q&&hasOther(q)&&t.id!==qid(q)+'_other')dOther(q,true);
+  if(t.name==='d_scope'||t.name==='d_level')dStartCount();
+  dProg();
+}
+$('#df').addEventListener('input',dOn);$('#df').addEventListener('change',dOn);
+$('#d_gen').onclick=()=>{
+  const s=dRead();
+  if(!s.sc.length){$('#d_startmsg').textContent='Choose at least one scope.';document.querySelector('input[name="d_scope"]').focus();return}
+  const h='#discovery?scope='+s.sc.join(',')+'&level='+s.lv;
+  if(location.hash===h)route(true);else location.hash=h;
+};
+dStartCount();
 const opt=id=>{const el=$('#'+id);return el.options?el.options[el.selectedIndex].text:el.value};
 const v=id=>$('#'+id).value.trim();
-// p is the id prefix of a send box: '' for the technical view, 'b_' for the business view.
+// p is the id prefix of a send box: 'd_' for the discovery questionnaire.
 const contactRows=(p='')=>[['Name',v(p+'name')||'—'],['Company',v(p+'company')||'—'],['Email',v(p+'email')||'—'],['Phone',v(p+'phone')||'—']];
+// The quick cost estimate's inputs (question D8).
 const workloadRows=()=>[['Storage',S.storage+' TB'],['Compute',S.hours+' hrs/day, '+opt('days')],['Environment',opt('size')],['Governance',opt('edition')],['Purchasing',opt('buy')]];
-const projectRows=()=>[
-  ['Workload focus',S.workload==='other'?'Other: '+(v('workload_other')||'—'):opt('workload')],
-  ['Main challenges',ticked('challenges')],
-  ['Main data sources',ticked('data_sources')],
-  ['Report / BI users',opt('biusers')],
-  ['Preferred cloud',opt('cloud')],
-  ['Notes',v('notes')||'—'],
-];
 const lowest=P=>P.reduce((a,b)=>a.c+a.s<=b.c+b.s?a:b);
 const line=([l,x])=>l+': '+x;
-function summary(){
-  const P=calc(),low=lowest(P);
-  return [
-    'Data platform cost estimate',
-    '',
-    'CONTACT',
-    ...contactRows().map(line),
-    '',
-    'WORKLOAD',
-    ...workloadRows().map(line),
-    '',
-    'ESTIMATED MONTHLY COST (list prices as of '+PV+')',
-    ...P.map(p=>p.n+': '+usd(p.c+p.s)+'/mo (compute '+usd(p.c)+', storage '+usd(p.s)+')'),
-    'Lowest estimate: '+low.n,
-    '',
-    'PROJECT',
-    ...projectRows().map(line),
-  ].join('\n');
-}
 // Rich-text summaries for pasting into Outlook, Gmail, Word and Teams: inline styles only, every value escaped.
 const F='font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#1f2937';
 const TB='border-collapse:collapse;margin:0 0 6px;'+F;
@@ -531,37 +640,26 @@ function costTableHtml(P,low,asOf){
   return `<table style="${TB}"><tr><th style="${TH}">Platform</th><th style="${TH};text-align:right">Monthly</th><th style="${TH};text-align:right">Yearly</th></tr>${cost}</table>`
     +`<p style="${F};color:#6b7280;font-size:12px;margin:4px 0 0">List prices as of ${esc(asOf||PV)}</p>`;
 }
-function summaryHtml(){
-  const P=calc(),low=lowest(P);
-  return richHead('Data platform cost estimate')
-    +`<h2 style="${H2}">Contact</h2>${pairs(contactRows())}`
-    +`<h2 style="${H2}">Estimated cost</h2>`+costTableHtml(P,low)
-    +`<h2 style="${H2}">Workload</h2>${pairs(workloadRows())}`
-    +`<h2 style="${H2}">Project</h2>${pairs(projectRows())}`
-    +`</div>`;
+// Discovery summary: scope and level first, then contact, then each shown section with its question IDs.
+// Only the questions shown for the chosen scope and level are included.
+const dSections=()=>Object.keys(DSCOPES).filter(sc=>sc==='general'||dSel.sc.includes(sc))
+  .map(sc=>({sc,label:DSCOPES[sc],rows:DQ.filter(q=>q.scope===sc&&dShown(q,dSel)).map(q=>[q.id+'. '+q.question,dAnswer(q)||'—'])}));
+const dHasCost=()=>!!dSel&&dShown(DQ.find(q=>q.id==='D8'),dSel);
+function discoverySummary(){
+  const P=dHasCost()?calc():null;
+  const out=['Discovery questionnaire','Scope: '+dScopeText(),'Level: '+dLevelText(),'','CONTACT',...contactRows('d_').map(line)];
+  for(const sec of dSections()){
+    out.push('',sec.label.toUpperCase(),...sec.rows.map(line));
+    if(sec.sc==='data'&&P)out.push('','ESTIMATED MONTHLY COST (list prices as of '+PV+')',
+      ...P.map(p=>p.n+': '+usd(p.c+p.s)+'/mo (compute '+usd(p.c)+', storage '+usd(p.s)+')'),'Lowest estimate: '+lowest(P).n);
+  }
+  return out.join('\n');
 }
-// Business questionnaire (#business): only these answers go into its summary and email.
-const bopt=id=>{const el=$('#'+id);return el.value?el.options[el.selectedIndex].text:'—'};
-const businessSections=()=>[
-  ['About you and your business',[['Industry',bopt('b_industry')],['Company size',bopt('b_size')],['Role',bopt('b_role')]]],
-  ['How you work with data today',[['Where data is kept',ticked('b_data_kept')],['How reports are made',bopt('b_reports')],['How up to date numbers must be',bopt('b_freshness')],['People who need reports',bopt('b_viewers')]]],
-  ["What's not working",[['Biggest frustrations',ticked('b_frustrations')],['Weekly time preparing reports',bopt('b_hours')],['Trust in the numbers',bopt('b_trust')]]],
-  ['Goals',[['Would like to achieve',ticked('b_goals')],['Decisions better data would help',v('b_decisions')||'—']]],
-  ['Practical details',[['Budget',bopt('b_budget')],['Technical support',bopt('b_support')],['Also involved in the decision',v('b_involved')||'—'],['Notes',v('b_notes')||'—']]],
-];
-function businessSummary(){
-  return [
-    'Business questionnaire',
-    '',
-    'CONTACT',
-    ...contactRows('b_').map(line),
-    ...businessSections().flatMap(([h,rows])=>['',h.toUpperCase(),...rows.map(line)]),
-  ].join('\n');
-}
-function businessHtml(){
-  return richHead('Business questionnaire')
-    +`<h2 style="${H2}">Contact</h2>${pairs(contactRows('b_'))}`
-    +businessSections().map(([h,rows])=>`<h2 style="${H2}">${esc(h)}</h2>${pairs(rows)}`).join('')
+function discoveryHtml(){
+  const P=dHasCost()?calc():null;
+  return richHead('Discovery questionnaire')+pairs([['Scope',dScopeText()],['Level',dLevelText()]])
+    +`<h2 style="${H2}">Contact</h2>${pairs(contactRows('d_'))}`
+    +dSections().map(sec=>`<h2 style="${H2}">${esc(sec.label)}</h2>${pairs(sec.rows)}`+(sec.sc==='data'&&P?`<h2 style="${H2}">Estimated cost</h2>`+costTableHtml(P,lowest(P)):'')).join('')
     +`</div>`;
 }
 // Copies the formatted summary (text/html) with the plain-text version (text/plain); rejects if rich copy isn't available.
@@ -570,7 +668,7 @@ function copyRich(t,html){
   const h='<meta charset="utf-8">'+html();
   return navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([h],{type:'text/html'}),'text/plain':new Blob([t],{type:'text/plain'})})]);
 }
-// One send box per view: p is its id prefix, subject the start of the email subject, text/html build its summary.
+// A send box: p is its id prefix, subject the start of the email subject (or a function of the company), text/html build its summary.
 function sendBox(form,p,subject,text,html){
   const el=id=>$('#'+p+id);
   const msg=(t,bad)=>{const m=el('msg');m.textContent=t;m.className=bad?'bad':''};
@@ -581,7 +679,7 @@ function sendBox(form,p,subject,text,html){
     if(!name||!company)return msg('Please add your name and company.',1);
     msg('');
     const body=text();
-    const mail=b=>{window.location.href='mailto:'+encodeURIComponent(SETTINGS.salesEmail)+'?subject='+encodeURIComponent(subject+company)+'&body='+encodeURIComponent(b)};
+    const mail=b=>{window.location.href='mailto:'+encodeURIComponent(SETTINGS.salesEmail)+'?subject='+encodeURIComponent(typeof subject==='function'?subject(company):subject+company)+'&body='+encodeURIComponent(b)};
     // Copy the formatted summary first (still inside the click), then open the email with a short "paste here" body.
     try{
       await copyRich(body,html);
@@ -608,27 +706,22 @@ function sendBox(form,p,subject,text,html){
   };
   el('print').onclick=()=>window.print();
 }
-sendBox($('#f'),'','Cost estimate: ',summary,summaryHtml);
-sendBox($('#bf'),'b_','Business questionnaire: ',businessSummary,businessHtml);
+sendBox($('#df'),'d_',c=>'Discovery questionnaire: '+c+' ('+dScopeText()+', '+dLevelText()+')',discoverySummary,discoveryHtml);
 
 // ---------- Export: Excel (.xlsx), PDF and CSV, from the same list of sections ----------
 // A section is {key,label,kind}: kind 'pairs' has rows of [question, answer]; 'cost' has the estimates P and
-// the lowest one; 'prices' has priceRows(). Notes are their own section, so they are left out of the others.
-const noNotes=rows=>rows.filter(([l])=>l!=='Notes');
+// the lowest one; 'prices' has priceRows().
 const EXPORTS={
-  technical:{p:'',type:'Technical',title:'Data platform cost estimate',file:'Cost estimate',sections:()=>{const P=calc();return [
-    {key:'contact',label:'Contact details',kind:'pairs',rows:contactRows()},
-    {key:'workload',label:'Workload',kind:'pairs',rows:workloadRows()},
-    {key:'cost',label:'Cost estimate',kind:'cost',P,low:lowest(P)},
-    {key:'project',label:'About your project',kind:'pairs',rows:noNotes(projectRows())},
-    {key:'prices',label:'Prices used',kind:'prices',rows:priceRows()},
-    {key:'notes',label:'Notes',kind:'pairs',rows:[['Notes',v('notes')||'—']]},
-  ]}},
-  business:{p:'b_',type:'Business',title:'Business questionnaire',file:'Business questionnaire',sections:()=>[
-    {key:'contact',label:'Contact details',kind:'pairs',rows:contactRows('b_')},
-    ...businessSections().map(([h,rows],i)=>({key:'s'+i,label:h==='Goals'?'Your goals':h,kind:'pairs',rows:noNotes(rows)})),
-    {key:'notes',label:'Notes',kind:'pairs',rows:[['Notes',v('b_notes')||'—']]},
-  ]},
+  // Scope and level, contact, then the sections shown; the cost estimate and prices follow Data Platform when D8 is shown.
+  discovery:{p:'d_',get type(){return 'Discovery ('+dScopeText()+', '+dLevelText()+')'},title:'Discovery questionnaire',file:'Discovery questionnaire',sections:()=>{
+    if(!dSel)return [];
+    const out=[{key:'scope',label:'Scope and level',kind:'pairs',rows:[['Scope',dScopeText()],['Level',dLevelText()]]},{key:'contact',label:'Contact details',kind:'pairs',rows:contactRows('d_')}];
+    for(const sec of dSections()){
+      out.push({key:sec.sc,label:sec.label,kind:'pairs',rows:sec.rows});
+      if(sec.sc==='data'&&dHasCost()){const P=calc();out.push({key:'cost',label:'Cost estimate',kind:'cost',P,low:lowest(P)},{key:'prices',label:'Prices used',kind:'prices',rows:priceRows()})}
+    }
+    return out;
+  }},
 };
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 // "[Company] - Cost estimate - YYYY-MM-DD.ext", without characters Windows and macOS refuse in file names.
@@ -693,7 +786,7 @@ async function toXlsx(X,secs){
   const header=row=>{row.font={bold:true};row.eachCell(c=>{c.fill=GREY})};
   const wrap=ws=>ws.eachRow(r=>r.eachCell(c=>{c.alignment={...c.alignment,wrapText:true,vertical:'top'}}));
   const sheet=(name,cols)=>{const ws=wb.addWorksheet(name.replace(/[\[\]:*?\/\\]/g,'').slice(0,31),{views:[{state:'frozen',ySplit:1}]});ws.columns=cols.map(([h,w])=>({header:h,width:w}));header(ws.getRow(1));return ws};
-  // Summary: title, company, date, questionnaire type and (technical, if chosen) the three estimates.
+  // Summary: title, company, date, questionnaire type and (if chosen) the three estimates.
   const sum=wb.addWorksheet('Summary');sum.columns=[{width:45},{width:30},{width:20}];
   sum.addRow([X.title]).font={bold:true,size:16};
   sum.addRow([SETTINGS.company]).font={color:{argb:'FF6B7280'}};
@@ -733,16 +826,18 @@ function exportPanel(view){
   const btn=document.createElement('button');btn.type='button';btn.id=p+'export';btn.textContent='Export';
   btn.setAttribute('aria-expanded','false');btn.setAttribute('aria-controls',id('panel'));if(copyBtn)copyBtn.after(btn);else actions.appendChild(btn);
   const panel=document.createElement('div');panel.className='c xp';panel.id=id('panel');panel.hidden=true;
-  panel.innerHTML=`<fieldset><legend>What to include</legend><div class="cks">`
-    +X.sections().map(s=>`<label class="ck"><input type="checkbox" name="${id('sec')}" value="${s.key}" checked>${esc(s.label)}</label>`).join('')
-    +`</div></fieldset><fieldset><legend>Format</legend><div class="cks xpf">`
+  panel.innerHTML=`<fieldset><legend>What to include</legend><div class="cks" id="${id('secs')}"></div></fieldset><fieldset><legend>Format</legend><div class="cks xpf">`
     +[['xlsx','Excel (.xlsx)'],['pdf','PDF'],['csv','CSV']].map(([f,t],i)=>`<label class="ck"><input type="radio" name="${id('fmt')}" value="${f}"${i?'':' checked'}>${t}</label>`).join('')
     +`</div></fieldset><p class="note" id="${id('hint')}" hidden>Choose 'Save as PDF' as the printer.</p>`
     +`<div class="xpa"><button type="button" class="p" id="${id('go')}">Download</button><button type="button" class="lnk" id="${id('cancel')}">Cancel</button></div>`
     +`<p class="xpm" id="${id('msg')}" role="status" aria-live="polite"></p>`;
   actions.after(panel);
+  let keys0='';
+  const fill=()=>{const secs=X.sections(),k=secs.map(s=>s.key+'|'+s.label).join(',');if(k===keys0)return;keys0=k;
+    $('#'+id('secs')).innerHTML=secs.map(s=>`<label class="ck"><input type="checkbox" name="${id('sec')}" value="${s.key}" checked>${esc(s.label)}</label>`).join('')};
+  fill();panel._fill=fill;
   const say=(t,bad)=>{const m=$('#'+id('msg'));m.textContent=t;m.className='xpm'+(bad?' bad':'')};
-  const show=on=>{panel.hidden=!on;btn.setAttribute('aria-expanded',String(on));if(on)panel.querySelector('input').focus();else{say('');btn.focus()}};
+  const show=on=>{if(on)fill();panel.hidden=!on;btn.setAttribute('aria-expanded',String(on));if(on)panel.querySelector('input').focus();else{say('');btn.focus()}};
   btn.onclick=()=>show(panel.hidden);
   $('#'+id('cancel')).onclick=()=>show(false);
   panel.addEventListener('change',e=>{if(e.target.name===id('fmt'))$('#'+id('hint')).hidden=e.target.value!=='pdf'});
@@ -1229,13 +1324,23 @@ EXPORTS.ingestion={p:'i_',type:'Data ingestion cost estimator',title:'Data inges
     {key:'breakdown',label:'Breakdown',kind:'grid',cols:['Monthly cost','Low','Expected','High'],rows:brk},
     {key:'prices',label:'Prices used',kind:'grid',text:true,cols:['Price','Value','Source'],widths:[40,70,60],rows:ingPriceRows().map(([n,x,s])=>[n,x,ISRC[s][1]+' ('+ISRC[s][0]+')'])}];
 }};
-exportPanel('technical');exportPanel('business');exportPanel('estimator');exportPanel('ingestion');
+exportPanel('discovery');exportPanel('estimator');exportPanel('ingestion');
 
-// Views: no hash = landing page, #technical, #business, #estimator. Each view keeps its own answers while you switch.
-const TITLES={landing:'let\'s prepare for our first meeting',technical:'data platform cost estimate',business:'business questionnaire',estimator:'running cost estimator',ingestion:'data ingestion cost estimator'};
+// Views: no hash = landing page, #discovery (with ?scope=…&level=…), #estimator, #ingestion. Each view keeps its own answers while you switch.
+// Old links to #technical and #business open the discovery start step.
+const TITLES={landing:'let\'s prepare for our first meeting',discovery:'discovery questionnaire',estimator:'running cost estimator',ingestion:'data ingestion cost estimator'};
 function route(moved){
-  const h=location.hash.slice(1),view=h==='technical'||h==='business'||h==='estimator'||h==='ingestion'?h:'landing';
+  const h=location.hash.slice(1).split('?')[0],view=h==='technical'||h==='business'?'discovery':Object.hasOwn(TITLES,h)?h:'landing';
   for(const el of document.querySelectorAll('[data-view]'))el.hidden=el.dataset.view!==view;
+  if(view==='discovery'){
+    // The link decides the scope and level; the start step is kept in step with it.
+    const s=dParse(),ready=s.sc.length>0&&!!s.lv;
+    if(s.sc.length)for(const i of document.querySelectorAll('input[name="d_scope"]'))i.checked=s.sc.includes(i.value);
+    if(s.lv)document.querySelector(`input[name="d_level"][value="${s.lv}"]`).checked=true;
+    $('#d_start').hidden=ready;$('#d_q').hidden=!ready;
+    if(ready)dApply({sc:s.sc,lv:s.lv});
+    dStartCount();
+  }
   document.title=SETTINGS.company+' — '+TITLES[view];
   // Textareas measure 0 while hidden, so size the auto-growing ones again now they are visible.
   for(const el of document.querySelectorAll('[data-view="'+view+'"] textarea.grow'))grow(el);

@@ -1,8 +1,9 @@
 # Project: data platform cost estimate
 
-A one-page site that prepares visitors for our first meeting. They choose a
-technical or a business questionnaire, answer it, and email their answers to
-us. The technical one also shows an estimated monthly cost for Databricks,
+A one-page site that prepares visitors for our first meeting. In the
+Discovery questionnaire they choose a scope and a level of detail, answer the
+questions and email their answers to us; with Data Platform at Extended or
+Deep Dive it also shows a quick monthly cost estimate for Databricks,
 Snowflake and Microsoft Fabric. Two more views are estimators: the running cost
 estimator gives a detailed monthly running cost, and the data ingestion cost
 estimator compares tools for loading data. It's hosted on GitHub Pages from
@@ -10,17 +11,15 @@ this public repository.
 
 ## Views
 
-`index.html` holds five views, switched with the URL hash. Each has a heading
+`index.html` holds four views, switched with the URL hash. Each has a heading
 block in `<header>` and a content block in `<main>`, marked `data-view`; the
 `route()` function at the end of the script shows one and hides the others.
 
-- **Landing** (no hash): four cards linking to the other views.
-- **Technical** (`#technical`): workload questions, cost cards, "About your
-  project" and a send box. Email subject: "Cost estimate: [company]".
-- **Business** (`#business`): plain-language questions, no cost cards. Its
-  fields and send box use ids starting with `b_`, and its summary
-  (`businessSummary()` / `businessHtml()`) contains only business answers.
-  Email subject: "Business questionnaire: [company]".
+- **Landing** (no hash): two groups of cards, "Discovery" (the Discovery
+  questionnaire) and "Cost estimators" (the two estimators).
+- **Discovery questionnaire** (`#discovery`): form `#df`, send box ids
+  starting with `d_`. See "Discovery questionnaire" below. Old `#technical`
+  and `#business` links open its start step.
 - **Running cost estimator** (`#estimator`): detailed inputs (form `#ef`, ids
   starting with `e_`), three cost cards with a breakdown, and an export box with
   no email. See "Running cost estimator" below.
@@ -28,15 +27,54 @@ block in `<header>` and a content block in `<main>`, marked `data-view`; the
   with `i_`, four tool cards and an export box with no email. See "Data
   ingestion cost estimator" below.
 
-Each view has its own form, so answers are kept when switching. Both send boxes
-use the shared `sendBox()` function.
+Each view has its own form, so answers are kept when switching. The send box
+uses the shared `sendBox()` function.
+
+## Discovery questionnaire
+
+**`discovery-questions.md` is the source of truth** for the questions: IDs,
+scopes, levels, types, options, hints and character limits. To change a
+question, edit that file and ask Claude Code to sync the page from it. The
+page holds them as one array, `DQ` (`id`, `scope`, `level`, `type`,
+`question`, `options`, `hint`, `maxLength`; `fields` for number questions,
+`link` for D8 and D18), and renders every card from it.
+
+- A few extras aren't in the file: D4 (`data-k="workload"`) and G11
+  (`data-k="cloud"`) keep the option values `bi`/`mixed`/`eng`/`stream`/`dwh`/
+  `ai`/`other` and `azure`/`aws`/`gcp`/`any`, because the quick cost estimate's
+  fit notes read them; D8 has its own hint; D8 and D18 have links to the
+  estimators. Keep these when syncing.
+- **Start step:** scope checkboxes (Data Platform `data`, BI & Analytics `bi`,
+  AI & GenAI `ai`; at least one), a level (Essential, Extended, Technical Deep
+  Dive) and a live question count. "Generate questionnaire" sets the hash,
+  e.g. `#discovery?scope=data,bi&level=extended` (levels `essential`,
+  `extended`, `deep`), so the link opens the same questionnaire.
+- **Questions:** all cards are rendered once and only shown or hidden, so
+  answers are kept when the scope or level changes ("Change scope or level"
+  goes back to the start step). Levels add up (E, then X, then D). General
+  questions are always shown. Sections: General, Data Platform, BI &
+  Analytics, AI & GenAI.
+- **Types:** `single` (dropdown; a long option makes the card two columns
+  wide), `multi` (checkboxes), `text` (auto-growing, with a counter),
+  `number` (one input per field) and `block` (D8). An option called "Other"
+  shows a "Please describe" box while it's chosen.
+- **D8, quick cost estimate:** the former technical view's 6 workload inputs
+  and 3 cost cards, moved unchanged (`calc()`, ids `storage`, `hours`, `days`,
+  `size`, `edition`, `buy`, `cards`), shown for Data Platform at Extended and
+  Deep Dive.
+- **Progress:** "N of M answered"; D8 always counts as answered.
+- **Summary and export:** scope and level first, then contact, then each shown
+  section with the shown questions as "D10. Question" (unanswered: "—"). The
+  cost estimate (and, in exports, the prices used) follows Data Platform when
+  D8 is shown. Email subject: "Discovery questionnaire: [company] ([scopes],
+  [level])".
 
 ## Running cost estimator
 
 `estCalc(inputs)` computes one scenario, `estAll()` computes low, expected and
 high, and `renderEst()` draws the cards. Prices come only from `prices.json`;
 every other number is an input or an assumption, and the page and exports say
-so. It doesn't change the technical view's `calc()`.
+so. It doesn't change the quick cost estimate's `calc()`.
 
 - **Profiles** (`PROFILES`, fields in `PF`): Small, Medium (default) and
   Enterprise, each with a low and a high value for initial raw data, new raw
@@ -68,7 +106,7 @@ so. It doesn't change the technical view's `calc()`.
   cluster), at the developer cluster size.
 - **Compute:** hours × size rate × clusters × price. Databricks DBU/hr ×
   `dbxDbu`; Snowflake credits/hr × the edition price; same size mapping as the
-  technical view.
+  quick cost estimate (D8).
 - **Fabric:** CU-hours (hours × CU × clusters) ÷ active hours (the longest of
   ETL, BI and developer hours per day × days; 730 for streaming) gives the
   average CU. The smallest F SKU from F2 to F2048 that covers it is billed for
@@ -146,7 +184,8 @@ Each send box, and the estimator's export box, has an **Export** button (added
 by `exportPanel()`) that opens an inline panel: which sections to include, and the format.
 
 - Sections are listed per view in `EXPORTS`; all three formats are built from
-  the same list. Notes are their own section.
+  the same list. The panel's section list is refilled when the sections change
+  (the discovery view's scope and level).
 - **Excel (.xlsx):** built with ExcelJS, loaded only on the first Excel
   download. A "Summary" sheet, then one sheet per section (Question | Answer;
   "Prices used" has Price | Value | Region | Source).
@@ -154,13 +193,15 @@ by `exportPanel()`) that opens an inline panel: which sections to include, and t
   and printed on their own (`body.exporting` print CSS).
 - **CSV:** Section, Question, Answer, UTF-8 with BOM. Answers that start like a
   formula get a leading apostrophe.
-- File name: "[Company] - Cost estimate - YYYY-MM-DD", "[Company] - Business
-  questionnaire - YYYY-MM-DD" or "[Company] - Running cost estimate -
-  YYYY-MM-DD", "Draft" without a company.
+- File name: "[Company] - Discovery questionnaire - YYYY-MM-DD", "[Company] -
+  Running cost estimate - YYYY-MM-DD" or "[Company] - Data ingestion cost
+  estimate - YYYY-MM-DD", "Draft" without a company.
 
 ## Files
 
 - `index.html`: the whole page (HTML, CSS and JavaScript in one file).
+- `discovery-questions.md`: the Discovery questionnaire's questions (the source
+  for `DQ` in `index.html`).
   - The `SETTINGS` block at the top holds only the company name and the sales
     email.
   - Prices are loaded from `prices.json`. `FALLBACK_PRICES` in `index.html` is
