@@ -113,6 +113,9 @@ Medium 4 vCPU, 1–2 nodes, 24 h; Enterprise 8 vCPU, 2–4 nodes, 24 h). Breakdo
   the DIU input is disabled), plus self-hosted IR nodes × an always-on VM per
   node: 730 × `adfShirVmHour` (4-vCPU Windows, D4s v5, East US), or the
   user's own monthly value per node.
+  Capacity check (no effect on cost): if self-hosted copy hours ÷ 730 is more
+  than nodes × concurrent copy jobs per node (assumption, default 8), the card
+  shows a warning.
 - **Fivetran:** for each type, connections × `tierCost(MAR per connection)`,
   where MAR per connection = the type's rows ÷ its connections, on the chosen
   plan's tiers (`base + perM × (MAR − fromM)`). Frequency doesn't change MAR. A
