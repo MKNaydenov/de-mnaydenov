@@ -14,6 +14,8 @@ const SETTINGS = {
 };
 // Used only if prices.json cannot be loaded (e.g. when the file is opened by double-click).
 const FALLBACK_PRICES = {updated:"2026-12-17",rates:{dbxDbu:0.7,dbxSto:20.8,snowStd:2,snowEnt:3,snowBc:4,snowSto:23,fabCu:0.18,fabRes:41,fabSto:23}};
+// The data ingestion estimator's prices, used only if prices.json cannot be loaded. Keep in step with "ingestion" in prices.json.
+const FALLBACK_INGESTION = {"adfRunsPer1000":1.0,"adfDiuHour":0.25,"fivetranPlan":"standard","fivetranTiers":{"standard":[{"fromM":0,"toM":1,"base":5,"perM":495},{"fromM":1,"toM":4,"base":500,"perM":170},{"fromM":4,"toM":16,"base":1010,"perM":58},{"fromM":16,"toM":64,"base":1706,"perM":19.7},{"fromM":64,"toM":250,"base":2651.6,"perM":6.72},{"fromM":250,"toM":1000,"base":3901.52,"perM":2.29},{"fromM":1000,"toM":null,"base":5619.02,"perM":1.18}],"enterprise":[{"fromM":0,"toM":1,"base":5,"perM":661.67},{"fromM":1,"toM":4,"base":666.67,"perM":226.67},{"fromM":4,"toM":16,"base":1346.67,"perM":77.33},{"fromM":16,"toM":64,"base":2274.67,"perM":26.27},{"fromM":64,"toM":250,"base":3535.47,"perM":8.96},{"fromM":250,"toM":1000,"base":5202.03,"perM":3.05},{"fromM":1000,"toM":null,"base":7492.03,"perM":1.57}],"businessCritical":[{"fromM":0,"toM":1,"base":5,"perM":1061.67},{"fromM":1,"toM":4,"base":1066.67,"perM":362.67},{"fromM":4,"toM":16,"base":2154.67,"perM":123.73},{"fromM":16,"toM":64,"base":3639.47,"perM":42.03},{"fromM":64,"toM":250,"base":5656.75,"perM":14.34},{"fromM":250,"toM":1000,"base":8323.24,"perM":4.89},{"fromM":1000,"toM":null,"base":11987.24,"perM":2.52}]},"airbyteBase":20,"airbyteIncludedCredits":5,"airbyteCreditPrice":5,"airbyteCreditsPerMRowsApi":6,"airbyteCreditsPerGbDb":4,"airbyteCreditsPerGbFiles":4,"openflowCreditsPerVcpuHour":null};
 </script><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Data platform cost estimate</title>
 <meta name="description" content="Prepare for our first meeting: a technical questionnaire with a cost estimate for Databricks, Snowflake and Microsoft Fabric, or a short business questionnaire.">
@@ -84,7 +86,9 @@ footer a,.how a,.learn a,.prices a{color:var(--acc)}
 [tabindex="-1"]:focus{outline:none}
 .back{display:inline-flex;align-items:center;min-height:44px;margin:-12px 0 2px;color:var(--acc);font-weight:500;text-decoration:none}.back:hover{text-decoration:underline}
 .choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:34px}
-@media (max-width:900px){.choices{grid-template-columns:1fr}}
+.choices{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:1100px){.choices{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.choices{grid-template-columns:1fr}}
 .choice{display:flex;flex-direction:column;gap:10px;min-height:190px;padding:26px 24px;background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--ink);text-decoration:none}
 .choice:hover{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 5%,var(--card))}
 .choice h2{margin:0;font-size:22px;color:var(--ink)}
@@ -119,6 +123,7 @@ footer a,.how a,.learn a,.prices a{color:var(--acc)}
 .erng{margin:4px 0 0;font-size:14px}
 .rbar{position:relative;height:10px;margin:10px 0 4px;border-radius:5px;background:var(--line)}
 .rbar i{position:absolute;top:0;bottom:0;border-radius:5px;background:color-mix(in srgb,var(--acc) 35%,transparent)}
+.big.need{font-size:28px;color:var(--mut)}.bd td.itxt{font-size:12px;color:var(--mut);text-align:right;max-width:60%}
 .rbar b{position:absolute;top:-4px;width:4px;height:18px;margin-left:-2px;border-radius:2px;background:var(--acc)}
 .elist{margin:14px 0 0;padding-left:18px}.elist li{margin-top:4px}
 .bd{width:100%;border-collapse:collapse;font-size:13px;margin-top:14px}
@@ -142,6 +147,8 @@ footer a,.how a,.learn a,.prices a{color:var(--acc)}
 .pt thead th{color:var(--mut);font-weight:500;border-top:0}
 .pt tbody th{font-weight:500}
 .pt td:nth-child(2){white-space:nowrap;font-variant-numeric:tabular-nums}
+#i_ptable td:nth-child(2){white-space:normal;min-width:16ch}#i_ptable th{min-width:12ch}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}@media (max-width:640px){.g2{grid-template-columns:1fr}}
 .how{font-size:13px;margin:14px 0 0}
 .learn ul{list-style:none;padding:0;margin:0;display:grid;gap:12px}
 .learn li{font-size:14px}.learn li span{display:block;color:var(--mut);font-size:13px}
@@ -170,6 +177,8 @@ button.lnk{background:none;border:0;padding:0 8px;color:var(--acc);text-decorati
 <p class="sub">Answer a few questions about your data workload. You'll see an estimated monthly cost for three leading platforms, and you can email the answers to our team before our first meeting.</p></div>
 <div data-view="estimator" hidden><a class="back" href="#">← Back</a><h1 tabindex="-1">Running cost estimator</h1>
 <p class="sub">Detailed monthly running cost with medallion layers, environments and retention. Prices are vendor list prices; everything else is an assumption you can change.</p></div>
+<div data-view="ingestion" hidden><a class="back" href="#">← Back</a><h1 tabindex="-1">Data ingestion cost estimator</h1>
+<p class="sub">Monthly cost of loading your data sources with Azure Data Factory, Fivetran, Airbyte or Snowflake Openflow. Prices are vendor list prices; everything else is an assumption you can change.</p></div>
 <div data-view="business" hidden><a class="back" href="#">← Back</a><h1 tabindex="-1">Business questionnaire</h1>
 <p class="sub">No technical knowledge needed. Answer as best you can — rough answers are fine.</p></div>
 </div></header>
@@ -180,6 +189,7 @@ button.lnk{background:none;border:0;padding:0 8px;color:var(--acc);text-decorati
  <a class="choice" href="#technical"><h2>Technical questionnaire</h2><p>For IT and data teams. Includes a cost estimate for Databricks, Snowflake and Microsoft Fabric.</p><span class="go" aria-hidden="true">Start →</span></a>
  <a class="choice" href="#business"><h2>Business questionnaire</h2><p>For managers and business users. No technical knowledge needed.</p><span class="go" aria-hidden="true">Start →</span></a>
  <a class="choice" href="#estimator"><h2>Running cost estimator</h2><p>For architects and data teams. Detailed monthly running cost with medallion layers, environments and retention.</p><span class="go" aria-hidden="true">Start →</span></a>
+ <a class="choice" href="#ingestion"><h2>Data ingestion cost estimator</h2><p>Compare Azure Data Factory, Fivetran, Airbyte and Snowflake Openflow for your data sources.</p><span class="go" aria-hidden="true">Start →</span></a>
 </div>
 </div>
 
@@ -345,6 +355,51 @@ button.lnk{background:none;border:0;padding:0 8px;color:var(--acc);text-decorati
 </section>
 </form>
 </div>
+
+<div data-view="ingestion" hidden>
+<form id="inf" novalidate>
+
+<h2>Organization size</h2>
+<div class="eprof" role="group" aria-label="Organization size profile"><button type="button" class="eprofb" data-prof="small" aria-pressed="false"><b>Small</b><span>A few sources, a few million changed rows, daily syncs.</span><em class="ecus" hidden>Custom</em></button><button type="button" class="eprofb" data-prof="medium" aria-pressed="true"><b>Medium</b><span>Several databases and SaaS apps, hourly syncs.</span><em class="ecus" hidden>Custom</em></button><button type="button" class="eprofb" data-prof="enterprise" aria-pressed="false"><b>Enterprise</b><span>Many sources, high volume, syncs every 15 minutes.</span><em class="ecus" hidden>Custom</em></button></div>
+<p class="hint eprofh">A profile fills the connections, changed rows and sync frequency below with its expected values, the middle of its low to high range, and the results show that range. The ranges are assumptions, not vendor prices: change them in Advanced assumptions.</p>
+
+<h2>Your inputs</h2>
+<div class="grid proj est">
+ <fieldset class="c eg"><legend>1. Sources</legend><p class="hint">How many source connections you load: one per database, SaaS app or API, or file location.</p><div class="ef"><label for="i_db">Database connections</label><input type="number" id="i_db" min="0" max="500" step="1" value="6" inputmode="numeric"></div><div class="ef"><label for="i_saas">SaaS / API connections</label><input type="number" id="i_saas" min="0" max="500" step="1" value="7" inputmode="numeric"></div><div class="ef"><label for="i_files">File connections</label><input type="number" id="i_files" min="0" max="500" step="1" value="2" inputmode="numeric"></div></fieldset>
+ <fieldset class="c eg"><legend>2. Volume</legend><p class="hint">Rows that are new or changed each month, across all sources.</p><div class="ef"><label for="i_rows">Changed rows per month (millions)</label><input type="number" id="i_rows" min="0" max="100000" step="0.5" value="105" inputmode="decimal"></div><div class="ef"><label for="i_sh_db">Share from databases (%)</label><input type="number" id="i_sh_db" min="0" max="100" step="1" value="60" inputmode="decimal"></div><div class="ef"><label for="i_sh_saas">Share from SaaS / API (%)</label><input type="number" id="i_sh_saas" min="0" max="100" step="1" value="30" inputmode="decimal"></div><div class="ef"><label for="i_sh_files">Share from files (%)</label><input type="number" id="i_sh_files" min="0" max="100" step="1" value="10" inputmode="decimal"></div><div class="ef"><label for="i_kb">Average row size (KB, assumption)</label><input type="number" id="i_kb" min="0.01" max="1000" step="0.1" value="1" inputmode="decimal"></div><div class="ef"><label for="i_init">Initial load (GB, one-off)</label><p class="hint">Shown as a separate one-off cost, not in the monthly total.</p><input type="number" id="i_init" min="0" max="1000000" step="1" value="0" inputmode="decimal"></div><p class="hint enote" id="i_share_note" hidden></p></fieldset>
+ <fieldset class="c eg"><legend>3. Sync frequency</legend><p class="hint">How often each connection syncs.</p><div class="ef"><label for="i_freq">Sync frequency</label><select id="i_freq"><option value="daily">Daily (1 run)</option><option value="h6">Every 6 hours (4 runs)</option><option value="hourly" selected>Hourly (24 runs)</option><option value="m15">Every 15 minutes (96 runs)</option></select></div><div class="ef"><label for="i_days">Active days per month</label><select id="i_days"><option value="30" selected>Every day (30 days)</option><option value="22">Weekdays (22 days)</option></select></div></fieldset>
+ <fieldset class="c eg"><legend>4. Azure Data Factory</legend><p class="hint">How long each copy runs. These are assumptions: check them against your own pipeline runs.</p><div class="ef"><label for="i_adf_min">Average copy duration per run (minutes)</label><input type="number" id="i_adf_min" min="0" max="1440" step="1" value="5" inputmode="decimal"></div><div class="ef"><label for="i_adf_diu">DIUs per copy</label><input type="number" id="i_adf_diu" min="2" max="256" step="1" value="4" inputmode="numeric"></div><div class="ef"><label for="i_adf_act">Activity runs per pipeline run (assumption)</label><input type="number" id="i_adf_act" min="1" max="100" step="1" value="3" inputmode="numeric"></div></fieldset>
+ <fieldset class="c eg"><legend>5. Snowflake Openflow</legend><p class="hint">The runtime that runs your connectors. CDC usually runs all day.</p><div class="ef"><label for="i_of_size">Runtime size</label><select id="i_of_size"><option value="s">Small (1 vCPU)</option><option value="m" selected>Medium (4 vCPU)</option><option value="l">Large (8 vCPU)</option></select></div><div class="ef"><label for="i_of_nodes">Nodes</label><input type="number" id="i_of_nodes" min="1" max="100" step="1" value="1" inputmode="numeric"></div><div class="ef"><label for="i_of_hours">Hours per day</label><input type="number" id="i_of_hours" min="0" max="24" step="0.5" value="24" inputmode="decimal"></div><div class="ef"><label for="i_of_byoc">BYOC infrastructure ($ per month, assumption)</label><p class="hint">With bring-your-own-cloud, you pay your cloud provider for the runtime's servers. Leave 0 for the Snowflake-hosted deployment.</p><input type="number" id="i_of_byoc" min="0" max="1000000" step="10" value="0" inputmode="decimal"></div><div class="ef"><label for="i_edition">Snowflake edition (credit price)</label><select id="i_edition"><option value="std">Standard</option><option value="ent" selected>Enterprise</option><option value="bc">Business Critical</option></select></div></fieldset>
+ <fieldset class="c eg"><legend>6. Fivetran plan</legend><p class="hint">Fivetran prices each connection by its monthly active rows (MAR). Higher plans cost more per row.</p><div class="ef"><label for="i_ft_plan">Plan</label><select id="i_ft_plan"><option value="standard" selected>Standard</option><option value="enterprise">Enterprise</option><option value="businessCritical">Business Critical</option></select></div></fieldset>
+<details class="c full eadv">
+ <summary>Advanced assumptions</summary>
+ <p class="hint">These are assumptions, not vendor prices. All the defaults on this page are assumptions too: change them to match your sources.</p>
+ <h3 class="eprt-h" id="i_prof_title">Profile ranges</h3><p class="hint">The low and high values used for the cost range. Assumptions, not vendor prices.</p><div class="eprtw"><table class="eprt"><thead><tr><th scope="col">Assumption</th><th scope="col">Low</th><th scope="col">High</th></tr></thead><tbody id="i_prof_rows"></tbody></table></div>
+ <ul class="hint elist"><li>Expected values are the middle of each profile range, rounded to the input's step.</li><li>Low and high costs use the low or high value of every profile assumption above, with your other inputs unchanged.</li><li>Changed rows are split by the shares in Volume. A type with no connections gets no rows; its share is spread over the other types.</li><li>Fivetran: each connection gets an equal part of its type's changed rows. MAR counts each changed row once a month, so sync frequency doesn't change it. A connection with no changed rows costs nothing.</li><li>Airbyte: GB = millions of rows × average row size in KB (1 GB = 1,000,000 KB). SaaS / API sources are billed per million rows, databases and files per GB.</li><li>Azure Data Factory: one pipeline per connection, run at the sync frequency on the Azure integration runtime.</li><li>Openflow: billed for the runtime's vCPUs while it runs, whatever the data volume. The BYOC infrastructure cost is your own estimate.</li></ul>
+</details>
+</div>
+
+<h2>Estimated monthly ingestion cost</h2>
+<div class="grid g2" id="i_cards"></div>
+<details class="prices">
+ <summary><span>See the vendor prices behind these numbers</span><span class="upd" id="i_pupd"></span><span class="chev" aria-hidden="true"><span>⌄</span></span></summary>
+ <div class="pt"><table>
+  <thead><tr><th scope="col">Price</th><th scope="col">Value</th><th scope="col">Source</th></tr></thead>
+  <tbody id="i_ptable"></tbody>
+ </table></div>
+ <p class="note" id="i_pdates"></p>
+</details>
+<p class="note" id="i_notes"></p>
+<p class="note">List prices in USD. Azure Data Factory prices come from Microsoft's price list automatically; Fivetran, Airbyte and Snowflake Openflow prices are entered by hand from their official pages. Every other number on this page is an assumption. Destination compute and storage, networking and support are not included.</p>
+
+<section class="send">
+ <h3>Export this estimate</h3>
+ <p>Download the inputs, assumptions and results as Excel, PDF or CSV.</p>
+ <div class="grid"><div><label class="fl" for="i_company">Company or project (for the file name)</label><input type="text" id="i_company" autocomplete="organization"></div></div>
+ <div class="row" id="i_actions" style="display:flex;flex-wrap:wrap;gap:10px;margin-top:16px"></div>
+</section>
+</form>
+</div>
 </main>
 
 <footer><div class="w">Estimates only, not a quote. Prices are vendor list prices<span id="pdate"></span>, updated automatically each month: <a href="https://www.databricks.com/product/pricing" target="_blank" rel="noopener">Databricks</a>, <a href="https://www.snowflake.com/pricing/" target="_blank" rel="noopener">Snowflake</a>, <a href="https://azure.microsoft.com/pricing/details/microsoft-fabric/" target="_blank" rel="noopener">Microsoft Fabric</a>. Databricks, Snowflake and Microsoft Fabric are trademarks of their respective owners.</div></footer>
@@ -407,10 +462,12 @@ fetch('prices.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{
   if(!j||!j.rates)return;
   for(const k of Object.keys(R)){const v=Number(j.rates[k]);if(isFinite(v)&&v>=0)R[k]=v}
   if(j.updated){PV=String(j.updated);showDate()}
+  loadIng(j);
   if(j.checked)PC=String(j.checked);
   showPrices();
   calc();
   renderEst();
+  renderIng();
 }).catch(()=>{});
 
 
@@ -468,11 +525,11 @@ const richHead=title=>`<div style="${F}">`
   +`<h1 style="font-family:Arial,Helvetica,sans-serif;font-size:20px;color:#2563eb;margin:0 0 4px">${esc(title)}</h1>`
   +`<p style="${F};color:#6b7280;margin:0 0 8px">${esc(SETTINGS.company)}</p>`;
 // Platform | Monthly | Yearly table plus the price date; shared by Copy summary and the PDF export.
-function costTableHtml(P,low){
+function costTableHtml(P,low,asOf){
   const cost=P.map(p=>{const t=p.c+p.s,lo=p===low,st=lo?';font-weight:bold;color:#15803d':'';
     return `<tr><td style="${TD+st}">${esc(p.n)}${lo?' (lowest)':''}</td><td style="${TD+st};text-align:right">${usd(t)}</td><td style="${TD+st};text-align:right">${usd(t*12)}</td></tr>`}).join('');
   return `<table style="${TB}"><tr><th style="${TH}">Platform</th><th style="${TH};text-align:right">Monthly</th><th style="${TH};text-align:right">Yearly</th></tr>${cost}</table>`
-    +`<p style="${F};color:#6b7280;font-size:12px;margin:4px 0 0">List prices as of ${esc(PV)}</p>`;
+    +`<p style="${F};color:#6b7280;font-size:12px;margin:4px 0 0">List prices as of ${esc(asOf||PV)}</p>`;
 }
 function summaryHtml(){
   const P=calc(),low=lowest(P);
@@ -587,12 +644,12 @@ function toCsv(secs){
   for(const s of secs){
     if(s.kind==='cost'){
       for(const p of s.P){const t=p.c+p.s;rows.push([s.label,p.n+' (monthly, USD)',Math.round(t)],[s.label,p.n+' (yearly, USD)',Math.round(t*12)])}
-      rows.push([s.label,'Lowest estimate',s.low.n],[s.label,'List prices as of',PV]);
+      rows.push([s.label,'Lowest estimate',s.low.n],[s.label,'List prices as of',s.asOf||PV]);
     }else if(s.kind==='prices'){
       for(const [n,x,r,k] of s.rows)rows.push([s.label,n,x+' · '+r+' · '+SRC[k][0]]);
       rows.push([s.label,'Updated',PV]);
     }else if(s.kind==='grid'){
-      for(const r of s.rows)for(let j=1;j<s.cols.length;j++)rows.push([s.label,r[0]+', '+s.cols[j]+(s.text?'':' (USD)'),s.text?r[j]:Math.round(r[j])]);
+      for(const r of s.rows)for(let j=1;j<s.cols.length;j++)rows.push([s.label,r[0]+', '+s.cols[j]+(s.text||typeof r[j]!=='number'?'':' (USD)'),s.text||typeof r[j]!=='number'?r[j]:Math.round(r[j])]);
     }else for(const [q,a] of s.rows)rows.push([s.label,q,a]);
   }
   return String.fromCharCode(0xFEFF)+rows.map(r=>r.map(csvCell).join(',')).join('\r\n')+'\r\n';
@@ -602,12 +659,12 @@ function exportHtml(X,secs){
   const SM=`color:#6b7280;font-size:12px`;
   // Each section is wrapped so its heading and table stay on the same printed page.
   return richHead(X.title)+secs.map(s=>`<div style="break-inside:avoid;page-break-inside:avoid"><h2 style="${H2}">${esc(s.label)}</h2>`+(
-    s.kind==='cost'?costTableHtml(s.P,s.low)
+    s.kind==='cost'?costTableHtml(s.P,s.low,s.asOf)
     :s.kind==='prices'?`<table style="${TB}"><tr><th style="${TH}">Price</th><th style="${TH}">Value</th><th style="${TH}">Region</th><th style="${TH}">Source</th></tr>`
       +s.rows.map(([n,x,r,k])=>`<tr><td style="${TD}">${esc(n)}</td><td style="${TD}">${esc(x)}</td><td style="${TD}">${esc(r)}</td><td style="${TD}"><a href="${SRC[k][0]}">${esc(SRC[k][1])}</a><br><span style="${SM}">${esc(SRC[k][0])}</span></td></tr>`).join('')
       +`</table><p style="${F};${SM};margin:4px 0 0">Updated ${esc(PV)}</p>`
     :s.kind==='grid'?`<table style="${TB}"><tr>${s.cols.map((c,i)=>`<th style="${TH}${i?';text-align:right':''}">${esc(c)}</th>`).join('')}</tr>`
-      +s.rows.map(r=>`<tr${/Total/.test(r[0])?' style="font-weight:700"':''}>${r.map((x,i)=>i?`<td style="${TD};text-align:right">${s.text?esc(x):usd(x)}</td>`:`<td style="${TD}">${esc(x)}</td>`).join('')}</tr>`).join('')+`</table>`
+      +s.rows.map(r=>`<tr${/Total/.test(r[0])?' style="font-weight:700"':''}>${r.map((x,i)=>i?`<td style="${TD};text-align:right">${s.text||typeof x!=='number'?esc(x):usd(x)}</td>`:`<td style="${TD}">${esc(x)}</td>`).join('')}</tr>`).join('')+`</table>`
     :pairs(s.rows))+'</div>').join('')+'</div>';
 }
 function printPdf(X,secs){
@@ -644,7 +701,7 @@ async function toXlsx(X,secs){
   sum.addRow(['Company',v(X.p+'company')||'—']);sum.addRow(['Date',today()]);sum.addRow(['Questionnaire',X.type]);
   const cost=secs.find(s=>s.kind==='cost');
   if(cost){
-    sum.addRow([]);header(sum.addRow(['Estimated cost (list prices as of '+PV+')','Monthly','Yearly']));
+    sum.addRow([]);header(sum.addRow(['Estimated cost (list prices as of '+(cost.asOf||PV)+')','Monthly','Yearly']));
     for(const p of cost.P){const t=p.c+p.s,r=sum.addRow([p.n+(p===cost.low?' (lowest)':''),Math.round(t),Math.round(t*12)]);r.getCell(2).numFmt=USD;r.getCell(3).numFmt=USD;if(p===cost.low)r.font=GREEN}
   }
   wrap(sum);
@@ -656,14 +713,14 @@ async function toXlsx(X,secs){
       ws.addRow([]);ws.addRow(['Updated',PV]);wrap(ws);continue;
     }
     if(s.kind==='grid'){
-      const ws=sheet(s.label,s.cols.map((c,i)=>[c,i?20:45]));
-      for(const r of s.rows){const row=ws.addRow(r.map((x,i)=>i&&!s.text?Math.round(x):x));if(!s.text)for(let j=2;j<=r.length;j++)row.getCell(j).numFmt=USD;if(/Total/.test(r[0]))row.font={bold:true}}
+      const ws=sheet(s.label,s.cols.map((c,i)=>[c,s.widths?s.widths[i]:i?20:45]));
+      for(const r of s.rows){const row=ws.addRow(r.map((x,i)=>i&&!s.text&&typeof x==='number'?Math.round(x):x));if(!s.text)for(let j=2;j<=r.length;j++)if(typeof r[j-1]==='number')row.getCell(j).numFmt=USD;if(/Total/.test(r[0]))row.font={bold:true}}
       wrap(ws);continue;
     }
     const ws=sheet(s.label,[['Question',45],['Answer',60]]);
     if(s.kind==='cost'){
       for(const p of s.P){const t=p.c+p.s;for(const [q,n] of [[p.n+', monthly',t],[p.n+', yearly',t*12]]){const r=ws.addRow([q,Math.round(n)]);r.getCell(2).numFmt=USD;if(p===s.low)r.font=GREEN}}
-      ws.addRow(['Lowest estimate',s.low.n]).font=GREEN;ws.addRow(['List prices as of',PV]);
+      ws.addRow(['Lowest estimate',s.low.n]).font=GREEN;ws.addRow(['List prices as of',s.asOf||PV]);
     }else for(const [q,a] of s.rows)ws.addRow([q,a]);
     wrap(ws);
   }
@@ -823,7 +880,7 @@ function estAll(){
 }
 function renderEst(){
   const X=estAll(),I=X.I;
-  document.querySelectorAll('.eprofb').forEach(b=>{const on=b.dataset.prof===profKey;b.setAttribute('aria-pressed',on);b.querySelector('.ecus').hidden=!(on&&custom)});
+  document.querySelectorAll('#ef .eprofb').forEach(b=>{const on=b.dataset.prof===profKey;b.setAttribute('aria-pressed',on);b.querySelector('.ecus').hidden=!(on&&custom)});
   $('#o_e_raw').textContent=I.raw+' TB';$('#o_e_new').textContent=I.newRaw+' TB/month';$('#o_e_devs').textContent=I.devs;$('#o_e_bi').textContent=I.bi.toLocaleString('en-US');
   $('#e_runmin').disabled=X.stream;
   $('#e_etl_note').textContent=X.stream?'Streaming: ETL runs continuously, 730 hours a month.':'ETL hours per day: '+num1(X.etlDay);
@@ -861,7 +918,7 @@ function onEst(e){
 }
 $('#ef').addEventListener('input',onEst);$('#ef').addEventListener('change',onEst);
 $('#ef').addEventListener('submit',e=>e.preventDefault());
-document.querySelectorAll('.eprofb').forEach(b=>b.addEventListener('click',()=>{applyProfile(b.dataset.prof);renderEst()}));
+document.querySelectorAll('#ef .eprofb').forEach(b=>b.addEventListener('click',()=>{applyProfile(b.dataset.prof);renderEst()}));
 applyProfile('medium');renderEst();
 EXPORTS.estimator={p:'e_',type:'Running cost estimator',title:'Running cost estimate',file:'Running cost estimate',sections:()=>{
   const X=estAll(),I=X.I,yn=b=>b?'Yes':'No',list=o=>Object.keys(o).filter(k=>o[k]).join(', ')||'None';
@@ -899,12 +956,245 @@ EXPORTS.estimator={p:'e_',type:'Running cost estimator',title:'Running cost esti
       ...block('Low',X.Lo),...block('Expected',X),...block('High',X.Hi)]},
   ];
 }};
-exportPanel('technical');exportPanel('business');exportPanel('estimator');
+// ---------- Data ingestion cost estimator (#ingestion) ----------
+// Prices: the "ingestion" section of prices.json (ING), with FALLBACK_INGESTION built in. Every other number is an input or an assumption; see CLAUDE.md for the formulas.
+const ING=JSON.parse(JSON.stringify(FALLBACK_INGESTION));let IU='2026-12-21';
+const ING_NUMS=['adfRunsPer1000','adfDiuHour','airbyteBase','airbyteIncludedCredits','airbyteCreditPrice','airbyteCreditsPerMRowsApi','airbyteCreditsPerGbDb','airbyteCreditsPerGbFiles'];
+const FT_PLANS={standard:'Standard',enterprise:'Enterprise',businessCritical:'Business Critical'};
+const okTiers=t=>Array.isArray(t)&&t.length>0&&t.every(x=>x&&isFinite(x.fromM)&&isFinite(x.base)&&isFinite(x.perM)&&(x.toM===null||isFinite(x.toM)));
+function loadIng(j){
+  const s=j.ingestion||{};
+  for(const k of ING_NUMS){const v=Number(s[k]);if(s[k]!==undefined&&s[k]!==null&&isFinite(v)&&v>=0)ING[k]=v}
+  const of=Number(s.openflowCreditsPerVcpuHour);if(s.openflowCreditsPerVcpuHour!==null&&s.openflowCreditsPerVcpuHour!==undefined&&isFinite(of)&&of>0)ING.openflowCreditsPerVcpuHour=of;
+  if(s.fivetranTiers)for(const p of Object.keys(FT_PLANS))if(okTiers(s.fivetranTiers[p]))ING.fivetranTiers[p]=s.fivetranTiers[p];
+  if(FT_PLANS[s.fivetranPlan]&&!iTouchedPlan){ING.fivetranPlan=s.fivetranPlan;$('#i_ft_plan').value=s.fivetranPlan}
+  if(j.ingestionUpdated)IU=String(j.ingestionUpdated);
+}
+let iTouchedPlan=false;
+// Fivetran: the cost of one connection with M million monthly active rows, from the plan's tiers.
+function tierCost(tiers,M){
+  if(!(M>0))return 0;
+  const t=tiers.find(t=>M>=t.fromM&&(t.toM===null||M<t.toM))||tiers[tiers.length-1];
+  return t.base+t.perM*(M-t.fromM);
+}
+const iNum=(id,def,min,max)=>{const x=parseFloat($('#i_'+id).value);return isFinite(x)?Math.min(max,Math.max(min,x)):def};
+const IRUNS={daily:1,h6:4,hourly:24,m15:96};
+const OF_VCPU={s:1,m:4,l:8},OF_N={s:'Small',m:'Medium',l:'Large'};
+function ingInputs(){
+  return {db:Math.round(iNum('db',6,0,500)),saas:Math.round(iNum('saas',7,0,500)),files:Math.round(iNum('files',2,0,500)),
+    rows:iNum('rows',105,0,100000),shDb:iNum('sh_db',60,0,100),shSaas:iNum('sh_saas',30,0,100),shFiles:iNum('sh_files',10,0,100),
+    kb:iNum('kb',1,0.01,1000),init:iNum('init',0,0,1000000),freq:IRUNS[$('#i_freq').value]?$('#i_freq').value:'hourly',days:+$('#i_days').value,
+    adfMin:iNum('adf_min',5,0,1440),adfDiu:iNum('adf_diu',4,2,256),adfAct:iNum('adf_act',3,1,100),
+    ofSize:OF_VCPU[$('#i_of_size').value]?$('#i_of_size').value:'m',ofNodes:Math.round(iNum('of_nodes',1,1,100)),ofHours:iNum('of_hours',24,0,24),ofByoc:iNum('of_byoc',0,0,1000000),
+    edition:$('#i_edition').value,plan:FT_PLANS[$('#i_ft_plan').value]?$('#i_ft_plan').value:'standard'};
+}
+function ingCalc(I0){
+  const I=I0||ingInputs(),A=ING;
+  // Split the changed rows by type. A type with no connections gets none; its share goes to the others.
+  const n={db:I.db,saas:I.saas,files:I.files},sh={db:I.shDb,saas:I.shSaas,files:I.shFiles};
+  const act=Object.keys(n).filter(k=>n[k]>0),shSum=act.reduce((a,k)=>a+sh[k],0);
+  const rows={db:0,saas:0,files:0};
+  for(const k of act)rows[k]=shSum>0?I.rows*sh[k]/shSum:I.rows/act.length;
+  const conns=I.db+I.saas+I.files,runs=IRUNS[I.freq],pipeRuns=conns*runs*I.days;
+  // Azure Data Factory: activity runs and copy time (DIU-hours) on the Azure integration runtime.
+  const actRuns=pipeRuns*I.adfAct,orch=actRuns/1000*A.adfRunsPer1000,diuH=pipeRuns*I.adfMin/60*I.adfDiu,move=diuH*A.adfDiuHour;
+  const adf={k:'adf',n:'Azure Data Factory',t:orch+move,
+    sku:`Azure integration runtime · ${conns} pipeline${conns===1?'':'s'} × ${runs} run${runs===1?'':'s'} a day`,
+    parts:[['Orchestration',orch],['Data movement',move]],
+    init:{v:null,text:'Not estimated: depends on copy speed'},
+    how:[`Pipeline runs: ${conns} connections × ${runs} runs a day × ${I.days} days = ${num1(pipeRuns)}`,
+      `Orchestration: ${num1(pipeRuns)} runs × ${I.adfAct} activity runs ÷ 1,000 × $${A.adfRunsPer1000} = ${usd(orch)}`,
+      `Data movement: ${num1(pipeRuns)} runs × ${I.adfMin} min ÷ 60 × ${I.adfDiu} DIUs × $${A.adfDiuHour} per DIU-hour = ${usd(move)}`],
+    fit:['Pay per run and copy time; cheap for scheduled batch, best on Azure.','Cost grows with sync frequency and copy time, not with rows.']};
+  // Fivetran: per connection, priced by its monthly active rows (MAR) on the plan's tiers.
+  const tiers=A.fivetranTiers[I.plan]||A.fivetranTiers.standard,lab={db:'Databases',saas:'SaaS / API',files:'Files'};
+  const ft={db:0,saas:0,files:0},each={},mar={};
+  for(const k of Object.keys(n)){mar[k]=n[k]?rows[k]/n[k]:0;each[k]=tierCost(tiers,mar[k]);ft[k]=n[k]*each[k]}
+  const fivetran={k:'fivetran',n:'Fivetran',t:ft.db+ft.saas+ft.files,
+    sku:`${FT_PLANS[I.plan]} plan · MAR per connection: databases ${num1(mar.db)} M, SaaS ${num1(mar.saas)} M, files ${num1(mar.files)} M`,
+    parts:Object.keys(n).map(k=>[lab[k]+` (${n[k]})`,ft[k]]),
+    init:{v:0,text:'$0: initial syncs are free MAR'},
+    how:[...Object.keys(n).filter(k=>n[k]).map(k=>`${lab[k]}: ${n[k]} × ${usd(each[k])} (${num1(mar[k])} M MAR each) = ${usd(ft[k])}`),
+      'MAR counts each changed row once a month, so sync frequency doesn\'t change it.'],
+    fit:['Cost per row falls as a single connection grows; many small connections cost more.','Fully managed connectors; sync frequency doesn\'t change MAR.']};
+  // Airbyte: credits for API rows and for database and file GB; the plan includes some credits.
+  const gb={db:rows.db*I.kb,files:rows.files*I.kb};
+  const cr={api:rows.saas*A.airbyteCreditsPerMRowsApi,db:gb.db*A.airbyteCreditsPerGbDb,files:gb.files*A.airbyteCreditsPerGbFiles};
+  const crSum=cr.api+cr.db+cr.files,incl=Math.min(crSum,A.airbyteIncludedCredits),P5=A.airbyteCreditPrice;
+  const abCost=Math.max(A.airbyteBase,A.airbyteBase+(crSum-A.airbyteIncludedCredits)*P5);
+  // Initial load: the same credits for the one-off GB (API rows = GB ÷ row size), before included credits.
+  const initSh={db:act.includes('db')?(shSum>0?sh.db/shSum:1/act.length):0,saas:act.includes('saas')?(shSum>0?sh.saas/shSum:1/act.length):0,files:act.includes('files')?(shSum>0?sh.files/shSum:1/act.length):0};
+  const initCr=I.init*initSh.saas/I.kb*A.airbyteCreditsPerMRowsApi+I.init*initSh.db*A.airbyteCreditsPerGbDb+I.init*initSh.files*A.airbyteCreditsPerGbFiles;
+  const airbyte={k:'airbyte',n:'Airbyte',t:abCost,
+    sku:`Airbyte Cloud · ${num1(crSum)} credits a month (${A.airbyteIncludedCredits} included)`,
+    parts:[['Plan base',A.airbyteBase],[`SaaS / API rows (${num1(cr.api)} credits)`,cr.api*P5],[`Databases (${num1(cr.db)} credits)`,cr.db*P5],[`Files (${num1(cr.files)} credits)`,cr.files*P5],[`Included credits (−${num1(incl)})`,-incl*P5]],
+    init:{v:I.init?initCr*P5:0,text:I.init?`${num1(initCr)} credits × $${P5}`:'No initial load entered'},
+    how:[`Credits: ${num1(rows.saas)} M API rows × ${A.airbyteCreditsPerMRowsApi} + ${num1(gb.db)} GB databases × ${A.airbyteCreditsPerGbDb} + ${num1(gb.files)} GB files × ${A.airbyteCreditsPerGbFiles} = ${num1(crSum)}`,
+      `Cost: $${A.airbyteBase} base + max(0, ${num1(crSum)} − ${A.airbyteIncludedCredits}) × $${P5} = ${usd(abCost)}`,
+      `GB = millions of rows × ${I.kb} KB average row size`],
+    fit:['Volume-based credits; open-source self-hosted option.','API sources are billed per million rows, databases and files per GB.']};
+  // Snowflake Openflow: vCPU-hours of the runtime × credits per vCPU-hour × the edition's credit price, plus BYOC infrastructure.
+  const rate=A.openflowCreditsPerVcpuHour,credit={std:R.snowStd,ent:R.snowEnt,bc:R.snowBc}[I.edition]||R.snowEnt;
+  const vcpu=OF_VCPU[I.ofSize],vcpuH=vcpu*I.ofNodes*I.ofHours*I.days,ofCredits=rate?vcpuH*rate:null,ofRun=rate?ofCredits*credit:null;
+  const openflow={k:'openflow',n:'Snowflake Openflow',t:rate?ofRun+I.ofByoc:null,
+    sku:`${OF_N[I.ofSize]} runtime (${vcpu} vCPU) × ${I.ofNodes} node${I.ofNodes===1?'':'s'} · ${I.ofHours} h a day · ${ED[I.edition]||'Enterprise'} credits`,
+    parts:[[`Runtime (${num1(vcpuH)} vCPU-hours)`,ofRun],['BYOC infrastructure (assumption)',I.ofByoc]],
+    init:{v:null,text:'Uses the same runtime; a large first load may need more nodes or hours'},
+    how:rate?[`Runtime: ${vcpu} vCPU × ${I.ofNodes} node(s) × ${I.ofHours} h × ${I.days} days = ${num1(vcpuH)} vCPU-hours`,
+      `${num1(vcpuH)} vCPU-hours × ${rate} credits × $${credit} per credit = ${usd(ofRun)}`,`Plus BYOC infrastructure ${usd(I.ofByoc)} (your assumption)`]
+      :[`Runtime: ${vcpu} vCPU × ${I.ofNodes} node(s) × ${I.ofHours} h × ${I.days} days = ${num1(vcpuH)} vCPU-hours`,
+      'Credits per vCPU-hour are needed from the Snowflake Service Consumption Table, Table 1(g), before a cost can be shown.'],
+    fit:['Runs inside Snowflake; billed per active vCPU.','Cost depends on runtime size and hours, not on data volume.']};
+  const T=[adf,fivetran,airbyte,openflow],rated=T.filter(t=>t.t!==null);
+  const notes=[];
+  const allSh=I.shDb+I.shSaas+I.shFiles;
+  if(Math.abs(allSh-100)>0.01)notes.push(`The shares add up to ${num1(allSh)}%, so they are scaled to 100%.`);
+  const idle=Object.keys(n).filter(k=>!n[k]&&sh[k]>0).map(k=>lab[k].toLowerCase());
+  if(idle.length&&act.length)notes.push(`There are no ${idle.join(' or ')} connections, so their share of rows goes to the other types.`);
+  if(!act.length&&I.rows>0)notes.push('Add at least one connection to estimate a cost.');
+  return {I,T,rated,low:rated.length?rated.reduce((a,b)=>a.t<=b.t?a:b):null,rows,notes,conns,pipeRuns};
+}
+// Profiles: low and high values for connections, changed rows and sync frequency. Assumptions, not vendor prices.
+const IPROFILES={
+  small:{n:'Small',lo:{db:1,saas:1,files:0,rows:1,freq:'daily'},hi:{db:2,saas:3,files:1,rows:10,freq:'daily'}},
+  medium:{n:'Medium',lo:{db:3,saas:3,files:1,rows:10,freq:'hourly'},hi:{db:8,saas:10,files:3,rows:200,freq:'hourly'}},
+  enterprise:{n:'Enterprise',lo:{db:8,saas:10,files:3,rows:200,freq:'m15'},hi:{db:30,saas:50,files:10,rows:2000,freq:'m15'}}};
+const IPF=[
+  {k:'db',id:'db',l:'Database connections',u:'',step:1,min:0,max:500},
+  {k:'saas',id:'saas',l:'SaaS / API connections',u:'',step:1,min:0,max:500},
+  {k:'files',id:'files',l:'File connections',u:'',step:1,min:0,max:500},
+  {k:'rows',id:'rows',l:'Changed rows per month (millions)',u:' M',step:0.5,min:0,max:100000},
+  {k:'freq',id:'freq',l:'Sync frequency',opts:['daily','h6','hourly','m15'],short:{daily:'Daily',h6:'Every 6 hours',hourly:'Hourly',m15:'Every 15 min'}}];
+let iProf='medium',iCustom=false;
+const iOptText=(f,o)=>$('#i_'+f.id).querySelector(`option[value="${o}"]`).text;
+const iText=(f,x)=>f.opts?iOptText(f,x):x.toLocaleString('en-US')+f.u;
+const iMid=(f,a,b)=>f.opts?f.opts[Math.floor((f.opts.indexOf(a)+f.opts.indexOf(b))/2)]:+(Math.round((a+b)/2/f.step)*f.step).toFixed(2);
+const withIProf=(I,v)=>Object.assign({},I,{db:v.db,saas:v.saas,files:v.files,rows:v.rows,freq:v.freq});
+function iApply(key,keepRows){
+  iProf=key;iCustom=false;const pr=IPROFILES[key];
+  for(const f of IPF)$('#i_'+f.id).value=iMid(f,pr.lo[f.k],pr.hi[f.k]);
+  if(!keepRows)iRows();
+}
+function iRows(){
+  const pr=IPROFILES[iProf];$('#i_prof_title').textContent='Profile ranges: '+pr.n;
+  $('#i_prof_rows').innerHTML=IPF.map(f=>`<tr><th scope="row">${esc(f.l)}</th>`+['lo','hi'].map(w=>{
+    const lab=`aria-label="${esc(f.l)}, ${w==='lo'?'low':'high'}" data-pk="${f.k}" data-pw="${w}"`;
+    return `<td data-l="${w==='lo'?'Low':'High'}">`+(f.opts?`<select ${lab}>${f.opts.map(o=>`<option value="${o}"${pr[w][f.k]===o?' selected':''}>${esc(f.short[o])}</option>`).join('')}</select>`
+      :`<input type="number" ${lab} min="${f.min}" max="${f.max}" step="${f.step}" value="${pr[w][f.k]}" inputmode="decimal">`)+'</td>'}).join('')+'</tr>').join('');
+}
+// Expected = the form's inputs; Low and High = the same inputs with every profile assumption at its low or high value.
+function ingAll(){
+  const base=ingInputs(),pr=IPROFILES[iProf],X=ingCalc(base),Lo=ingCalc(withIProf(base,pr.lo)),Hi=ingCalc(withIProf(base,pr.hi));
+  X.T.forEach((t,i)=>{const a=Lo.T[i].t,b=Hi.T[i].t;t.lo=a===null?null:Math.min(a,b);t.hi=a===null?null:Math.max(a,b)});
+  return Object.assign(X,{Lo,Hi,pr,custom:iCustom});
+}
+const ISRC={adf:['https://azure.microsoft.com/pricing/details/data-factory/data-pipeline/','Azure Data Factory pricing'],
+  fivetran:['https://www.fivetran.com/legal/service-consumption-table','Fivetran Service Consumption Table v11, 1 Nov 2026 (verify)'],
+  airbyte:['https://airbyte.com/pricing','Airbyte pricing'],airbyteCredits:['https://docs.airbyte.com/platform/cloud/managing-airbyte-cloud/manage-credits','Airbyte credits'],
+  openflow:['https://docs.snowflake.com/en/user-guide/data-integration/openflow/cost','Snowflake Openflow cost'],
+  sct:['https://www.snowflake.com/legal-files/CreditConsumptionTable.pdf','Snowflake Service Consumption Table, Table 1(g)'],
+  snow:['https://www.snowflake.com/pricing/','Snowflake pricing']};
+const tierText=ts=>ts.map(t=>`${t.fromM}${t.toM===null?'+':'–'+t.toM} M: $${t.base.toLocaleString('en-US')}${t.fromM?` + $${t.perM}/M above ${t.fromM} M`:` + $${t.perM}/M`}`).join(' · ');
+function ingPriceRows(){
+  const A=ING,I=ingInputs(),credit={std:R.snowStd,ent:R.snowEnt,bc:R.snowBc}[I.edition]||R.snowEnt;
+  return [
+    ['Azure Data Factory orchestration',`$${A.adfRunsPer1000} per 1,000 activity runs (Azure integration runtime, East US)`,'adf'],
+    ['Azure Data Factory data movement',`$${A.adfDiuHour} per DIU-hour (Azure integration runtime, East US)`,'adf'],
+    ...Object.keys(FT_PLANS).map(p=>[`Fivetran ${FT_PLANS[p]}, per connection by MAR`,tierText(A.fivetranTiers[p]),'fivetran']),
+    ['Airbyte plan',`$${A.airbyteBase} a month, ${A.airbyteIncludedCredits} credits included`,'airbyte'],
+    ['Airbyte credit price',`$${A.airbyteCreditPrice} per credit`,'airbyte'],
+    ['Airbyte credits used',`SaaS / API: ${A.airbyteCreditsPerMRowsApi} per million rows · databases: ${A.airbyteCreditsPerGbDb} per GB · files: ${A.airbyteCreditsPerGbFiles} per GB`,'airbyteCredits'],
+    ['Snowflake Openflow',A.openflowCreditsPerVcpuHour?`${A.openflowCreditsPerVcpuHour} credits per vCPU-hour`:'Rate needed (Service Consumption Table, Table 1(g))','sct'],
+    ['Snowflake Openflow billing','Billed per vCPU while the runtime runs','openflow'],
+    ['Snowflake credit price',`$${credit} per credit (${ED[I.edition]||'Enterprise'}, AWS US East)`,'snow']];
+}
+function renderIng(){
+  const X=ingAll();
+  document.querySelectorAll('#inf .eprofb').forEach(b=>{const on=b.dataset.prof===iProf;b.setAttribute('aria-pressed',on);b.querySelector('.ecus').hidden=!(on&&iCustom)});
+  const row=(l,x)=>`<tr><th scope="row">${esc(l)}</th><td>${x===null?'—':x<0?'−'+usd(-x):usd(x)}</td></tr>`;
+  const max=Math.max(...X.rated.map(t=>Math.max(t.hi,t.t)),0)||1,pos=x=>Math.min(100,Math.max(0,x/max*100));
+  $('#i_cards').innerHTML=X.T.map(t=>{const low=t===X.low,need=t.t===null;
+    const head=`<article class="pc${low?' low':''}">${low?'<span class="badge">Lowest estimated cost</span>':''}<h3>${esc(t.n)}</h3><p class="sku">${esc(t.sku)}</p>`;
+    const price=need?`<p class="eexp">Expected</p><p class="big need">Rate needed</p><p class="erng">Openflow's credits per vCPU-hour aren't in prices.json yet, so it's left out of the comparison.</p>`
+      :`<p class="eexp">Expected</p><p class="big">${usd(t.t)}<small> / month</small></p><p class="erng">Range ${usd(t.lo)} – ${usd(t.hi)} / month</p>`
+      +`<div class="rbar" role="img" aria-label="Range ${usd(t.lo)} to ${usd(t.hi)} a month, expected ${usd(t.t)}"><i style="left:${pos(t.lo).toFixed(1)}%;width:${(pos(t.hi)-pos(t.lo)).toFixed(1)}%"></i><b style="left:${pos(t.t).toFixed(1)}%"></b></div>`
+      +`<p class="yr">Expected ≈ ${usd(t.t*12)} / year · range ${usd(t.lo*12)} – ${usd(t.hi*12)}</p>`;
+    const init=t.init.v===null?`<tr><th scope="row">Initial load (one-off)</th><td class="itxt">${esc(t.init.text)}</td></tr>`:`<tr><th scope="row">Initial load (one-off)</th><td>${usd(t.init.v)}</td></tr>`;
+    return head+price+`<ul class="fit">${t.fit.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>`
+      +`<table class="bd"><tbody><tr class="grp"><th colspan="2">Monthly breakdown</th></tr>${t.parts.map(([l,v])=>row(l,v)).join('')}<tr class="tot"><th scope="row">Total (expected)</th><td>${need?'Rate needed':usd(t.t)}</td></tr>`
+      +(need?'':`<tr class="grp"><th colspan="2">Range (${esc(X.pr.n)} profile, assumption)</th></tr>${row('Low',t.lo)}${row('Expected',t.t)}${row('High',t.hi)}`)
+      +`<tr class="grp"><th colspan="2">One-off</th></tr>${init}</tbody></table>`
+      +`<details class="ehow"><summary>How is this calculated?</summary><ul>${t.how.map(h=>`<li>${esc(h)}</li>`).join('')}</ul></details></article>`}).join('');
+  $('#i_ptable').innerHTML=ingPriceRows().map(([n,x,s])=>`<tr><th scope="row">${esc(n)}</th><td>${esc(x)}</td><td><a href="${ISRC[s][0]}" target="_blank" rel="noopener">${esc(ISRC[s][1])}</a></td></tr>`).join('');
+  $('#i_pupd').textContent='Updated '+IU;
+  $('#i_pdates').textContent=`Fivetran, Airbyte and Openflow: entered by hand, ${IU}. Azure Data Factory: updated automatically, ${PV}.`;
+  const notes=X.notes.slice(),out=X.rated.filter(t=>t.t<t.lo-0.5||t.t>t.hi+0.5).map(t=>t.n);
+  if(out.length)notes.push(`Your inputs are outside the ${X.pr.n} profile's range, so the expected cost for ${out.join(', ')} is outside its range.`);
+  const sn=$('#i_share_note'),shn=X.notes.filter(x=>/share/.test(x));sn.hidden=!shn.length;sn.textContent=shn.join(' ');
+  $('#i_notes').textContent=notes.join(' ');
+  return X;
+}
+function onIng(e){
+  const t=e.target;
+  if(t.id==='i_ft_plan')iTouchedPlan=true;
+  if(t.dataset&&t.dataset.pk){   // a low or high value in Advanced assumptions
+    const f=IPF.find(f=>f.k===t.dataset.pk);let v=t.value;
+    if(!f.opts){v=parseFloat(v);if(!isFinite(v))return;v=Math.min(f.max,Math.max(f.min,v))}
+    IPROFILES[iProf][t.dataset.pw][f.k]=v;
+    if(!iCustom)iApply(iProf,true);
+  }else if(t.closest('.eg'))iCustom=true;   // any input in the cards above
+  renderIng();
+}
+$('#inf').addEventListener('input',onIng);$('#inf').addEventListener('change',onIng);
+$('#inf').addEventListener('submit',e=>e.preventDefault());
+document.querySelectorAll('#inf .eprofb').forEach(b=>b.addEventListener('click',()=>{iApply(b.dataset.prof);renderIng()}));
+$('#i_ft_plan').value=FT_PLANS[ING.fivetranPlan]?ING.fivetranPlan:'standard';
+iApply('medium');renderIng();
+EXPORTS.ingestion={p:'i_',type:'Data ingestion cost estimator',title:'Data ingestion cost estimate',file:'Data ingestion cost estimate',sections:()=>{
+  const X=ingAll(),I=X.I,need=t=>t===null?'Rate needed':t;
+  const asOf=`Fivetran, Airbyte and Openflow ${IU}; Azure Data Factory ${PV}`;
+  const resP=X.rated.map(t=>({n:t.n,c:t.t,s:0})),brk=[];
+  X.T.forEach((t,i)=>{const L=X.Lo.T[i],H=X.Hi.T[i];
+    t.parts.forEach(([l],j)=>brk.push([t.n+': '+l,need(L.parts[j][1]),need(t.parts[j][1]),need(H.parts[j][1])]));
+    brk.push([t.n+': Total per month',need(L.t),need(t.t),need(H.t)]);
+    brk.push([t.n+': Initial load (one-off)',...[L,t,H].map(s=>s.init.v===null?s.init.text:s.init.v)])});
+  return [
+    {key:'inputs',label:'Inputs',kind:'pairs',rows:[
+      ['Organization size profile',X.pr.n+(X.custom?' (custom: inputs changed after choosing it)':'')],
+      ['Database connections',I.db],['SaaS / API connections',I.saas],['File connections',I.files],
+      ['Changed rows per month',num1(I.rows)+' million'],['Share from databases / SaaS / files',`${I.shDb}% / ${I.shSaas}% / ${I.shFiles}%`],
+      ['Rows used: databases / SaaS / files',`${num1(X.rows.db)} / ${num1(X.rows.saas)} / ${num1(X.rows.files)} million`],
+      ['Average row size (assumption)',I.kb+' KB'],['Initial load (one-off)',I.init+' GB'],
+      ['Sync frequency',opt('i_freq')],['Active days per month',I.days],
+      ['ADF copy duration per run',I.adfMin+' minutes'],['ADF DIUs per copy',I.adfDiu],['ADF activity runs per pipeline run (assumption)',I.adfAct],
+      ['Openflow runtime',opt('i_of_size')],['Openflow nodes',I.ofNodes],['Openflow hours per day',I.ofHours],['Openflow BYOC infrastructure (assumption)',usd(I.ofByoc)+' a month'],
+      ['Snowflake edition',opt('i_edition')],['Fivetran plan',opt('i_ft_plan')]]},
+    {key:'profile',label:'Profile ranges',kind:'grid',text:true,cols:['Assumption ('+X.pr.n+' profile)','Low','Expected','High'],
+      rows:IPF.map(f=>[f.l,iText(f,X.pr.lo[f.k]),f.opts?opt('i_'+f.id):iText(f,I[f.k]),iText(f,X.pr.hi[f.k])])},
+    {key:'assumptions',label:'Assumptions',kind:'pairs',rows:[
+      ['Note','These are assumptions, not vendor prices.'],
+      ['Profile ranges','The low and high values of the '+X.pr.n+' profile are assumptions. Expected = your inputs (by default the middle of each range).'],
+      ['Rows by type','Changed rows split by the shares; a type with no connections gets none and its share goes to the others'],
+      ['Fivetran MAR','Each connection gets an equal part of its type\'s rows; MAR counts each changed row once a month, so sync frequency doesn\'t change it; a connection with no changed rows costs nothing'],
+      ['Fivetran initial load','Initial syncs are free MAR (Fivetran documentation)'],
+      ['Airbyte GB','Millions of rows × average row size in KB (1 GB = 1,000,000 KB)'],
+      ['Airbyte initial load','Credits for the one-off GB split by the shares (API rows = GB ÷ row size), before included credits'],
+      ['Azure Data Factory','One pipeline per connection at the sync frequency, Azure integration runtime; initial load not estimated'],
+      ['Snowflake Openflow','Billed per vCPU while the runtime runs, whatever the data volume; BYOC infrastructure is your estimate'],
+      ['Not included','Destination compute and storage, networking and support']]},
+    {key:'results',label:'Results per tool',kind:'cost',P:resP,low:resP.find(p=>p.n===X.low.n),asOf},
+    {key:'range',label:'Cost range',kind:'grid',cols:['Cost ('+X.pr.n+' profile)',...X.T.map(t=>t.n)],rows:[
+      ['Low per month',...X.T.map(t=>need(t.lo))],['Expected per month',...X.T.map(t=>need(t.t))],['High per month',...X.T.map(t=>need(t.hi))],
+      ['Low per year',...X.T.map(t=>t.lo===null?'Rate needed':t.lo*12)],['Expected per year',...X.T.map(t=>t.t===null?'Rate needed':t.t*12)],['High per year',...X.T.map(t=>t.hi===null?'Rate needed':t.hi*12)]]},
+    {key:'breakdown',label:'Breakdown',kind:'grid',cols:['Monthly cost','Low','Expected','High'],rows:brk},
+    {key:'prices',label:'Prices used',kind:'grid',text:true,cols:['Price','Value','Source'],widths:[40,70,60],rows:ingPriceRows().map(([n,x,s])=>[n,x,ISRC[s][1]+' ('+ISRC[s][0]+')'])}];
+}};
+exportPanel('technical');exportPanel('business');exportPanel('estimator');exportPanel('ingestion');
 
 // Views: no hash = landing page, #technical, #business, #estimator. Each view keeps its own answers while you switch.
-const TITLES={landing:'let\'s prepare for our first meeting',technical:'data platform cost estimate',business:'business questionnaire',estimator:'running cost estimator'};
+const TITLES={landing:'let\'s prepare for our first meeting',technical:'data platform cost estimate',business:'business questionnaire',estimator:'running cost estimator',ingestion:'data ingestion cost estimator'};
 function route(moved){
-  const h=location.hash.slice(1),view=h==='technical'||h==='business'||h==='estimator'?h:'landing';
+  const h=location.hash.slice(1),view=h==='technical'||h==='business'||h==='estimator'||h==='ingestion'?h:'landing';
   for(const el of document.querySelectorAll('[data-view]'))el.hidden=el.dataset.view!==view;
   document.title=SETTINGS.company+' — '+TITLES[view];
   // Textareas measure 0 while hidden, so size the auto-growing ones again now they are visible.

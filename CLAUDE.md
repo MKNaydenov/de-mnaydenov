@@ -3,17 +3,18 @@
 A one-page site that prepares visitors for our first meeting. They choose a
 technical or a business questionnaire, answer it, and email their answers to
 us. The technical one also shows an estimated monthly cost for Databricks,
-Snowflake and Microsoft Fabric. A third view, the running cost estimator, gives
-a detailed monthly running cost. It's hosted on GitHub Pages from this public
-repository.
+Snowflake and Microsoft Fabric. Two more views are estimators: the running cost
+estimator gives a detailed monthly running cost, and the data ingestion cost
+estimator compares tools for loading data. It's hosted on GitHub Pages from
+this public repository.
 
 ## Views
 
-`index.html` holds four views, switched with the URL hash. Each has a heading
+`index.html` holds five views, switched with the URL hash. Each has a heading
 block in `<header>` and a content block in `<main>`, marked `data-view`; the
 `route()` function at the end of the script shows one and hides the others.
 
-- **Landing** (no hash): three cards linking to the other views.
+- **Landing** (no hash): four cards linking to the other views.
 - **Technical** (`#technical`): workload questions, cost cards, "About your
   project" and a send box. Email subject: "Cost estimate: [company]".
 - **Business** (`#business`): plain-language questions, no cost cards. Its
@@ -23,6 +24,9 @@ block in `<header>` and a content block in `<main>`, marked `data-view`; the
 - **Running cost estimator** (`#estimator`): detailed inputs (form `#ef`, ids
   starting with `e_`), three cost cards with a breakdown, and an export box with
   no email. See "Running cost estimator" below.
+- **Data ingestion cost estimator** (`#ingestion`): form `#inf`, ids starting
+  with `i_`, four tool cards and an export box with no email. See "Data
+  ingestion cost estimator" below.
 
 Each view has its own form, so answers are kept when switching. Both send boxes
 use the shared `sendBox()` function.
@@ -81,6 +85,44 @@ so. It doesn't change the technical view's `calc()`.
   Low, Expected and High, one column per platform).
 
 
+## Data ingestion cost estimator
+
+Compares Azure Data Factory, Fivetran, Airbyte and Snowflake Openflow.
+`ingCalc(inputs)` computes one scenario, `ingAll()` low, expected and high, and
+`renderIng()` draws the cards. It uses the same profile pattern as the running
+cost estimator (`IPROFILES`, fields in `IPF`): Small, Medium (default) and
+Enterprise set database, SaaS/API and file connections, changed rows per month
+and sync frequency.
+
+- **Prices:** the `ingestion` section of `prices.json`, read by `loadIng()`,
+  with `FALLBACK_INGESTION` in `index.html` when the file can't be loaded (keep
+  it in step by hand; the update script copies only `rates` into
+  `FALLBACK_PRICES`). Openflow uses the Snowflake credit price from `rates`.
+- **Rows by type:** changed rows × each type's share (default 60 / 30 / 10).
+  A type with no connections gets none; its share goes to the others. Shares
+  that don't add up to 100% are scaled.
+- **Azure Data Factory:** pipeline runs = connections × runs a day (1 / 4 / 24
+  / 96) × active days. Cost = runs × activity runs per run ÷ 1,000 ×
+  `adfRunsPer1000` + runs × copy minutes ÷ 60 × DIUs × `adfDiuHour`.
+- **Fivetran:** for each type, connections × `tierCost(MAR per connection)`,
+  where MAR per connection = the type's rows ÷ its connections, on the chosen
+  plan's tiers (`base + perM × (MAR − fromM)`). Frequency doesn't change MAR. A
+  connection with no rows costs nothing.
+- **Airbyte:** credits = SaaS/API rows (M) × 6 + database GB × 4 + file GB × 4,
+  with GB = rows (M) × row size (KB). Cost = base + max(0, credits − included)
+  × credit price.
+- **Snowflake Openflow:** vCPU (1 / 4 / 8) × nodes × hours a day × days ×
+  `openflowCreditsPerVcpuHour` × the edition's credit price + BYOC
+  infrastructure. While the rate is null the card says "Rate needed" and is left
+  out of the comparison.
+- **Initial load (one-off, not in the monthly total):** Fivetran $0 (initial
+  syncs are free MAR); Airbyte = credits for the GB, split by the shares (API
+  rows = GB ÷ row size), before included credits; ADF and Openflow not
+  estimated.
+- **Export sections:** Inputs, Profile ranges, Assumptions, Results per tool,
+  Cost range, Breakdown (each item for Low, Expected and High) and Prices used.
+  Grid cells that aren't numbers (e.g. "Rate needed") are written as text.
+
 ## Export
 
 Each send box, and the estimator's export box, has an **Export** button (added
@@ -109,13 +151,31 @@ by `exportPanel()`) that opens an inline panel: which sections to include, and t
     double-click. The update script keeps it equal to `prices.json`; don't
     edit it by hand.
 - `prices.json`: current vendor list prices (USD).
-  - Keys: `dbxDbu`, `dbxSto`, `snowStd`, `snowEnt`, `snowBc`, `snowSto`,
-    `fabCu`, `fabRes`, `fabSto`.
+  - Keys in `rates`: `dbxDbu`, `dbxSto`, `snowStd`, `snowEnt`, `snowBc`,
+    `snowSto`, `fabCu`, `fabRes`, `fabSto`.
+  - Keys in `ingestion`, used by the data ingestion estimator:
+    - Updated by the script: `adfRunsPer1000` (Azure Data Factory
+      orchestration, $ per 1,000 activity runs) and `adfDiuHour` (cloud data
+      movement, $ per DIU-hour), Azure integration runtime, East US.
+    - Entered by hand: `fivetranPlan` (default plan), `fivetranTiers`
+      (`standard`, `enterprise`, `businessCritical`: lists of `{fromM, toM,
+      base, perM}`, `toM` null for the last tier; source: Fivetran Service
+      Consumption Table v11, 1 Nov 2026, to verify), `airbyteBase`,
+      `airbyteIncludedCredits`, `airbyteCreditPrice`,
+      `airbyteCreditsPerMRowsApi`, `airbyteCreditsPerGbDb`,
+      `airbyteCreditsPerGbFiles` (Airbyte pricing page and credit table) and
+      `openflowCreditsPerVcpuHour` (null until filled from Snowflake's Service
+      Consumption Table, Table 1(g)).
+  - `ingestionUpdated`: the date the hand-entered ingestion prices were last
+    checked, `YYYY-MM-DD`.
   - `updated`: the date of the last change, `YYYY-MM-DD`.
 - `scripts/update_prices.py`: reads Microsoft's public Azure Retail Prices
   API.
   - Covers Fabric CU-hour, the Fabric reservation discount, OneLake, Databricks
-    Premium Serverless SQL DBU and ADLS Gen2 hot storage.
+    Premium Serverless SQL DBU and ADLS Gen2 hot storage (into `rates`), and
+    Azure Data Factory orchestration and DIU-hour (into `ingestion`).
+  - Ignores $0 rows. Data Factory uses only the "Cloud" SKU (the Azure
+    integration runtime), not Managed VNET or Self Hosted.
   - Values outside a sanity range are never applied.
   - Then copies all prices and `updated` from `prices.json` into the
     `FALLBACK_PRICES` line of `index.html` (every run, so hand edits to
@@ -125,7 +185,8 @@ by `exportPanel()`) that opens an inline panel: which sections to include, and t
   month, or manually from Actions.
   - Commits `prices.json` and `index.html` directly when either changes;
     GitHub Pages then republishes.
-  - In January and July it opens an issue reminding us to check Snowflake.
+  - In January and July it opens an issue reminding us to check Snowflake,
+    Fivetran, Airbyte and Snowflake Openflow prices, which have no API.
 
 ## Rules
 
@@ -135,7 +196,7 @@ by `exportPanel()`) that opens an inline panel: which sections to include, and t
   - Databricks and Snowflake show list price, with a note that discounts are
     negotiated.
 - **Snowflake has no price API.** Its prices are updated by hand in
-  `prices.json`.
+  `prices.json`. Neither do Fivetran, Airbyte or Snowflake Openflow.
 - **Keep the cost calculation unchanged** unless explicitly asked.
   - Size mapping: Small, Medium, Large and X-Large map to:
     - Databricks: 12 / 24 / 40 / 80 DBU/hr

@@ -11,5 +11,152 @@
     "fabCu": 0.18,
     "fabRes": 41,
     "fabSto": 23
-  }
+  },
+  "ingestion": {
+    "adfRunsPer1000": 1.0,
+    "adfDiuHour": 0.25,
+    "fivetranPlan": "standard",
+    "fivetranTiers": {
+      "standard": [
+        {
+          "fromM": 0,
+          "toM": 1,
+          "base": 5,
+          "perM": 495
+        },
+        {
+          "fromM": 1,
+          "toM": 4,
+          "base": 500,
+          "perM": 170
+        },
+        {
+          "fromM": 4,
+          "toM": 16,
+          "base": 1010,
+          "perM": 58
+        },
+        {
+          "fromM": 16,
+          "toM": 64,
+          "base": 1706,
+          "perM": 19.7
+        },
+        {
+          "fromM": 64,
+          "toM": 250,
+          "base": 2651.6,
+          "perM": 6.72
+        },
+        {
+          "fromM": 250,
+          "toM": 1000,
+          "base": 3901.52,
+          "perM": 2.29
+        },
+        {
+          "fromM": 1000,
+          "toM": null,
+          "base": 5619.02,
+          "perM": 1.18
+        }
+      ],
+      "enterprise": [
+        {
+          "fromM": 0,
+          "toM": 1,
+          "base": 5,
+          "perM": 661.67
+        },
+        {
+          "fromM": 1,
+          "toM": 4,
+          "base": 666.67,
+          "perM": 226.67
+        },
+        {
+          "fromM": 4,
+          "toM": 16,
+          "base": 1346.67,
+          "perM": 77.33
+        },
+        {
+          "fromM": 16,
+          "toM": 64,
+          "base": 2274.67,
+          "perM": 26.27
+        },
+        {
+          "fromM": 64,
+          "toM": 250,
+          "base": 3535.47,
+          "perM": 8.96
+        },
+        {
+          "fromM": 250,
+          "toM": 1000,
+          "base": 5202.03,
+          "perM": 3.05
+        },
+        {
+          "fromM": 1000,
+          "toM": null,
+          "base": 7492.03,
+          "perM": 1.57
+        }
+      ],
+      "businessCritical": [
+        {
+          "fromM": 0,
+          "toM": 1,
+          "base": 5,
+          "perM": 1061.67
+        },
+        {
+          "fromM": 1,
+          "toM": 4,
+          "base": 1066.67,
+          "perM": 362.67
+        },
+        {
+          "fromM": 4,
+          "toM": 16,
+          "base": 2154.67,
+          "perM": 123.73
+        },
+        {
+          "fromM": 16,
+          "toM": 64,
+          "base": 3639.47,
+          "perM": 42.03
+        },
+        {
+          "fromM": 64,
+          "toM": 250,
+          "base": 5656.75,
+          "perM": 14.34
+        },
+        {
+          "fromM": 250,
+          "toM": 1000,
+          "base": 8323.24,
+          "perM": 4.89
+        },
+        {
+          "fromM": 1000,
+          "toM": null,
+          "base": 11987.24,
+          "perM": 2.52
+        }
+      ]
+    },
+    "airbyteBase": 20,
+    "airbyteIncludedCredits": 5,
+    "airbyteCreditPrice": 5,
+    "airbyteCreditsPerMRowsApi": 6,
+    "airbyteCreditsPerGbDb": 4,
+    "airbyteCreditsPerGbFiles": 4,
+    "openflowCreditsPerVcpuHour": null
+  },
+  "ingestionUpdated": "2026-12-21"
 }

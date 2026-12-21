@@ -36,7 +36,7 @@ jobs:
           git commit -m "Automatic price update $(date -u +%Y-%m-%d)"
           git push
 
-      - name: Twice a year, remind the team to check Snowflake prices
+      - name: Twice a year, remind the team to check prices that have no API
         if: github.event_name == 'schedule' && (github.event.schedule == '17 5 1 * *')
         env:
           GH_TOKEN: ${{ github.token }}
@@ -44,6 +44,13 @@ jobs:
           month=$(date -u +%m)
           if [ "$month" = "01" ] || [ "$month" = "07" ]; then
             gh issue create \
-              --title "Check Snowflake prices ($(date -u +%B\ %Y))" \
-              --body "Snowflake publishes no price API, so its prices can't be updated automatically. Compare snowStd, snowEnt, snowBc and snowSto in prices.json with https://www.snowflake.com/pricing/ (AWS US East). If they changed, edit prices.json on GitHub (pencil icon), update \"updated\" to today's date and commit. Close this issue when done."
+              --title "Check Snowflake, Fivetran, Airbyte and Openflow prices ($(date -u +%B\ %Y))" \
+              --body "These vendors publish no price API, so their prices can't be updated automatically. Check each one by hand:
+
+          - Snowflake: compare snowStd, snowEnt, snowBc and snowSto in prices.json with https://www.snowflake.com/pricing/ (AWS US East).
+          - Fivetran: check the list prices at https://www.fivetran.com/pricing.
+          - Airbyte: check the list prices at https://airbyte.com/pricing.
+          - Snowflake Openflow: check how it is billed at https://www.snowflake.com/pricing/ and in the Snowflake documentation.
+
+          Use only official list prices. If a price in prices.json changed, edit prices.json on GitHub (pencil icon), update \"updated\" to today's date and commit. Close this issue when done."
           fi

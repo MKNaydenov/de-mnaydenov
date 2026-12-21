@@ -5,6 +5,9 @@ What is checked automatically (no login, no API key, free):
   - Microsoft Fabric: pay-as-you-go price per CU-hour, 1-year reservation discount, OneLake storage
   - Azure Databricks: Premium Serverless SQL price per DBU
   - Azure Data Lake Storage Gen2 (hot, LRS): used as Databricks storage
+  - Azure Data Factory: orchestration per 1,000 activity runs and cloud data
+    movement per DIU-hour, both on the Azure integration runtime (saved under
+    "ingestion" in prices.json)
 
 Snowflake publishes no price API, so its values are left unchanged and the
 pull request reminds you to check https://www.snowflake.com/pricing/ by hand.
@@ -32,6 +35,7 @@ SUMMARY = os.path.join(ROOT, "price-check-summary.md")
 FABRIC_REGION = "westus2"
 DATABRICKS_REGION = "eastus"
 STORAGE_REGION = "eastus"
+ADF_REGION = "eastus"
 
 # Sensible ranges: anything outside is treated as a parsing mistake.
 RANGES = {
@@ -40,6 +44,8 @@ RANGES = {
     "fabSto": (5, 80),        # USD per TB per month
     "dbxDbu": (0.2, 3.0),     # USD per DBU
     "dbxSto": (5, 80),        # USD per TB per month
+    "adfRunsPer1000": (0.2, 5),   # USD per 1,000 activity runs
+    "adfDiuHour": (0.05, 2),      # USD per DIU-hour
 }
 LABELS = {
     "fabCu": "Fabric pay-as-you-go, $ per CU-hour",
@@ -47,7 +53,11 @@ LABELS = {
     "fabSto": "OneLake storage, $ per TB/month",
     "dbxDbu": "Databricks Serverless SQL, $ per DBU",
     "dbxSto": "Databricks storage (ADLS Gen2 hot), $ per TB/month",
+    "adfRunsPer1000": "Data Factory orchestration, $ per 1,000 activity runs",
+    "adfDiuHour": "Data Factory cloud data movement, $ per DIU-hour",
 }
+# The prices.json section each value is saved in ("rates" unless listed here).
+GROUPS = {"adfRunsPer1000": "ingestion", "adfDiuHour": "ingestion"}
 
 
 def query(filt):
@@ -71,6 +81,12 @@ def per_hour_factor(unit):
     """'1 Hour' -> 1, '100 Hours' -> 100, '1/Month' etc -> None."""
     m = re.match(r"^\s*(\d+)\s*hours?\s*$", unit or "", re.I)
     return int(m.group(1)) if m else None
+
+
+def per_k_factor(unit):
+    """'1K' -> 1000, '10K' -> 10000, '1' -> 1, 'Hour' etc -> None."""
+    m = re.match(r"^\s*(\d+(?:\.\d+)?)\s*(K?)\s*$", unit or "", re.I)
+    return float(m.group(1)) * (1000 if m.group(2) else 1) if m else None
 
 
 def per_gb_month(unit):
@@ -165,12 +181,30 @@ def sync_fallback(cur, notes, page=PAGE):
     return True
 
 
+def data_factory(found, notes, fetch=query):
+    rows = fetch(f"serviceName eq 'Azure Data Factory v2' and armRegionName eq '{ADF_REGION}'")
+    # The Azure integration runtime is the "Cloud" SKU (not Managed VNET or Self Hosted). Ignore $0 rows.
+    rows = [r for r in rows if r.get("type") == "Consumption" and (r.get("unitPrice") or 0) > 0
+            and (r.get("skuName") or "").strip().lower() == "cloud" and not r.get("tierMinimumUnits")]
+    runs = [r["unitPrice"] / per_k_factor(r.get("unitOfMeasure")) * 1000 for r in rows
+            if has(r, "orchestration", "activity run") and per_k_factor(r.get("unitOfMeasure"))]
+    if runs:
+        found["adfRunsPer1000"] = round(statistics.median(runs), 4)
+    else:
+        notes.append("Data Factory orchestration price (Azure integration runtime) not found.")
+    diu = [r["unitPrice"] / per_hour_factor(r.get("unitOfMeasure")) for r in rows
+           if has(r, "data movement") and not has(r, "vnet") and per_hour_factor(r.get("unitOfMeasure"))]
+    if diu:
+        found["adfDiuHour"] = round(statistics.median(diu), 4)
+    else:
+        notes.append("Data Factory cloud data movement price (DIU-hour) not found.")
+
+
 def main(fetch=query, today=None, page=PAGE):
     with open(PRICES, encoding="utf-8") as f:
         cur = json.load(f)
-    rates = cur["rates"]
     found, notes = {}, []
-    for step in (fabric, databricks, storage):
+    for step in (fabric, databricks, storage, data_factory):
         try:
             step(found, notes, fetch)
         except Exception as e:  # network problems, API changes
@@ -178,13 +212,14 @@ def main(fetch=query, today=None, page=PAGE):
 
     changed, rejected = [], []
     for k, v in found.items():
+        group = cur.setdefault(GROUPS.get(k, "rates"), {})
         lo, hi = RANGES[k]
         if not lo <= v <= hi:
-            rejected.append(f"| {LABELS[k]} | {rates.get(k)} | {v} | outside the expected range {lo}-{hi}, not applied |")
+            rejected.append(f"| {LABELS[k]} | {group.get(k, '—')} | {v} | outside the expected range {lo}-{hi}, not applied |")
             continue
-        if abs(v - rates.get(k, 0)) > 1e-9:
-            changed.append(f"| {LABELS[k]} | {rates.get(k)} | **{v}** |")
-            rates[k] = v
+        if k not in group or abs(v - group[k]) > 1e-9:
+            changed.append(f"| {LABELS[k]} | {group.get(k, '—')} | **{v}** |")
+            group[k] = v
 
     today = today or datetime.date.today().isoformat()
     if changed:
@@ -204,6 +239,8 @@ def main(fetch=query, today=None, page=PAGE):
     lines += ["### Check by hand", "",
               "- Snowflake has no price API. Compare `snowStd`, `snowEnt`, `snowBc` and `snowSto` with "
               "https://www.snowflake.com/pricing/ (AWS US East) and edit prices.json on GitHub if needed.",
+              "- Fivetran, Airbyte and Snowflake Openflow have no price API either: check their pricing pages "
+              "twice a year (the January and July reminder issue lists them).",
               "- Only official vendor list prices are used.", ""]
     with open(SUMMARY, "w", encoding="utf-8") as f:
         f.write("\n".join(lines))

@@ -1,15 +1,17 @@
 # Data platform cost estimate
 
-A one-page questionnaire. Visitors answer a few questions and see an estimated
-monthly cost for Databricks, Snowflake and Microsoft Fabric, based on **official
-vendor list prices that update automatically**.
+A one-page site with two questionnaires and two cost estimators. Visitors see an
+estimated monthly cost for Databricks, Snowflake and Microsoft Fabric, and can
+compare data ingestion tools (Azure Data Factory, Fivetran, Airbyte and
+Snowflake Openflow), based on **official vendor list prices**. Microsoft's
+prices update automatically; the others are entered by hand.
 
 ## Files
 
 | File | What it is |
 |---|---|
 | `index.html` | The page. Change only the `SETTINGS` block at the top (company name, email). |
-| `prices.json` | The prices. Updated automatically. Don't edit it by hand, except for Snowflake (see below). |
+| `prices.json` | The prices. Updated automatically. Don't edit it by hand, except for Snowflake, Fivetran, Airbyte and Openflow (see below). |
 | `scripts/update_prices.py` | Reads current prices from Microsoft's public price list. |
 | `.github/workflows/update-prices.yml` | Runs the price check every month and saves new prices. |
 
@@ -31,6 +33,8 @@ vendor list prices that update automatically**.
 - **Microsoft Fabric:** price per CU-hour, the 1-year reservation discount, and
   OneLake storage.
 - **Databricks:** Premium Serverless SQL price per DBU, plus storage.
+- **Azure Data Factory:** orchestration per 1,000 activity runs and data
+  movement per DIU-hour (Azure integration runtime, East US).
 
 These come from Microsoft's public Azure Retail Prices API. If a price changed,
 the workflow updates `prices.json` and saves it, and GitHub Pages republishes
@@ -41,14 +45,31 @@ outside a normal range, or if the price couldn't be found. The run summary
 lists any such values.
 
 **Snowflake (by hand, about twice a year):** Snowflake publishes no price API.
-In January and July the workflow opens a GitHub issue as a reminder. When it
-does:
+In January and July the workflow opens a GitHub issue as a reminder, which also
+covers Fivetran, Airbyte and Snowflake Openflow. When it does:
 
 1. Compare the prices at https://www.snowflake.com/pricing/ (AWS US East).
 2. Edit `prices.json` on GitHub with the pencil icon.
 3. Change `snowStd`, `snowEnt`, `snowBc` or `snowSto` if needed, and set
    `updated` to today's date.
 4. Commit, then close the issue.
+
+**Fivetran, Airbyte and Snowflake Openflow (by hand, with the same reminder):**
+these are in the `ingestion` section of `prices.json`. Use only official list
+prices from these sources, then set `ingestionUpdated` to today's date:
+
+| Price | Keys | Source |
+|---|---|---|
+| Fivetran MAR tiers per connection (Standard, Enterprise, Business Critical) | `fivetranTiers`, `fivetranPlan` | Fivetran Service Consumption Table v11, 1 Nov 2026 (verify): https://www.fivetran.com/legal/service-consumption-table |
+| Airbyte plan, included credits and credit price | `airbyteBase`, `airbyteIncludedCredits`, `airbyteCreditPrice` | https://airbyte.com/pricing |
+| Airbyte credits per million API rows and per GB | `airbyteCreditsPerMRowsApi`, `airbyteCreditsPerGbDb`, `airbyteCreditsPerGbFiles` | https://docs.airbyte.com/platform/cloud/managing-airbyte-cloud/manage-credits |
+| Snowflake Openflow credits per vCPU-hour | `openflowCreditsPerVcpuHour` | Snowflake Service Consumption Table, Table 1(g): https://www.snowflake.com/legal-files/CreditConsumptionTable.pdf, and https://docs.snowflake.com/en/user-guide/data-integration/openflow/cost |
+
+`openflowCreditsPerVcpuHour` is empty (`null`) for now, so the page shows
+"Rate needed" for Openflow. Fill it in to include Openflow in the comparison.
+
+If you change these prices, also change `FALLBACK_INGESTION` near the top of
+`index.html`, which the page uses when `prices.json` can't be loaded.
 
 **Run a check now:** Actions → Update prices → **Run workflow**.
 
