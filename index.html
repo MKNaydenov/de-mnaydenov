@@ -112,6 +112,21 @@ footer a,.how a,.learn a,.prices a{color:var(--acc)}
 .ecus{position:absolute;top:10px;right:12px;font-style:normal;font-size:12px;font-weight:500;color:var(--acc);border:1px solid var(--acc);border-radius:999px;padding:1px 8px}
 .eprofh{max-width:70ch;margin:10px 0 0}#inf .eprofh{font-size:13px;color:var(--mut)}
 @media (max-width:640px){.eprof{grid-template-columns:1fr}.eprofb{min-height:0}}
+.etopr{display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px 32px}.etopg{min-width:0}.escen{flex:1 1 100%;max-width:720px}
+.c .etoph,.etoph{display:block;font-size:15px;font-weight:700;margin:0 0 8px;color:var(--ink)}
+#ef .eprof.pills{position:relative;display:flex;flex-wrap:wrap;gap:8px 6px}.pillw{display:inline-flex;align-items:center}
+#ef .pills .eprofb{flex-direction:row;align-items:center;gap:8px;min-height:44px;padding:8px 18px;border-radius:999px;font-weight:500}
+#ef .pills .eprofb[aria-pressed=true]{padding:7px 17px}#ef .pills .ecus{position:static}
+.tipb{display:inline-grid;place-items:center;min-width:44px;min-height:44px;padding:0;border:0;border-radius:8px;background:none;color:var(--mut);font-size:18px;line-height:1;cursor:help}
+.tipb:hover{color:var(--acc)}.tipb:focus-visible{outline:3px solid var(--acc);outline-offset:-4px}
+.tipt{position:absolute;left:0;top:calc(100% + 2px);z-index:5;width:max-content;max-width:min(460px,100%);padding:10px 12px;font-size:13px;line-height:1.45;font-weight:400;color:var(--ink);background:var(--pan);border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 20px rgb(0 0 0/.14);visibility:hidden;white-space:pre-line}
+.tipb:hover+.tipt,.tipb:focus+.tipt,.tipt:hover{visibility:visible}.tipoff .tipt{visibility:hidden!important}
+.ebadges{position:relative;display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.ebadge{display:inline-flex;flex-wrap:wrap;align-items:center;gap:0 6px;min-height:36px;padding:2px 12px;border:1px solid var(--line);border-radius:18px;background:var(--pan);font-size:14px}
+.ebadge b{color:var(--acc)}.ebadge>span,.ebadge small{white-space:nowrap}.ebadge small{color:var(--mut);font-size:12px}.ebadge .tipb{min-width:32px;min-height:32px;margin-right:-8px}
+.etop p.eprofh{margin:12px 0 0;font-size:13px;color:var(--mut)}
+.eadvs{grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:4px 28px;margin-top:4px}
+.eadvs fieldset.eg{border:0;border-top:1px solid var(--line);padding:12px 0 6px;margin:0}.eadvs .ef{clear:both}
 .eprt-h{font-size:15px;margin:22px 0 4px}.eprtw{overflow-x:auto}
 .eprt{border-collapse:collapse;width:100%;max-width:640px;font-size:14px}
 .eprt th,.eprt td{padding:6px 8px 6px 0;text-align:left;border-top:1px solid var(--line);font-weight:400}.eprt thead th{font-weight:700;color:var(--mut);border-top:0}
@@ -295,25 +310,56 @@ button.lnk{background:none;border:0;padding:0 8px;color:var(--acc);text-decorati
 <div data-view="estimator" hidden>
 <form id="ef" novalidate>
 
-<h2>Organization size</h2>
-<div class="eprof" role="group" aria-label="Organization size profile"><button type="button" class="eprofb" data-prof="small" aria-pressed="false"><b>Small</b><span>Small team, a few data sources, daily reports.</span><em class="ecus" hidden>Custom</em></button><button type="button" class="eprofb" data-prof="medium" aria-pressed="true"><b>Medium</b><span>Several teams, regular refreshes, dev and production.</span><em class="ecus" hidden>Custom</em></button><button type="button" class="eprofb" data-prof="enterprise" aria-pressed="false"><b>Enterprise</b><span>Many teams and sources, near real-time, full DEV/QA/PROD.</span><em class="ecus" hidden>Custom</em></button></div>
-<p class="hint eprofh">A profile fills the inputs below with its expected values, the middle of its low to high range, and the results show that range. The ranges are assumptions, not vendor prices: change them in Advanced assumptions.</p>
+<div class="c etop">
+ <div class="etopr">
+  <div class="etopg">
+   <h2 class="etoph" id="e_pre_h">Quick-start presets</h2>
+   <div class="eprof pills" role="group" aria-labelledby="e_pre_h">
+    <span class="pillw"><button type="button" class="eprofb" data-prof="small" data-desc="Small team, a few data sources, daily reports." aria-pressed="false" aria-describedby="e_tip_small">Small<em class="ecus" hidden>Custom</em></button><button type="button" class="tipb" aria-label="What the Small preset fills in" aria-describedby="e_tip_small">ⓘ</button><span class="tipt" role="tooltip" id="e_tip_small"></span></span>
+    <span class="pillw"><button type="button" class="eprofb" data-prof="medium" data-desc="Several teams, regular refreshes, dev and production." aria-pressed="true" aria-describedby="e_tip_medium">Medium<em class="ecus" hidden>Custom</em></button><button type="button" class="tipb" aria-label="What the Medium preset fills in" aria-describedby="e_tip_medium">ⓘ</button><span class="tipt" role="tooltip" id="e_tip_medium"></span></span>
+    <span class="pillw"><button type="button" class="eprofb" data-prof="enterprise" data-desc="Many teams and sources, near real-time, full DEV/TEST/PROD." aria-pressed="false" aria-describedby="e_tip_enterprise">Enterprise<em class="ecus" hidden>Custom</em></button><button type="button" class="tipb" aria-label="What the Enterprise preset fills in" aria-describedby="e_tip_enterprise">ⓘ</button><span class="tipt" role="tooltip" id="e_tip_enterprise"></span></span>
+   </div>
+  </div>
+  <div class="etopg escen">
+   <label class="etoph" for="e_scen">Ready scenarios</label>
+   <select id="e_scen"><option value="" selected>-- Load a preset scenario --</option><option value="s_startup">Small: Startup BI (2 TB · 15 users · Daily · DEV+PROD)</option><option value="s_dept">Small: Department analytics (5 TB · 25 users · Hourly · DEV+PROD)</option><option value="m_mid">Medium: Mid-market BI &amp; ETL (15 TB · 60 users · Hourly · DEV+TEST+PROD)</option><option value="m_ecom">Medium: E-commerce near real-time (30 TB · 120 users · Every 15 min · DEV+TEST+PROD)</option><option value="e_global">Enterprise: Global data platform (80 TB · 350 users · Hourly · DEV+TEST+PROD)</option><option value="e_stream">Enterprise: Streaming &amp; AI hub (120 TB · 200 users · Streaming · DEV+TEST+PROD)</option></select>
+  </div>
+ </div>
+ <div class="ebadges">
+  <span class="ebadge"><span>Detected profile: <b id="e_det"></b></span><small id="e_det_n"></small></span>
+  <span class="ebadge">Complexity score: <b id="e_cx"></b><button type="button" class="tipb" aria-label="How the complexity score works" aria-describedby="e_tip_cx">ⓘ</button><span class="tipt" role="tooltip" id="e_tip_cx">One point for each step up in raw data (10, 100 and 500 TB), processing frequency, compute tier, medallion layers, environments, retention, developers (4 and 11), business users (51 and 501) and workload focus. A guide to how much there is to build and run; it doesn't change the cost.</span></span>
+ </div>
+ <p class="hint eprofh">A preset fills the inputs with the expected values of its range, and the results show that range. A scenario loads a complete example. The detected profile is the one whose ranges fit most of your inputs. The ranges are assumptions, not vendor prices: change them in Advanced settings.</p>
+</div>
 
 <h2>Your inputs</h2>
 <div class="grid proj est">
- <fieldset class="c eg"><legend>1. Data</legend><p class="hint">How much raw data you have and how fast it grows, before compression.</p><div class="ef"><label for="e_raw">Initial raw data volume <output id="o_e_raw"></output></label><input type="range" id="e_raw" min="1" max="1000" step="0.5" value="55"></div><div class="ef"><label for="e_new">New raw data per month <output id="o_e_new"></output></label><input type="range" id="e_new" min="0" max="100" step="0.05" value="5.5"></div><div class="ef"><label for="e_comp">Compression ratio (x:1)</label><p class="hint">Columnar formats usually compress raw data 3 to 5 times.</p><input type="number" id="e_comp" min="1" max="20" step="0.5" value="3" inputmode="decimal"></div></fieldset>
- <fieldset class="c eg"><legend>2. Medallion layers</legend><p class="hint">Which layers you keep. Silver and Gold are sized as a share of Bronze.</p><div class="cks"><label class="ck"><input type="checkbox" id="e_bronze" checked>Bronze</label><label class="ck"><input type="checkbox" id="e_silver" checked>Silver</label><label class="ck"><input type="checkbox" id="e_gold" checked>Gold</label></div><div class="ef"><label for="e_silver_pct">Silver size (% of Bronze)</label><input type="number" id="e_silver_pct" min="0" max="500" step="5" value="80" inputmode="decimal"></div><div class="ef"><label for="e_gold_pct">Gold size (% of Bronze)</label><input type="number" id="e_gold_pct" min="0" max="500" step="5" value="20" inputmode="decimal"></div></fieldset>
- <fieldset class="c eg"><legend>3. Retention and recovery</legend><p class="hint">How long history and old versions of the data are kept.</p><div class="ef"><label for="e_months">Bronze history kept (months)</label><input type="number" id="e_months" min="0" max="120" step="1" value="18" inputmode="decimal"></div><div class="ef"><label for="e_tt">Time Travel / Delta version retention (days)</label><input type="number" id="e_tt" min="0" max="90" step="1" value="7" inputmode="decimal"></div><p class="hint enote" id="e_tt_note" hidden></p><div class="ef"><label for="e_change">Daily change rate (% of data changed per day)</label><input type="number" id="e_change" min="0" max="100" step="0.5" value="5" inputmode="decimal"></div><div class="cks one"><label class="ck"><input type="checkbox" id="e_transient">Use transient tables for Bronze (Snowflake)</label></div><p class="hint">Transient tables have no Fail-safe and keep Time Travel for 1 day.</p></fieldset>
- <fieldset class="c eg"><legend>4. Processing</legend><p class="hint">How often pipelines run and how big the ETL compute is.</p><div class="ef"><label for="e_freq">Refresh frequency</label><select id="e_freq"><option value="daily">Daily (1 run)</option><option value="h4" selected>Every 4 hours (6 runs)</option><option value="hourly">Hourly (24 runs)</option><option value="m15">Every 15 minutes (96 runs)</option><option value="stream">Streaming (continuous)</option></select></div><div class="ef"><label for="e_runmin">Average run duration (minutes)</label><input type="number" id="e_runmin" min="1" max="1440" step="5" value="30" inputmode="decimal"></div><div class="ef"><label for="e_etlsize">ETL compute size</label><select id="e_etlsize"><option value="s">Small</option><option value="m" selected>Medium</option><option value="l">Large</option><option value="xl">X-Large</option></select></div><p class="hint enote" id="e_etl_note"></p></fieldset>
- <fieldset class="c eg"><legend>5. People and usage</legend><p class="hint">Who uses the platform, and for how long each day.</p><div class="ef"><label for="e_devs">Developers <output id="o_e_devs"></output></label><input type="range" id="e_devs" min="0" max="100" step="1" value="7"></div><div class="ef"><label for="e_devhours">Developer hours per day</label><input type="number" id="e_devhours" min="0" max="24" step="0.5" value="6" inputmode="decimal"></div><div class="ef"><label for="e_bi">Active BI users <output id="o_e_bi"></output></label><input type="range" id="e_bi" min="0" max="5000" step="5" value="275"></div><div class="ef"><label for="e_bihours">BI hours per day</label><input type="number" id="e_bihours" min="0" max="24" step="0.5" value="10" inputmode="decimal"></div><div class="ef"><label for="e_peak">Peak concurrency (% of BI users at once)</label><input type="number" id="e_peak" min="0" max="100" step="1" value="10" inputmode="decimal"></div><div class="ef"><label for="e_days">Active days per month</label><select id="e_days"><option value="22" selected>Weekdays (22 days)</option><option value="30">Every day (30 days)</option></select></div></fieldset>
- <fieldset class="c eg"><legend>6. Environments</legend><p class="hint">DEV and QA are sized as a share of PROD.</p><div class="cks"><label class="ck"><input type="checkbox" id="e_dev" checked>DEV</label><label class="ck"><input type="checkbox" id="e_qa">QA</label><label class="ck"><input type="checkbox" id="e_prod" checked>PROD</label></div><div class="ef"><label for="e_dev_c">DEV compute (% of PROD)</label><input type="number" id="e_dev_c" min="0" max="200" step="5" value="25" inputmode="decimal"></div><div class="ef"><label for="e_qa_c">QA compute (% of PROD)</label><input type="number" id="e_qa_c" min="0" max="200" step="5" value="25" inputmode="decimal"></div><div class="ef"><label for="e_dev_d">DEV data (% of PROD)</label><input type="number" id="e_dev_d" min="0" max="200" step="5" value="10" inputmode="decimal"></div><div class="ef"><label for="e_qa_d">QA data (% of PROD)</label><input type="number" id="e_qa_d" min="0" max="200" step="5" value="20" inputmode="decimal"></div></fieldset>
- <fieldset class="c eg"><legend>7. Purchasing</legend><p class="hint">A 1-year reservation only discounts Microsoft Fabric, using Microsoft's published reservation price.</p><div class="ef"><label for="e_edition">Snowflake edition</label><select id="e_edition"><option value="std">Standard</option><option value="ent" selected>Enterprise</option><option value="bc">Business Critical</option></select></div><div class="ef"><label for="e_buy">Purchasing model</label><select id="e_buy"><option value="payg" selected>Pay-as-you-go</option><option value="commit">1-year reservation</option></select></div></fieldset>
-<details class="c full eadv">
- <summary>Advanced assumptions</summary>
- <p class="hint">These are assumptions, not vendor prices. All the defaults on this page are assumptions too: change them to match how your team works.</p>
- <div class="grid eadvg"><div class="ef"><label for="e_bi_per">Concurrent BI users per compute cluster</label><input type="number" id="e_bi_per" min="1" max="1000" step="1" value="8" inputmode="decimal"></div><div class="ef"><label for="e_dev_per">Developers per shared compute cluster</label><input type="number" id="e_dev_per" min="1" max="100" step="1" value="4" inputmode="decimal"></div><div class="ef"><label for="e_devsize">Developer cluster size</label><select id="e_devsize"><option value="s" selected>Small</option><option value="m">Medium</option><option value="l">Large</option><option value="xl">X-Large</option></select></div></div>
+ <div class="c eg"><label for="e_raw">Raw data volume <output id="o_e_raw"></output></label><p class="hint">Raw data you have today, before compression.</p><input type="range" id="e_raw" min="1" max="1000" step="0.5" value="55"></div>
+ <div class="c eg"><label for="e_s_medal">Medallion architecture</label><p class="hint">Raw, cleaned and business-ready layers; the multiplier is storage compared with Bronze only.</p><select id="e_s_medal"><option value="b">Bronze only</option><option value="bs">Bronze + Silver</option><option value="bsg" selected>Bronze + Silver + Gold</option><option value="custom" disabled>Custom</option></select></div>
+ <div class="c eg"><label for="e_s_env">Environments</label><p class="hint">Separate copies for development, testing and production.</p><select id="e_s_env"><option value="p">PROD only</option><option value="dp" selected>DEV + PROD</option><option value="dqp">DEV + TEST + PROD</option><option value="custom" disabled>Custom</option></select></div>
+ <div class="c eg wide"><label for="e_s_ret">Retention policy</label><p class="hint">How long old versions and history are kept; % = extra storage for time travel and Fail-safe.</p><select id="e_s_ret"><option value="minimal">Minimal</option><option value="standard">Standard</option><option value="compliance">Compliance</option><option value="custom" disabled selected>Custom</option></select><p class="enote" id="e_ret_d"></p></div>
+ <div class="c eg"><label for="e_freq">Processing frequency</label><p class="hint">How often pipelines refresh the data.</p><select id="e_freq"><option value="daily">Daily (1 run)</option><option value="h4" selected>Every 4 hours (6 runs)</option><option value="hourly">Hourly (24 runs)</option><option value="m15">Every 15 minutes (96 runs)</option><option value="stream">Streaming (continuous)</option></select></div>
+ <div class="c eg"><label for="e_bihours">Active compute per day <output id="o_e_bihours"></output></label><p class="hint">Hours a day people run reports and queries (BI hours).</p><input type="range" id="e_bihours" min="0" max="24" step="0.5" value="10"></div>
+ <div class="c eg"><label for="e_devs">Developers <output id="o_e_devs"></output></label><p class="hint">People who build and maintain pipelines and models.</p><input type="range" id="e_devs" min="0" max="100" step="1" value="7"></div>
+ <div class="c eg"><label for="e_bi">Business users <output id="o_e_bi"></output></label><p class="hint">People who view or build reports and dashboards.</p><input type="range" id="e_bi" min="0" max="5000" step="5" value="275"></div>
+ <div class="c eg"><label for="e_etlsize">Compute tier</label><p class="hint">Size of the compute that runs the data pipelines.</p><select id="e_etlsize"><option value="s">Small</option><option value="m" selected>Medium</option><option value="l">Large</option><option value="xl">X-Large</option></select></div>
+ <div class="c eg"><label for="e_work">Primary workload focus</label><p class="hint">Used for the complexity score; it doesn't change the cost.</p><select id="e_work"><option value="bi">BI and SQL analytics</option><option value="mixed" selected>Data prep and analytics</option><option value="eng">Data pipelines (Spark)</option><option value="stream">Real-time / streaming</option><option value="dwh">Warehouse migration</option><option value="ai">AI and machine learning</option><option value="other">Other</option></select></div>
+ <div class="c eg"><label for="e_buy">Purchasing model</label><p class="hint">A 1-year reservation only discounts Microsoft Fabric.</p><select id="e_buy"><option value="payg" selected>Pay-as-you-go</option><option value="commit">1-year reservation</option></select></div>
+<details class="c full eadv" id="e_adv">
+ <summary>Advanced settings</summary>
+ <p class="hint">Everything else the estimate uses. These are assumptions, not vendor prices, like all the defaults on this page. Editing a value here switches the related setting above to Custom.</p>
+ <div class="grid eadvs">
+ <fieldset class="eg"><legend>Data</legend><div class="ef"><label for="e_new">New raw data per month <output id="o_e_new"></output></label><input type="range" id="e_new" min="0" max="100" step="0.05" value="5.5"></div><div class="ef"><label for="e_comp">Compression ratio (x:1)</label><p class="hint">Columnar formats usually compress raw data 3 to 5 times.</p><input type="number" id="e_comp" min="1" max="20" step="0.5" value="3" inputmode="decimal"></div></fieldset>
+ <fieldset class="eg"><legend>Medallion layers</legend><p class="hint">Silver and Gold are sized as a share of Bronze's current data.</p><div class="cks"><label class="ck"><input type="checkbox" id="e_bronze" checked>Bronze</label><label class="ck"><input type="checkbox" id="e_silver" checked>Silver</label><label class="ck"><input type="checkbox" id="e_gold" checked>Gold</label></div><div class="ef"><label for="e_silver_pct">Silver size (% of Bronze)</label><input type="number" id="e_silver_pct" min="0" max="500" step="5" value="80" inputmode="decimal"></div><div class="ef"><label for="e_gold_pct">Gold size (% of Bronze)</label><input type="number" id="e_gold_pct" min="0" max="500" step="5" value="20" inputmode="decimal"></div></fieldset>
+ <fieldset class="eg"><legend>Retention and recovery</legend><div class="ef"><label for="e_months">Bronze history kept (months)</label><input type="number" id="e_months" min="0" max="120" step="1" value="18" inputmode="decimal"></div><div class="ef"><label for="e_tt">Time Travel / Delta version retention (days)</label><input type="number" id="e_tt" min="0" max="90" step="1" value="7" inputmode="decimal"></div><p class="hint enote" id="e_tt_note" hidden></p><div class="ef"><label for="e_change">Daily change rate (% of data changed per day)</label><input type="number" id="e_change" min="0" max="100" step="0.5" value="5" inputmode="decimal"></div><div class="cks one"><label class="ck"><input type="checkbox" id="e_transient">Use transient tables for Bronze (Snowflake)</label></div><p class="hint">Transient tables have no Fail-safe and keep Time Travel for 1 day. Permanent tables add 7 days of Fail-safe.</p></fieldset>
+ <fieldset class="eg"><legend>Processing</legend><div class="ef"><label for="e_runmin">Average run duration (minutes)</label><input type="number" id="e_runmin" min="1" max="1440" step="5" value="30" inputmode="decimal"></div><p class="hint enote" id="e_etl_note"></p></fieldset>
+ <fieldset class="eg"><legend>People and usage</legend><div class="ef"><label for="e_devhours">Developer hours per day</label><input type="number" id="e_devhours" min="0" max="24" step="0.5" value="6" inputmode="decimal"></div><div class="ef"><label for="e_peak">Peak concurrency (% of business users at once)</label><input type="number" id="e_peak" min="0" max="100" step="1" value="10" inputmode="decimal"></div><div class="ef"><label for="e_days">Active days per month</label><select id="e_days"><option value="22" selected>Weekdays (22 days)</option><option value="30">Every day (30 days)</option></select></div></fieldset>
+ <fieldset class="eg"><legend>Environments</legend><p class="hint">DEV and TEST are sized as a share of PROD.</p><div class="cks"><label class="ck"><input type="checkbox" id="e_dev" checked>DEV</label><label class="ck"><input type="checkbox" id="e_qa">TEST</label><label class="ck"><input type="checkbox" id="e_prod" checked>PROD</label></div><div class="ef"><label for="e_dev_c">DEV compute (% of PROD)</label><input type="number" id="e_dev_c" min="0" max="200" step="5" value="25" inputmode="decimal"></div><div class="ef"><label for="e_qa_c">TEST compute (% of PROD)</label><input type="number" id="e_qa_c" min="0" max="200" step="5" value="25" inputmode="decimal"></div><div class="ef"><label for="e_dev_d">DEV data (% of PROD)</label><input type="number" id="e_dev_d" min="0" max="200" step="5" value="10" inputmode="decimal"></div><div class="ef"><label for="e_qa_d">TEST data (% of PROD)</label><input type="number" id="e_qa_d" min="0" max="200" step="5" value="20" inputmode="decimal"></div></fieldset>
+ <fieldset class="eg"><legend>Compute clusters</legend><div class="ef"><label for="e_bi_per">Concurrent business users per compute cluster</label><input type="number" id="e_bi_per" min="1" max="1000" step="1" value="8" inputmode="decimal"></div><div class="ef"><label for="e_dev_per">Developers per shared compute cluster</label><input type="number" id="e_dev_per" min="1" max="100" step="1" value="4" inputmode="decimal"></div><div class="ef"><label for="e_devsize">Developer cluster size</label><select id="e_devsize"><option value="s" selected>Small</option><option value="m">Medium</option><option value="l">Large</option><option value="xl">X-Large</option></select></div></fieldset>
+ <fieldset class="eg"><legend>Snowflake</legend><div class="ef"><label for="e_edition">Snowflake edition</label><select id="e_edition"><option value="std">Standard</option><option value="ent" selected>Enterprise</option><option value="bc">Business Critical</option></select></div></fieldset>
+ </div>
  <h3 class="eprt-h" id="e_prof_title">Profile ranges</h3><p class="hint">The low and high values used for the cost range. Assumptions, not vendor prices.</p><div class="eprtw"><table class="eprt"><thead><tr><th scope="col">Assumption</th><th scope="col">Low</th><th scope="col">High</th></tr></thead><tbody id="e_prof_rows"></tbody></table></div>
- <ul class="hint elist"><li>Expected values are the middle of each profile range, rounded to the input's step. Where a range has two options (for example Every 4 hours to Hourly), the expected value is the first.</li><li>Low and high costs use the low or high value of every profile assumption above, with your other inputs unchanged.</li><li>BI clusters are Medium: 24 DBU/hr, 4 credits/hr or 32 CU.</li><li>Sizes map as in the quick cost estimate in the Discovery questionnaire: Small, Medium, Large, X-Large = Databricks 12/24/40/80 DBU/hr, Snowflake 2/4/8/16 credits/hr, Fabric 16/32/64/128 CU.</li><li>Streaming ETL runs all month (730 hours).</li><li>Fabric: one capacity per environment, sized as the smallest F SKU that covers the average CU over the active hours (the longest of the ETL, BI and developer hours per day). Its cost is split across workloads by CU-hours.</li><li>DEV and QA cost a share of PROD compute and data, as set in Environments.</li></ul>
+ <ul class="hint elist"><li>Expected values are the middle of each profile range, rounded to the input's step. Where a range has two options (for example Every 4 hours to Hourly), the expected value is the first.</li><li>Low and high costs use the low or high value of every profile assumption above, with your other inputs unchanged.</li><li>A scenario starts from the page's defaults, fills in its profile's expected values, then sets the inputs at the top. New raw data per month is set to the same share of raw data as in the profile's expected values (10% a month), and runs every 15 minutes take 10 minutes.</li><li>BI clusters are Medium: 24 DBU/hr, 4 credits/hr or 32 CU.</li><li>Sizes map as in the quick cost estimate in the Discovery questionnaire: Small, Medium, Large, X-Large = Databricks 12/24/40/80 DBU/hr, Snowflake 2/4/8/16 credits/hr, Fabric 16/32/64/128 CU.</li><li>Streaming ETL runs all month (730 hours).</li><li>Fabric: one capacity per environment, sized as the smallest F SKU that covers the average CU over the active hours (the longest of the ETL, BI and developer hours per day). Its cost is split across workloads by CU-hours.</li><li>DEV and TEST cost a share of PROD compute and data, as set in Environments.</li></ul>
 </details>
 </div>
 
@@ -893,13 +939,13 @@ function estCalc(I0){
   const stream=I.freq==='stream',etlRaw=RUNS[I.freq]*I.runMin/60,etlDay=stream?24:Math.min(24,etlRaw);
   const etlH=stream?730:etlDay*I.days,biH=I.biHours*I.days,devH=I.devHours*I.days;
   const biCl=I.bi>0?Math.max(1,Math.ceil(I.bi*I.peak/100/I.biPer)):0,devCl=I.devs>0?Math.ceil(I.devs/I.devPer):0;
-  // Environments: DEV and QA are shares of PROD.
+  // Environments: DEV and TEST are shares of PROD.
   const envC=(I.prod?1:0)+(I.dev?I.devC/100:0)+(I.qa?I.qaC/100:0),envD=(I.prod?1:0)+(I.dev?I.devD/100:0)+(I.qa?I.qaD/100:0);
   const plat=(k,n,sku,pc,st,price,how)=>{
     const parts={etl:pc.etl*envC,bi:pc.bi*envC,dev:pc.dev*envC,data:st.data*price*envD,tt:st.tt*price*envD,fs:st.fs*price*envD};
     const C=pc.etl+pc.bi+pc.dev,Sp=(st.data+st.tt+st.fs)*price;
     return {k,n,sku,st,price,parts,how,c:parts.etl+parts.bi+parts.dev,s:parts.data+parts.tt+parts.fs,
-      env:{PROD:I.prod?C+Sp:null,DEV:I.dev?C*I.devC/100+Sp*I.devD/100:null,QA:I.qa?C*I.qaC/100+Sp*I.qaD/100:null}};
+      env:{PROD:I.prod?C+Sp:null,DEV:I.dev?C*I.devC/100+Sp*I.devD/100:null,TEST:I.qa?C*I.qaC/100+Sp*I.qaD/100:null}};
   };
   const tb=st=>num1(st.data+st.tt+st.fs)+' TB';
   const envLine='Environments: compute × '+num1(envC*100)+'% of PROD, storage × '+num1(envD*100)+'% of PROD.';
@@ -948,7 +994,7 @@ const PROFILES={
   small:{n:'Small',lo:{raw:1,newRaw:0.1,months:6,freq:'daily',etlSize:'s',devs:1,bi:10,env:'dp',ttDays:1},hi:{raw:10,newRaw:1,months:12,freq:'daily',etlSize:'s',devs:3,bi:50,env:'dp',ttDays:1}},
   medium:{n:'Medium',lo:{raw:10,newRaw:1,months:12,freq:'h4',etlSize:'m',devs:3,bi:50,env:'dp',ttDays:7},hi:{raw:100,newRaw:10,months:24,freq:'hourly',etlSize:'m',devs:10,bi:500,env:'dp',ttDays:7}},
   enterprise:{n:'Enterprise',lo:{raw:100,newRaw:10,months:24,freq:'hourly',etlSize:'l',devs:10,bi:500,env:'dqp',ttDays:7},hi:{raw:1000,newRaw:100,months:60,freq:'m15',etlSize:'xl',devs:50,bi:5000,env:'dqp',ttDays:30}}};
-const ENVS={p:{n:'PROD',dev:false,qa:false,prod:true},dp:{n:'DEV + PROD',dev:true,qa:false,prod:true},dqp:{n:'DEV + QA + PROD',dev:true,qa:true,prod:true}};
+const ENVS={p:{n:'PROD',dev:false,qa:false,prod:true},dp:{n:'DEV + PROD',dev:true,qa:false,prod:true},dqp:{n:'DEV + TEST + PROD',dev:true,qa:true,prod:true}};
 const PF=[
   {k:'raw',id:'raw',l:'Initial raw data (TB)',u:' TB',step:0.5,min:1,max:1000},
   {k:'newRaw',id:'new',l:'New raw data per month (TB)',u:' TB',step:0.05,min:0,max:100},
@@ -964,7 +1010,7 @@ const optText=(f,o)=>f.k==='env'?ENVS[o].n:$('#e_'+f.id).querySelector(`option[v
 const pText=(f,x)=>f.opts?optText(f,x):x.toLocaleString('en-US')+f.u;
 // The expected value: the middle of the range, rounded to the input's step; with two options, the first.
 const pMid=(f,a,b)=>f.opts?f.opts[Math.floor((f.opts.indexOf(a)+f.opts.indexOf(b))/2)]:+(Math.round((a+b)/2/f.step)*f.step).toFixed(2);
-const curText=(f,I)=>f.k==='env'?['DEV','QA','PROD'].filter(e=>I[e.toLowerCase()]).join(' + ')||'None':f.opts?opt('e_'+f.id):pText(f,I[f.k]);
+const curText=(f,I)=>f.k==='env'?[['DEV','dev'],['TEST','qa'],['PROD','prod']].filter(([,k])=>I[k]).map(([n])=>n).join(' + ')||'None':f.opts?opt('e_'+f.id):pText(f,I[f.k]);
 const withProf=(I,v)=>Object.assign({},I,{raw:v.raw,newRaw:v.newRaw,months:v.months,freq:v.freq,etlSize:v.etlSize,devs:v.devs,bi:v.bi,ttDays:v.ttDays},ENVS[v.env]);
 function applyProfile(key,keepRows){
   profKey=key;custom=false;const pr=PROFILES[key];
@@ -997,7 +1043,7 @@ function renderEst(){
   // One scale for all three range bars, so they can be compared.
   const max=Math.max(...X.P.map(p=>Math.max(p.hi,p.t)))||1,pos=x=>Math.min(100,x/max*100);
   $('#e_cards').innerHTML=X.P.map(p=>{const t=p.t,low=p===X.low,pct=t?p.c/t*100:0,q=p.parts;
-    const envs=['PROD','DEV','QA'].filter(e=>p.env[e]!==null);
+    const envs=['PROD','DEV','TEST'].filter(e=>p.env[e]!==null);
     return `<article class="pc${low?' low':''}">${low?'<span class="badge">Lowest estimated cost</span>':''}<h3>${esc(p.n)}</h3><p class="sku">${esc(p.sku)}</p>`
       +`<p class="eexp">Expected</p><p class="big">${usd(t)}<small> / month</small></p>`
       +`<p class="erng">Range ${usd(p.lo)} – ${usd(p.hi)} / month</p>`
@@ -1012,38 +1058,137 @@ function renderEst(){
   const notes=X.notes.slice(),out=X.P.filter(p=>p.t<p.lo-0.5||p.t>p.hi+0.5).map(p=>p.n);
   if(out.length)notes.push(`Your inputs are outside the ${X.pr.n} profile's range, so the expected cost for ${out.join(', ')} is outside its range.`);
   $('#e_notes').textContent=notes.join(' ');
+  renderSimple(X);
   return X;
 }
+// ---------- Running cost estimator: simple mode ----------
+// The combined dropdowns only set the inputs in Advanced settings, and are read back from them (Custom when nothing matches).
+const LAYERS={b:{bronze:true,silver:false,gold:false},bs:{bronze:true,silver:true,gold:false},bsg:{bronze:true,silver:true,gold:true}};
+const RET={minimal:{n:'Minimal',d:'7 days of time travel, transient Bronze tables (no Fail-safe), 6 months of Bronze history.',ttDays:7,transient:true,months:6},
+  standard:{n:'Standard',d:'30 days of time travel, plus Fail-safe, 12 months of Bronze history.',ttDays:30,transient:false,months:12},
+  compliance:{n:'Compliance',d:'90 days of time travel, plus Fail-safe, 36 months of Bronze history.',ttDays:90,transient:false,months:36}};
+// Ready scenarios: a profile (for the range) and every simple-mode input. Everything else comes from the page's defaults and the profile.
+const SCEN={
+  s_startup:{p:'small',n:'Small: Startup BI',v:{raw:2,medal:'bsg',env:'dp',ret:'minimal',freq:'daily',bihours:8,devs:1,bi:15,etlsize:'s',work:'bi',buy:'payg'}},
+  s_dept:{p:'small',n:'Small: Department analytics',v:{raw:5,medal:'bsg',env:'dp',ret:'standard',freq:'hourly',bihours:10,devs:2,bi:25,etlsize:'s',work:'bi',buy:'payg'}},
+  m_mid:{p:'medium',n:'Medium: Mid-market BI & ETL',v:{raw:15,medal:'bsg',env:'dqp',ret:'standard',freq:'hourly',bihours:10,devs:5,bi:60,etlsize:'m',work:'mixed',buy:'payg'}},
+  m_ecom:{p:'medium',n:'Medium: E-commerce near real-time',v:{raw:30,medal:'bsg',env:'dqp',ret:'standard',freq:'m15',bihours:14,devs:8,bi:120,etlsize:'m',work:'stream',buy:'payg'},x:{runmin:10}},
+  e_global:{p:'enterprise',n:'Enterprise: Global data platform',v:{raw:80,medal:'bsg',env:'dqp',ret:'compliance',freq:'hourly',bihours:18,devs:25,bi:350,etlsize:'l',work:'mixed',buy:'commit'}},
+  e_stream:{p:'enterprise',n:'Enterprise: Streaming & AI hub',v:{raw:120,medal:'bsg',env:'dqp',ret:'standard',freq:'stream',bihours:12,devs:30,bi:200,etlsize:'xl',work:'ai',buy:'commit'}}};
+let scen=null;
+const setLayers=k=>{for(const l of ['bronze','silver','gold'])$('#e_'+l).checked=LAYERS[k][l]};
+const setEnv=k=>{for(const e of ['dev','qa','prod'])$('#e_'+e).checked=ENVS[k][e]};
+const setRet=k=>{const r=RET[k];$('#e_tt').value=r.ttDays;$('#e_transient').checked=r.transient;$('#e_months').value=r.months};
+function applyScenario(key){
+  const s=SCEN[key];
+  // Start from the page's defaults, so a scenario always gives the same numbers.
+  document.querySelectorAll('#ef .eg input,#ef .eg select').forEach(el=>{
+    if(el.type==='checkbox')el.checked=el.defaultChecked;
+    else if(el.tagName==='SELECT')el.value=([...el.options].find(o=>o.defaultSelected)||el.options[0]).value;
+    else el.value=el.defaultValue});
+  applyProfile(s.p);
+  setLayers(s.v.medal);setEnv(s.v.env);setRet(s.v.ret);
+  for(const k of ['raw','freq','bihours','devs','bi','etlsize','work','buy'])$('#e_'+k).value=s.v[k];
+  // New raw data per month: the same share of raw data as the profile's expected values.
+  const pr=PROFILES[s.p],f=k=>PF.find(x=>x.k===k),mid=k=>pMid(f(k),pr.lo[k],pr.hi[k]);
+  $('#e_new').value=+(Math.round(s.v.raw*mid('newRaw')/mid('raw')/0.05)*0.05).toFixed(2);
+  for(const [k,v] of Object.entries(s.x||{}))$('#e_'+k).value=v;
+  scen=key;
+}
+// Show the matching option, or a Custom option that describes the current values.
+function pick(id,key,customText){
+  const sel=$('#'+id),c=sel.querySelector('option[value="custom"]');
+  c.textContent=customText;(key?sel.querySelector(`option[value="${key}"]`):c).selected=true;
+}
+// The profile whose ranges hold most of the inputs; a tie goes to the one closest in raw data.
+function detectProfile(I){
+  const val=f=>f.k==='env'?(I.qa?'dqp':I.dev?'dp':'p'):I[f.k];let best=null;
+  for(const [key,pr] of Object.entries(PROFILES)){
+    let n=0;
+    for(const f of PF){const x=val(f),a=pr.lo[f.k],b=pr.hi[f.k];
+      if(f.opts){const i=f.opts.indexOf(x),ix=i<0?f.opts.length:i,ia=f.opts.indexOf(a),ib=f.opts.indexOf(b);if(ix>=Math.min(ia,ib)&&ix<=Math.max(ia,ib))n++}
+      else if(x>=Math.min(a,b)&&x<=Math.max(a,b))n++}
+    const d=Math.abs(Math.log(I.raw/Math.sqrt(Math.max(pr.lo.raw,0.1)*Math.max(pr.hi.raw,0.1))));
+    if(!best||n>best.n||(n===best.n&&d<best.d))best={key,n,d};
+  }
+  return best;
+}
+function complexity(I){
+  const cnt=o=>Object.values(o).filter(Boolean).length;
+  const pts=[I.raw<10?0:I.raw<100?1:I.raw<500?2:3,{daily:0,h4:1,hourly:1,m15:2,stream:3}[I.freq]??1,{s:0,m:1,l:2,xl:3}[I.etlSize]??1,
+    Math.max(0,cnt({a:I.bronze,b:I.silver,c:I.gold})-1),Math.max(0,cnt({a:I.dev,b:I.qa,c:I.prod})-1),
+    I.ttDays>30||I.months>24?2:I.ttDays>7||I.months>12?1:0,I.devs<=3?0:I.devs<=10?1:2,I.bi<=50?0:I.bi<=500?1:2,
+    {bi:0,dwh:1,mixed:1,eng:1,other:1,stream:2,ai:2}[eVal('work')]??1];
+  return pts.reduce((a,b)=>a+b,0);
+}
+const CX_MAX=21;
+const TIPL={raw:'Raw data',freq:'Processing frequency',etlSize:'Compute tier',bi:'Business users',ttDays:'Time travel'};
+const rangeText=(f,pr)=>{const a=f.short?f.short[pr.lo[f.k]]:pText(f,pr.lo[f.k]),b=f.short?f.short[pr.hi[f.k]]:pText(f,pr.hi[f.k]);return a===b?a:a+' – '+b};
+function renderSimple(X){
+  const I=X.I;
+  $('#o_e_bihours').textContent=I.biHours+' h/day';
+  // Medallion: storage of each choice compared with Bronze only (Bronze keeps history; Silver and Gold are current data).
+  const b=(I.raw+I.newRaw*I.months)/I.comp,cur=I.raw/I.comp,s=cur*I.silverPct/100,g=cur*I.goldPct/100,mx=x=>' ('+x.toFixed(1)+'x)';
+  for(const [k,t,x] of [['b','Bronze only',1],['bs','Bronze + Silver',(b+s)/b],['bsg','Bronze + Silver + Gold',(b+s+g)/b]])$(`#e_s_medal option[value="${k}"]`).textContent=t+mx(x);
+  const lk=Object.keys(LAYERS).find(k=>['bronze','silver','gold'].every(l=>LAYERS[k][l]===I[l]));
+  pick('e_s_medal',lk,'Custom: '+(['Bronze','Silver','Gold'].filter(l=>I[l.toLowerCase()]).join(' + ')||'no layers'));
+  const ek=Object.keys(ENVS).find(k=>['dev','qa','prod'].every(e=>ENVS[k][e]===I[e]));
+  pick('e_s_env',ek,'Custom: '+([['DEV','dev'],['TEST','qa'],['PROD','prod']].filter(([,k])=>I[k]).map(([n])=>n).join(' + ')||'none'));
+  // Retention: time travel and Fail-safe storage on top of the data, averaged over the three platforms.
+  for(const [k,r] of Object.entries(RET)){
+    const P=estCalc(Object.assign({},I,{ttDays:r.ttDays,transient:r.transient,months:r.months})).P;
+    const pct=Math.round(P.reduce((a,p)=>a+(p.st.data?(p.st.tt+p.st.fs)/p.st.data:0),0)/P.length*100);
+    $(`#e_s_ret option[value="${k}"]`).textContent=`${r.n} (≈ +${pct.toLocaleString('en-US')}% storage)`;
+  }
+  const rk=Object.keys(RET).find(k=>RET[k].ttDays===I.ttDays&&RET[k].transient===I.transient&&RET[k].months===I.months);
+  const pl=(n,w)=>n+' '+w+(n===1?'':'s');
+  pick('e_s_ret',rk,X.custom||scen?'Custom':'From preset');
+  $('#e_ret_d').textContent=rk?RET[rk].d:`${pl(I.ttDays,'day')} of time travel${I.transient?', transient Bronze tables':''}, ${pl(I.months,'month')} of Bronze history.`;
+  // Presets: what each one fills in.
+  for(const [key,pr] of Object.entries(PROFILES))$('#e_tip_'+key).textContent=`${$(`#ef .eprofb[data-prof="${key}"]`).dataset.desc} Fills in the middle of each range:\n`
+    +PF.map(f=>(TIPL[f.k]||f.l.replace(/ \([^)]*\)$/,''))+': '+rangeText(f,pr)).join('\n');
+  const d=detectProfile(I);$('#e_det').textContent=PROFILES[d.key].n;$('#e_det_n').textContent=`(${d.n} of ${PF.length} inputs in range)`;
+  $('#e_cx').textContent=complexity(I)+' / '+CX_MAX;
+  $('#e_scen').value=scen||'';
+}
+// Tooltips: shown on hover and focus; Escape hides them.
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('#ef .pillw,#ef .ebadge').forEach(w=>{if(w.matches(':hover')||w.contains(document.activeElement))w.classList.add('tipoff')})});
+document.querySelectorAll('#ef .pillw,#ef .ebadge').forEach(w=>{const on=()=>w.classList.remove('tipoff');w.addEventListener('mouseleave',on);w.addEventListener('focusout',on)});
 function onEst(e){
   const t=e.target;
+  if(t.id==='e_scen'){if(e.type==='change'&&t.value){applyScenario(t.value);renderEst()}return}
   if(t.dataset&&t.dataset.pk){   // a low or high value in Advanced assumptions
     const f=PF.find(f=>f.k===t.dataset.pk);let v=t.value;
     if(!f.opts){v=parseFloat(v);if(!isFinite(v))return;v=Math.min(f.max,Math.max(f.min,v))}
     PROFILES[profKey][t.dataset.pw][f.k]=v;
-    if(!custom)applyProfile(profKey,true);
-  }else if(t.closest('.eg'))custom=true;   // any input in the cards above
+    if(!custom&&!scen)applyProfile(profKey,true);
+  }else if(t.closest('.eg')){   // any input in the cards above or in Advanced settings
+    if(t.value!=='custom'){if(t.id==='e_s_medal')setLayers(t.value);else if(t.id==='e_s_env')setEnv(t.value);else if(t.id==='e_s_ret')setRet(t.value)}
+    custom=true;scen=null;
+  }
   renderEst();
 }
 $('#ef').addEventListener('input',onEst);$('#ef').addEventListener('change',onEst);
 $('#ef').addEventListener('submit',e=>e.preventDefault());
-document.querySelectorAll('#ef .eprofb').forEach(b=>b.addEventListener('click',()=>{applyProfile(b.dataset.prof);renderEst()}));
+document.querySelectorAll('#ef .eprofb').forEach(b=>b.addEventListener('click',()=>{applyProfile(b.dataset.prof);scen=null;renderEst()}));
 applyProfile('medium');renderEst();
 EXPORTS.estimator={p:'e_',type:'Running cost estimator',title:'Running cost estimate',file:'Running cost estimate',sections:()=>{
   const X=estAll(),I=X.I,yn=b=>b?'Yes':'No',list=o=>Object.keys(o).filter(k=>o[k]).join(', ')||'None';
   const items=[['ETL compute','etl'],['BI compute','bi'],['Developer compute','dev'],['Data storage','data'],['Time travel storage','tt'],['Fail-safe storage','fs']];
   const block=(name,S)=>[...items.map(([l,k])=>[name+': '+l,...S.P.map(p=>p.parts[k])]),
-    ...['PROD','DEV','QA'].filter(e=>S.P[0].env[e]!==null).map(e=>[name+': '+e+' total',...S.P.map(p=>p.env[e])]),
+    ...['PROD','DEV','TEST'].filter(e=>S.P[0].env[e]!==null).map(e=>[name+': '+e+' total',...S.P.map(p=>p.env[e])]),
     [name+': Total per month',...S.P.map(p=>p.c+p.s)]];
   return [
     {key:'inputs',label:'Inputs',kind:'pairs',rows:[
       ['Organization size profile',X.pr.n+(X.custom?' (custom: inputs changed after choosing it)':'')],
+      ['Scenario',scen?SCEN[scen].n:'Custom'],['Primary workload focus',opt('e_work')],
       ['Initial raw data volume',I.raw+' TB'],['New raw data per month',I.newRaw+' TB'],['Compression ratio',I.comp+':1'],
       ['Medallion layers',list({Bronze:I.bronze,Silver:I.silver,Gold:I.gold})],['Silver size',I.silverPct+'% of Bronze'],['Gold size',I.goldPct+'% of Bronze'],
       ['Bronze history kept',I.months+' months'],['Time Travel / Delta retention',I.ttDays+' days'+(X.snowTT<I.ttDays?' ('+X.snowTT+' day for Snowflake Standard)':'')],
       ['Daily change rate',I.change+'%'],['Transient tables for Bronze (Snowflake)',yn(I.transient)],
       ['Refresh frequency',opt('e_freq')],['Average run duration',X.stream?'— (streaming)':I.runMin+' minutes'],['ETL compute size',opt('e_etlsize')],['ETL hours per day',X.stream?'24 (streaming)':num1(X.etlDay)],
       ['Developers',I.devs],['Developer hours per day',I.devHours],['Active BI users',I.bi],['BI hours per day',I.biHours],['Peak concurrency',I.peak+'% of BI users'],['Active days per month',I.days],
-      ['Environments',list({DEV:I.dev,QA:I.qa,PROD:I.prod})],['DEV compute / data',I.devC+'% / '+I.devD+'% of PROD'],['QA compute / data',I.qaC+'% / '+I.qaD+'% of PROD'],
+      ['Environments',list({DEV:I.dev,TEST:I.qa,PROD:I.prod})],['DEV compute / data',I.devC+'% / '+I.devD+'% of PROD'],['TEST compute / data',I.qaC+'% / '+I.qaD+'% of PROD'],
       ['Snowflake edition',opt('e_edition')],['Purchasing model',opt('e_buy')]]},
     {key:'profile',label:'Profile ranges',kind:'grid',text:true,cols:['Assumption ('+X.pr.n+' profile)','Low','Expected','High'],
       rows:PF.map(f=>[f.l,pText(f,X.pr.lo[f.k]),curText(f,I),pText(f,X.pr.hi[f.k])])},
@@ -1055,7 +1200,7 @@ EXPORTS.estimator={p:'e_',type:'Running cost estimator',title:'Running cost esti
       ['Size mapping','Small / Medium / Large / X-Large = Databricks 12/24/40/80 DBU/hr, Snowflake 2/4/8/16 credits/hr, Fabric 16/32/64/128 CU'],
       ['Silver and Gold','Current state: initial raw ÷ compression × their %'],['Time travel storage','Layer size × daily change rate × retention days'],
       ['Snowflake Fail-safe','7 days × daily changes, permanent tables only'],['Streaming','ETL runs 730 hours a month'],
-      ['Fabric capacity','Smallest F SKU covering average CU over active hours; cost split by CU-hours'],['Environments','DEV and QA cost a share of PROD compute and data']]},
+      ['Fabric capacity','Smallest F SKU covering average CU over active hours; cost split by CU-hours'],['Environments','DEV and TEST cost a share of PROD compute and data']]},
     {key:'results',label:'Results per platform',kind:'cost',P:X.P,low:X.low},
     {key:'range',label:'Cost range',kind:'grid',cols:['Cost ('+X.pr.n+' profile)','Databricks','Snowflake','Microsoft Fabric'],rows:[
       ['Low per month',...X.P.map(p=>p.lo)],['Expected per month',...X.P.map(p=>p.t)],['High per month',...X.P.map(p=>p.hi)],

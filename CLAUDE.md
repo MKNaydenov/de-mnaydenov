@@ -20,8 +20,9 @@ block in `<header>` and a content block in `<main>`, marked `data-view`; the
 - **Discovery questionnaire** (`#discovery`): form `#df`, send box ids
   starting with `d_`. See "Discovery questionnaire" below. Old `#technical`
   and `#business` links open its start step.
-- **Running cost estimator** (`#estimator`): detailed inputs (form `#ef`, ids
-  starting with `e_`), three cost cards with a breakdown, and an export box with
+- **Running cost estimator** (`#estimator`): presets and scenarios, simple
+  inputs and Advanced settings (form `#ef`, ids starting with `e_`), three cost
+  cards with a breakdown, and an export box with
   no email. See "Running cost estimator" below.
 - **Data ingestion cost estimator** (`#ingestion`): form `#inf`, ids starting
   with `i_`, four tool cards and an export box with no email. See "Data
@@ -76,15 +77,48 @@ high, and `renderEst()` draws the cards. Prices come only from `prices.json`;
 every other number is an input or an assumption, and the page and exports say
 so. It doesn't change the quick cost estimate's `calc()`.
 
+- **Layout:** a top bar, 11 simple inputs, and everything else in a collapsed
+  "Advanced settings" section (with the profile ranges). All inputs keep their
+  `e_` ids, so `estInputs()` reads them wherever they are; the simple-mode
+  parts are drawn by `renderSimple()`, called at the end of `renderEst()`.
+- **Top bar:** "Quick-start presets" (the profiles as pill buttons, each with
+  an ⓘ tooltip built from `PROFILES`), "Ready scenarios" (`SCEN`), "Detected
+  profile" (`detectProfile()`: the profile whose ranges hold most inputs; a tie
+  goes to the closest in raw data) and "Complexity score" (`complexity()`, out
+  of `CX_MAX` = 21: points for raw data, frequency, compute tier, layers,
+  environments, retention, developers, business users and workload focus). The
+  score doesn't change the cost.
+- **Simple inputs:** raw data volume, medallion architecture, environments,
+  retention policy, processing frequency (`e_freq`, with Every 4 hours because
+  the Medium profile uses it), active compute per day (= BI hours), developers,
+  business users (= BI users), compute tier (= ETL size), primary workload
+  focus (`e_work`: only for the complexity score and the export) and purchasing
+  model. Snowflake edition is in Advanced settings.
+- **Combined dropdowns:** Medallion (`LAYERS`), Environments (`ENVS`) and
+  Retention (`RET`: Minimal = 7 days, transient Bronze, 6 months; Standard =
+  30 days, 12 months; Compliance = 90 days, 36 months; Standard and Compliance
+  keep Fail-safe) only set the checkboxes and numbers in Advanced settings, and
+  are read back from them. When nothing matches they show "Custom" ("From
+  preset" right after choosing a preset, whose history and Time Travel ranges
+  don't match a policy). Medallion options show storage compared with Bronze
+  only; Retention options show time travel + Fail-safe as % of the data,
+  averaged over the three platforms, and a line under the dropdown describes
+  the policy.
 - **Profiles** (`PROFILES`, fields in `PF`): Small, Medium (default) and
   Enterprise, each with a low and a high value for initial raw data, new raw
   data per month, Bronze history, refresh frequency, ETL size, developers, BI
   users, environments and Time Travel days. The low/high values are editable
-  in Advanced assumptions (for this visit only).
-- **Choosing a profile** fills those inputs with the expected value: the middle
+  in Advanced settings (for this visit only).
+- **Choosing a preset** fills those inputs with the expected value: the middle
   of the range, rounded to the input's step; with two options, the first. Other
-  inputs are left as they are. Changing any input in the cards shows "Custom"
-  on the profile; clicking the profile again resets its inputs.
+  inputs are left as they are. Changing any input shows "Custom" on the preset;
+  clicking it again resets its inputs.
+- **Scenarios** (`applyScenario()`): reset every input to the page's default,
+  apply the scenario's profile, set the simple inputs, set new raw data per
+  month to the same share of raw data as the profile's expected values (10%),
+  then apply the scenario's extra values (`x`: E-commerce runs take 10
+  minutes). The result equals typing the same values in by hand. Editing any
+  input afterwards clears the scenario (the export then says "Custom").
 - **Range:** Expected = the form's inputs. Low and High = the same inputs with
   every profile field at its low or high value. Cards show Expected per month
   and per year, the range, and a range bar (one scale for all three cards). The
@@ -113,11 +147,12 @@ so. It doesn't change the quick cost estimate's `calc()`.
   the active hours, or 730 hours with streaming or a reservation (with the
   `fabRes` discount). The cost is split over ETL, BI and developers by
   CU-hours.
-- **Environments:** compute and storage are worked out for PROD. DEV and QA add
+- **Environments:** compute and storage are worked out for PROD. DEV and TEST add
   their % of PROD compute and of PROD storage (defaults 25/25 and 10/20).
 - **Storage cost:** (data + time travel + Fail-safe) × `dbxSto`, `snowSto` or
   `fabSto`, per environment.
-- **Export sections:** Inputs (with the profile), Profile ranges (Low |
+- **Export sections:** Inputs (with the profile, the scenario name or
+  "Custom", and the workload focus), Profile ranges (Low |
   Expected | High), Assumptions, Results per platform (Expected), Cost range
   (low, expected and high per month and per year) and Breakdown (every item for
   Low, Expected and High, one column per platform).
