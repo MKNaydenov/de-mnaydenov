@@ -24,8 +24,9 @@ block in `<header>` and a content block in `<main>`, marked `data-view`; the
   inputs and Advanced settings (form `#ef`, ids starting with `e_`), three cost
   cards with a breakdown, and an export box with
   no email. See "Running cost estimator" below.
-- **Data ingestion cost estimator** (`#ingestion`): form `#inf`, ids starting
-  with `i_`, four tool cards and an export box with no email. See "Data
+- **Data ingestion cost estimator** (`#ingestion`): presets and scenarios,
+  simple inputs and Advanced settings (form `#inf`, ids starting with `i_`),
+  four tool cards and an export box with no email. See "Data
   ingestion cost estimator" below.
 
 Each view has its own form, so answers are kept when switching. The send box
@@ -162,20 +163,49 @@ so. It doesn't change the quick cost estimate's `calc()`.
 
 Compares Azure Data Factory, Fivetran, Airbyte and Snowflake Openflow.
 `ingCalc(inputs)` computes one scenario, `ingAll()` low, expected and high, and
-`renderIng()` draws the cards. It uses the same profile pattern as the running
-cost estimator (`IPROFILES`, fields in `IPF`): Small, Medium (default) and
-Enterprise set database, SaaS/API and file connections, changed rows per month,
-sync frequency, self-hosted IR nodes (Small 1, Medium 1–2, Enterprise 2–4) and
-the Openflow runtime (size, nodes, hours a day: Small 1 vCPU, 1 node, 8–24 h;
-Medium 4 vCPU, 1–2 nodes, 24 h; Enterprise 8 vCPU, 2–4 nodes, 24 h). Breakdown lines show cents below $10.
+`renderIng()` draws the cards. Breakdown lines show cents below $10.
+
+- **Layout:** like the running cost estimator: a top bar ("Quick-start
+  presets" with ⓘ tooltips, "Ready scenarios", "Detected profile" from
+  `iDetect()`, "Complexity score" from `iComplexity()`, out of `ICX_MAX` = 16),
+  simple inputs, and a collapsed "Advanced settings" section with everything
+  else and the profile ranges. The simple-mode parts are drawn by
+  `renderISimple()`, called at the end of `renderIng()`.
+- **Simple inputs:** "Sources and volume" (databases, SaaS / API apps and file
+  sources: a number and a typical size per source, Small / Medium / Large /
+  Very large, with examples in each ⓘ), sync frequency, initial load (None,
+  Small, Medium, Large = 0 / 50 / 550 / 5,500 GB, the middle of each band),
+  Azure Data Factory (sources on-premises; pipeline complexity: Simple copy =
+  2 min and 2 activity runs, Standard = 5 and 3, Complex = 15 and 6, which
+  sets the copy duration and activity runs in Advanced settings, "Custom" when
+  they don't match) and "Vendor plans" (Fivetran plan, Snowflake edition).
+- **Derived inputs:** `ingInputs()` reads the form and `iDerive()` turns it
+  into what `ingCalc()` reads: changed rows per type = number × the size
+  band's rows per source (bands: 0.5 / 5 / 25 / 100 M a month, assumptions,
+  editable in Advanced settings), total rows, each type's share of them, and,
+  with auto-size, the Openflow runtime. `ingCalc()` itself is unchanged.
+- **Openflow auto-size** (`ofAutoSize()`, assumption): under 20 M rows a month
+  with daily syncs, Small runtime, 1 node, 8 h a day; up to 200 M, Medium, 1
+  node, 24 h; up to 1,000 M, Medium, 2 nodes, 24 h; above, Large, 3 nodes,
+  24 h. The card shows "Auto-sized: …". Changing the runtime size, nodes or
+  hours in Advanced settings switches to "Manual" ("Use auto-size again"
+  returns); choosing a preset or scenario turns auto-size back on. The BYOC
+  infrastructure override doesn't change the mode.
+- **Profiles** (`IPROFILES`, fields in `IPF`): Small, Medium (default) and
+  Enterprise set the number of databases, SaaS / API apps and file sources,
+  their typical sizes, the sync frequency and the self-hosted IR nodes (Small
+  1, Medium 1–2, Enterprise 2–4). Low and High are derived again from those
+  values (`withIProf()`), so with auto-size Openflow is sized for the low and
+  high rows too.
+- **Scenarios** (`ISCEN`, `iApplyScenario()`): reset every input to the
+  page's default, apply the profile, then set every simple input. Editing any
+  input afterwards clears the scenario (the export then says "Custom").
 
 - **Prices:** the `ingestion` section of `prices.json`, read by `loadIng()`,
   with `FALLBACK_INGESTION` in `index.html` when the file can't be loaded (keep
   it in step by hand; the update script copies only `rates` into
   `FALLBACK_PRICES`). Openflow uses the Snowflake credit price from `rates`.
-- **Rows by type:** changed rows × each type's share (default 60 / 30 / 10).
-  A type with no connections gets none; its share goes to the others. Shares
-  that don't add up to 100% are scaled.
+- **Rows by type:** number of sources × the typical size per source.
 - **Azure Data Factory:** pipeline runs = connections × runs a day (1 / 4 / 24
   / 96) × active days. Cost = runs × activity runs per run ÷ 1,000 ×
   `adfRunsPer1000` + runs × copy minutes ÷ 60 × DIUs × `adfDiuHour` (Azure
@@ -206,11 +236,12 @@ Medium 4 vCPU, 1–2 nodes, 24 h; Enterprise 8 vCPU, 2–4 nodes, 24 h). Breakdo
   billed per instance (Table 1(f)) and isn't estimated. If the rate is null the
   card says "Rate needed" and is left out of the comparison.
 - **Initial load (one-off, not in the monthly total):** Fivetran $0 (initial
-  syncs are free MAR); Airbyte = credits for the GB, split by the shares (API
-  rows = GB ÷ row size), before included credits; ADF and Openflow not
+  syncs are free MAR); Airbyte = credits for the GB, split like the monthly
+  rows (API rows = GB ÷ row size), before included credits; ADF and Openflow not
   estimated.
-- **Export sections:** Inputs, Profile ranges, Assumptions, Results per tool,
-  Cost range, Breakdown (each item for Low, Expected and High) and Prices used.
+- **Export sections:** Inputs (with the scenario name or "Custom", the
+  sources with their sizes, the total rows and the Openflow sizing mode),
+  Profile ranges, Assumptions, Results per tool, Cost range, Breakdown (each item for Low, Expected and High) and Prices used.
   Grid cells that aren't numbers (e.g. "Rate needed") are written as text.
 
 ## Export

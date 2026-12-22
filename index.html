@@ -114,19 +114,26 @@ footer a,.how a,.learn a,.prices a{color:var(--acc)}
 @media (max-width:640px){.eprof{grid-template-columns:1fr}.eprofb{min-height:0}}
 .etopr{display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px 32px}.etopg{min-width:0}.escen{flex:1 1 100%;max-width:720px}
 .c .etoph,.etoph{display:block;font-size:15px;font-weight:700;margin:0 0 8px;color:var(--ink)}
-#ef .eprof.pills{position:relative;display:flex;flex-wrap:wrap;gap:8px 6px}.pillw{display:inline-flex;align-items:center}
-#ef .pills .eprofb{flex-direction:row;align-items:center;gap:8px;min-height:44px;padding:8px 18px;border-radius:999px;font-weight:500}
-#ef .pills .eprofb[aria-pressed=true]{padding:7px 17px}#ef .pills .ecus{position:static}
+.eprof.pills{position:relative;display:flex;flex-wrap:wrap;gap:8px 6px}.pillw{display:inline-flex;align-items:center}
+.pills .eprofb{flex-direction:row;align-items:center;gap:8px;min-height:44px;padding:8px 18px;border-radius:999px;font-weight:500}
+.pills .eprofb[aria-pressed=true]{padding:7px 17px}.pills .ecus{position:static}
 .tipb{display:inline-grid;place-items:center;min-width:44px;min-height:44px;padding:0;border:0;border-radius:8px;background:none;color:var(--mut);font-size:18px;line-height:1;cursor:help}
 .tipb:hover{color:var(--acc)}.tipb:focus-visible{outline:3px solid var(--acc);outline-offset:-4px}
 .tipt{position:absolute;left:0;top:calc(100% + 2px);z-index:5;width:max-content;max-width:min(460px,100%);padding:10px 12px;font-size:13px;line-height:1.45;font-weight:400;color:var(--ink);background:var(--pan);border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 20px rgb(0 0 0/.14);visibility:hidden;white-space:pre-line}
 .tipb:hover+.tipt,.tipb:focus+.tipt,.tipt:hover{visibility:visible}.tipoff .tipt{visibility:hidden!important}
 .ebadges{position:relative;display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .ebadge{display:inline-flex;flex-wrap:wrap;align-items:center;gap:0 6px;min-height:36px;padding:2px 12px;border:1px solid var(--line);border-radius:18px;background:var(--pan);font-size:14px}
-.ebadge b{color:var(--acc)}.ebadge>span,.ebadge small{white-space:nowrap}.ebadge small{color:var(--mut);font-size:12px}.ebadge .tipb{min-width:32px;min-height:32px;margin-right:-8px}
+.ebadge b{color:var(--acc)}.ebadge>span:not(.tipt),.ebadge small{white-space:nowrap}.ebadge small{color:var(--mut);font-size:12px}.ebadge .tipb{min-width:32px;min-height:32px;margin-right:-8px}
 .etop p.eprofh{margin:12px 0 0;font-size:13px;color:var(--mut)}
 .eadvs{grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:4px 28px;margin-top:4px}
 .eadvs fieldset.eg{border:0;border-top:1px solid var(--line);padding:12px 0 6px;margin:0}.eadvs .ef{clear:both}
+.isrcg{position:relative;display:grid;gap:8px}
+.isrch,.isrcr{display:grid;grid-template-columns:minmax(0,1fr) 96px minmax(0,1.4fr);gap:8px 12px;align-items:center}
+.isrch{font-size:12px;color:var(--mut)}.isrcl{display:inline-flex;align-items:center;font-weight:500}
+.isrc .tipt{max-width:min(520px,100%)}.itot{margin:12px 0 0!important;font-size:14px!important;color:var(--ink)!important;font-weight:500}
+@media (max-width:900px){.proj .isrc{grid-column:1/-1}}
+@media (max-width:640px){.isrch{display:none}.isrcr{grid-template-columns:96px minmax(0,1fr);padding-top:4px}.isrcl{grid-column:1/-1}}
+.iofauto{padding:0;min-height:44px;margin:-4px 0 0}
 .eprt-h{font-size:15px;margin:22px 0 4px}.eprtw{overflow-x:auto}
 .eprt{border-collapse:collapse;width:100%;max-width:640px;font-size:14px}
 .eprt th,.eprt td{padding:6px 8px 6px 0;text-align:left;border-top:1px solid var(--line);font-weight:400}.eprt thead th{font-weight:700;color:var(--mut);border-top:0}
@@ -381,23 +388,55 @@ button.lnk{background:none;border:0;padding:0 8px;color:var(--acc);text-decorati
 <div data-view="ingestion" hidden>
 <form id="inf" novalidate>
 
-<h2>Organization size</h2>
-<div class="eprof" role="group" aria-label="Organization size profile"><button type="button" class="eprofb" data-prof="small" aria-pressed="false"><b>Small</b><span>A few sources, a few million changed rows, daily syncs.</span><em class="ecus" hidden>Custom</em></button><button type="button" class="eprofb" data-prof="medium" aria-pressed="true"><b>Medium</b><span>Several databases and SaaS apps, hourly syncs.</span><em class="ecus" hidden>Custom</em></button><button type="button" class="eprofb" data-prof="enterprise" aria-pressed="false"><b>Enterprise</b><span>Many sources, high volume, syncs every 15 minutes.</span><em class="ecus" hidden>Custom</em></button></div>
-<p class="hint eprofh">A profile fills the connections, changed rows, sync frequency and Openflow runtime below with its expected values, the middle of its low to high range, and the results show that range. The ranges are assumptions, not vendor prices: change them in Advanced assumptions.</p>
+<div class="c etop">
+ <div class="etopr">
+  <div class="etopg">
+   <h2 class="etoph" id="i_pre_h">Quick-start presets</h2>
+   <div class="eprof pills" role="group" aria-labelledby="i_pre_h">
+    <span class="pillw"><button type="button" class="eprofb" data-prof="small" data-desc="A few sources, a few million changed rows, daily syncs." aria-pressed="false" aria-describedby="i_tip_small">Small<em class="ecus" hidden>Custom</em></button><button type="button" class="tipb" aria-label="What the Small preset fills in" aria-describedby="i_tip_small">ⓘ</button><span class="tipt" role="tooltip" id="i_tip_small"></span></span>
+    <span class="pillw"><button type="button" class="eprofb" data-prof="medium" data-desc="Several databases and SaaS apps, hourly syncs." aria-pressed="true" aria-describedby="i_tip_medium">Medium<em class="ecus" hidden>Custom</em></button><button type="button" class="tipb" aria-label="What the Medium preset fills in" aria-describedby="i_tip_medium">ⓘ</button><span class="tipt" role="tooltip" id="i_tip_medium"></span></span>
+    <span class="pillw"><button type="button" class="eprofb" data-prof="enterprise" data-desc="Many sources, high volume, syncs every 15 minutes." aria-pressed="false" aria-describedby="i_tip_enterprise">Enterprise<em class="ecus" hidden>Custom</em></button><button type="button" class="tipb" aria-label="What the Enterprise preset fills in" aria-describedby="i_tip_enterprise">ⓘ</button><span class="tipt" role="tooltip" id="i_tip_enterprise"></span></span>
+   </div>
+  </div>
+  <div class="etopg escen">
+   <label class="etoph" for="i_scen">Ready scenarios</label>
+   <select id="i_scen"><option value="" selected>-- Load a preset scenario --</option><option value="s_erp">Small: ERP + CRM nightly (1 database · 2 SaaS · Daily · cloud)</option><option value="s_files">Small: Spreadsheets and files (1 SaaS · 3 files · Daily · cloud)</option><option value="m_mid">Medium: Mid-market hourly (4 databases · 6 SaaS · 2 files · Hourly · on-premises)</option><option value="m_saas">Medium: SaaS-heavy marketing stack (1 database · 12 SaaS · Hourly · cloud)</option><option value="e_erp">Enterprise: Global ERP with CDC (15 databases · 20 SaaS · 5 files · 15 min · on-premises)</option><option value="e_event">Enterprise: High-volume event data (8 databases · 10 SaaS · 15 min · cloud)</option></select>
+  </div>
+ </div>
+ <div class="ebadges">
+  <span class="ebadge"><span>Detected profile: <b id="i_det"></b></span><small id="i_det_n"></small></span>
+  <span class="ebadge">Complexity score: <b id="i_cx"></b><button type="button" class="tipb" aria-label="How the complexity score works" aria-describedby="i_tip_cx">ⓘ</button><span class="tipt" role="tooltip" id="i_tip_cx">One point for each step up in connections (4, 16 and 41), changed rows (20, 200 and 1,000 million a month), sync frequency, source types, initial load and pipeline complexity, and two for on-premises sources. A guide to how much there is to build and run; it doesn't change the cost.</span></span>
+ </div>
+ <p class="hint eprofh">A preset fills the sources, sizes, sync frequency and self-hosted runtime nodes with the expected values of its range, and the results show that range. A scenario loads a complete example. The detected profile is the one whose ranges fit most of your inputs. The ranges are assumptions, not vendor prices: change them in Advanced settings.</p>
+</div>
 
 <h2>Your inputs</h2>
 <div class="grid proj est">
- <fieldset class="c eg"><legend>1. Sources</legend><p class="hint">How many source connections you load: one per database, SaaS app or API, or file location.</p><div class="ef"><label for="i_db">Database connections</label><input type="number" id="i_db" min="0" max="500" step="1" value="6" inputmode="numeric"></div><div class="ef"><label for="i_saas">SaaS / API connections</label><input type="number" id="i_saas" min="0" max="500" step="1" value="7" inputmode="numeric"></div><div class="ef"><label for="i_files">File connections</label><input type="number" id="i_files" min="0" max="500" step="1" value="2" inputmode="numeric"></div></fieldset>
- <fieldset class="c eg"><legend>2. Volume</legend><p class="hint">Rows that are new or changed each month, across all sources.</p><div class="ef"><label for="i_rows">Changed rows per month (millions)</label><input type="number" id="i_rows" min="0" max="100000" step="0.5" value="105" inputmode="decimal"></div><div class="ef"><label for="i_sh_db">Share from databases (%)</label><input type="number" id="i_sh_db" min="0" max="100" step="1" value="60" inputmode="decimal"></div><div class="ef"><label for="i_sh_saas">Share from SaaS / API (%)</label><input type="number" id="i_sh_saas" min="0" max="100" step="1" value="30" inputmode="decimal"></div><div class="ef"><label for="i_sh_files">Share from files (%)</label><input type="number" id="i_sh_files" min="0" max="100" step="1" value="10" inputmode="decimal"></div><div class="ef"><label for="i_kb">Average row size (KB, assumption)</label><input type="number" id="i_kb" min="0.01" max="1000" step="0.1" value="1" inputmode="decimal"></div><div class="ef"><label for="i_init">Initial load (GB, one-off)</label><p class="hint">Shown as a separate one-off cost, not in the monthly total.</p><input type="number" id="i_init" min="0" max="1000000" step="1" value="0" inputmode="decimal"></div><p class="hint enote" id="i_share_note" hidden></p></fieldset>
- <fieldset class="c eg"><legend>3. Sync frequency</legend><p class="hint">How often each connection syncs.</p><div class="ef"><label for="i_freq">Sync frequency</label><select id="i_freq"><option value="daily">Daily (1 run)</option><option value="h6">Every 6 hours (4 runs)</option><option value="hourly" selected>Hourly (24 runs)</option><option value="m15">Every 15 minutes (96 runs)</option></select></div><div class="ef"><label for="i_days">Active days per month</label><select id="i_days"><option value="30" selected>Every day (30 days)</option><option value="22">Weekdays (22 days)</option></select></div></fieldset>
- <fieldset class="c eg"><legend>4. Azure Data Factory</legend><p class="hint">How long each copy runs. These are assumptions: check them against your own pipeline runs.</p><div class="ef"><label for="i_adf_min">Average copy duration per run (minutes)</label><input type="number" id="i_adf_min" min="0" max="1440" step="1" value="5" inputmode="decimal"></div><div class="ef"><label for="i_adf_diu">DIUs per copy (Azure integration runtime only)</label><input type="number" id="i_adf_diu" min="2" max="256" step="1" value="4" inputmode="numeric"></div><div class="ef"><label for="i_adf_act">Activity runs per pipeline run (assumption)</label><input type="number" id="i_adf_act" min="1" max="100" step="1" value="3" inputmode="numeric"></div><div class="ef"><label for="i_adf_onprem">Sources on-premises (needs a self-hosted integration runtime)</label><select id="i_adf_onprem"><option value="no" selected>No</option><option value="yes">Yes</option></select></div><div class="ef"><label for="i_adf_nodes">Self-hosted IR nodes (assumption)</label><p class="hint">Set by the profile. Each node is one always-on VM.</p><input type="number" id="i_adf_nodes" min="1" max="100" step="1" value="2" inputmode="numeric"></div><div class="ef"><label for="i_adf_jobs">Concurrent copy jobs per node (assumption)</label><p class="hint">Used only to check whether the nodes can keep up; it doesn't change the cost.</p><input type="number" id="i_adf_jobs" min="1" max="100" step="1" value="8" inputmode="numeric"></div><div class="ef"><label for="i_adf_xcopy">Copy time on self-hosted vs Azure runtime (×, assumption)</label><p class="hint">A self-hosted runtime copies from your own servers, so large volumes usually need more nodes and longer copy times.</p><input type="number" id="i_adf_xcopy" min="1" max="20" step="0.5" value="2" inputmode="decimal"></div><div class="ef"><label for="i_adf_vm">Self-hosted integration runtime VM ($ per month per node, assumption)</label><p class="hint">An always-on 4-vCPU Windows VM in East US. Leave empty to use the estimate.</p><input type="number" id="i_adf_vm" min="0" max="1000000" step="1" value="" placeholder="Estimate" inputmode="decimal"></div></fieldset>
- <fieldset class="c eg"><legend>5. Snowflake Openflow</legend><p class="hint">Priced as a BYOC deployment (runtime in your own cloud account): 0.0225 credits per vCPU-hour. A Snowflake-hosted (SPCS) runtime is billed per instance instead and isn't estimated here. CDC usually runs all day.</p><div class="ef"><label for="i_of_size">Runtime size</label><select id="i_of_size"><option value="s">Small (1 vCPU)</option><option value="m" selected>Medium (4 vCPU)</option><option value="l">Large (8 vCPU)</option></select></div><div class="ef"><label for="i_of_nodes">Nodes</label><input type="number" id="i_of_nodes" min="1" max="100" step="1" value="1" inputmode="numeric"></div><div class="ef"><label for="i_of_hours">Hours per day</label><input type="number" id="i_of_hours" min="0" max="24" step="0.5" value="24" inputmode="decimal"></div><div class="ef"><label for="i_of_byoc">BYOC infrastructure ($ per month, assumption)</label><p class="hint">What you pay AWS for the servers. Leave empty to use the estimate: the always-on management node plus one EC2 instance per runtime node, at AWS on-demand prices (us-east-1).</p><input type="number" id="i_of_byoc" min="0" max="1000000" step="10" value="" placeholder="Estimate" inputmode="decimal"></div><div class="ef"><label for="i_edition">Snowflake edition (credit price)</label><select id="i_edition"><option value="std">Standard</option><option value="ent" selected>Enterprise</option><option value="bc">Business Critical</option></select></div></fieldset>
- <fieldset class="c eg"><legend>6. Fivetran plan</legend><p class="hint">Fivetran prices each connection by its monthly active rows (MAR). Higher plans cost more per row.</p><div class="ef"><label for="i_ft_plan">Plan</label><select id="i_ft_plan"><option value="standard" selected>Standard</option><option value="enterprise">Enterprise</option><option value="businessCritical">Business Critical</option></select></div></fieldset>
-<details class="c full eadv">
- <summary>Advanced assumptions</summary>
- <p class="hint">These are assumptions, not vendor prices. All the defaults on this page are assumptions too: change them to match your sources.</p>
+ <fieldset class="c eg wide isrc"><legend>Sources and volume</legend><p class="hint">How many sources you load, and how many rows change in a typical one each month.</p>
+  <div class="isrcg">
+   <div class="isrch" aria-hidden="true"><span></span><span>Number</span><span>Typical size per source</span></div>
+   <div class="isrcr"><span class="isrcl tipw">Databases<button type="button" class="tipb" aria-label="Examples of database sizes" aria-describedby="i_tip_db">ⓘ</button><span class="tipt" role="tooltip" id="i_tip_db"></span></span><input type="number" id="i_db" aria-label="Number of databases" min="0" max="500" step="1" value="6" inputmode="numeric"><select id="i_sz_db" aria-label="Typical size per database"><option value="s">Small</option><option value="m" selected>Medium</option><option value="l">Large</option><option value="xl">Very large</option></select></div>
+   <div class="isrcr"><span class="isrcl tipw">SaaS / API apps<button type="button" class="tipb" aria-label="Examples of SaaS and API sizes" aria-describedby="i_tip_saas">ⓘ</button><span class="tipt" role="tooltip" id="i_tip_saas"></span></span><input type="number" id="i_saas" aria-label="Number of SaaS and API apps" min="0" max="500" step="1" value="7" inputmode="numeric"><select id="i_sz_saas" aria-label="Typical size per SaaS or API app"><option value="s" selected>Small</option><option value="m">Medium</option><option value="l">Large</option><option value="xl">Very large</option></select></div>
+   <div class="isrcr"><span class="isrcl tipw">File sources<button type="button" class="tipb" aria-label="Examples of file source sizes" aria-describedby="i_tip_files">ⓘ</button><span class="tipt" role="tooltip" id="i_tip_files"></span></span><input type="number" id="i_files" aria-label="Number of file sources" min="0" max="500" step="1" value="2" inputmode="numeric"><select id="i_sz_files" aria-label="Typical size per file source"><option value="s" selected>Small</option><option value="m">Medium</option><option value="l">Large</option><option value="xl">Very large</option></select></div>
+  </div>
+  <p class="itot" id="i_total" aria-live="polite"></p>
+ </fieldset>
+ <div class="c eg"><label for="i_freq">Sync frequency</label><p class="hint">How often each source syncs.</p><select id="i_freq"><option value="daily">Daily (1 run)</option><option value="h6">Every 6 hours (4 runs)</option><option value="hourly" selected>Hourly (24 runs)</option><option value="m15">Every 15 minutes (96 runs)</option></select></div>
+ <div class="c eg"><label for="i_init">Initial load</label><p class="hint">The one-off first copy of your data, shown separately from the monthly cost.</p><select id="i_init"><option value="0" selected>None</option><option value="50">Small (under 100 GB)</option><option value="550">Medium (100 GB – 1 TB)</option><option value="5500">Large (1–10 TB)</option></select></div>
+ <fieldset class="c eg"><legend>Azure Data Factory</legend><p class="hint">Only changes the Azure Data Factory card. On-premises sources use a self-hosted integration runtime.</p><div class="ef"><label for="i_adf_onprem">Sources on-premises?</label><select id="i_adf_onprem"><option value="no" selected>No</option><option value="yes">Yes</option></select></div><div class="ef"><label for="i_s_cx">Pipeline complexity</label><p class="hint">Copy minutes and activity runs per pipeline run.</p><select id="i_s_cx"><option value="simple">Simple copy (2 min, 2 runs)</option><option value="standard" selected>Standard (5 min, 3 runs)</option><option value="complex">Complex (15 min, 6 runs)</option><option value="custom" disabled>Custom</option></select></div></fieldset>
+ <fieldset class="c eg"><legend>Vendor plans</legend><p class="hint">Higher plans cost more per row or per credit.</p><div class="ef"><label for="i_ft_plan">Fivetran plan</label><select id="i_ft_plan"><option value="standard" selected>Standard</option><option value="enterprise">Enterprise</option><option value="businessCritical">Business Critical</option></select></div><div class="ef"><label for="i_edition">Snowflake edition (Openflow credits)</label><select id="i_edition"><option value="std">Standard</option><option value="ent" selected>Enterprise</option><option value="bc">Business Critical</option></select></div></fieldset>
+<details class="c full eadv" id="i_adv">
+ <summary>Advanced settings</summary>
+ <p class="hint">Everything else the estimate uses. These are assumptions, not vendor prices, like all the defaults on this page. Editing a value here shows Custom on the preset or scenario.</p>
+ <div class="grid eadvs">
+ <fieldset class="eg"><legend>Source sizes (millions of changed rows per source a month)</legend><div class="ef"><label for="i_band_s">Small</label><input type="number" id="i_band_s" min="0" max="100000" step="0.1" value="0.5" inputmode="decimal"></div><div class="ef"><label for="i_band_m">Medium</label><input type="number" id="i_band_m" min="0" max="100000" step="0.5" value="5" inputmode="decimal"></div><div class="ef"><label for="i_band_l">Large</label><input type="number" id="i_band_l" min="0" max="100000" step="1" value="25" inputmode="decimal"></div><div class="ef"><label for="i_band_xl">Very large</label><input type="number" id="i_band_xl" min="0" max="100000" step="5" value="100" inputmode="decimal"></div></fieldset>
+ <fieldset class="eg"><legend>Volume and schedule</legend><div class="ef"><label for="i_kb">Average row size (KB)</label><p class="hint">Used for Airbyte's GB-based credits.</p><input type="number" id="i_kb" min="0.01" max="1000" step="0.1" value="1" inputmode="decimal"></div><div class="ef"><label for="i_days">Active days per month</label><select id="i_days"><option value="30" selected>Every day (30 days)</option><option value="22">Weekdays (22 days)</option></select></div></fieldset>
+ <fieldset class="eg"><legend>Azure Data Factory</legend><div class="ef"><label for="i_adf_min">Average copy duration per run (minutes)</label><input type="number" id="i_adf_min" min="0" max="1440" step="1" value="5" inputmode="decimal"></div><div class="ef"><label for="i_adf_act">Activity runs per pipeline run</label><input type="number" id="i_adf_act" min="1" max="100" step="1" value="3" inputmode="numeric"></div><div class="ef"><label for="i_adf_diu">DIUs per copy (Azure integration runtime only)</label><input type="number" id="i_adf_diu" min="2" max="256" step="1" value="4" inputmode="numeric"></div></fieldset>
+ <fieldset class="eg"><legend>Self-hosted integration runtime</legend><p class="hint">Used only with on-premises sources.</p><div class="ef"><label for="i_adf_nodes">Self-hosted IR nodes</label><p class="hint">Set by the profile. Each node is one always-on VM.</p><input type="number" id="i_adf_nodes" min="1" max="100" step="1" value="2" inputmode="numeric"></div><div class="ef"><label for="i_adf_jobs">Concurrent copy jobs per node</label><p class="hint">Used only to check whether the nodes can keep up; it doesn't change the cost.</p><input type="number" id="i_adf_jobs" min="1" max="100" step="1" value="8" inputmode="numeric"></div><div class="ef"><label for="i_adf_xcopy">Copy time on self-hosted vs Azure runtime (×)</label><p class="hint">A self-hosted runtime copies from your own servers, so large volumes usually need more nodes and longer copy times.</p><input type="number" id="i_adf_xcopy" min="1" max="20" step="0.5" value="2" inputmode="decimal"></div><div class="ef"><label for="i_adf_vm">Self-hosted integration runtime VM ($ per month per node)</label><p class="hint">An always-on 4-vCPU Windows VM in East US. Leave empty to use the estimate.</p><input type="number" id="i_adf_vm" min="0" max="1000000" step="1" value="" placeholder="Estimate" inputmode="decimal"></div></fieldset>
+ <fieldset class="eg"><legend>Snowflake Openflow</legend><p class="enote" id="i_of_mode"></p><p class="hint">Auto-size: under 20 M changed rows a month with daily syncs, Small runtime, 1 node, 8 h a day; up to 200 M, Medium, 1 node, 24 h; up to 1,000 M, Medium, 2 nodes, 24 h; above, Large, 3 nodes, 24 h. Changing the runtime below switches to Manual.</p><button type="button" class="lnk iofauto" id="i_of_autob" hidden>Use auto-size again</button><div class="ef"><label for="i_of_size">Runtime size</label><select id="i_of_size"><option value="s">Small (1 vCPU)</option><option value="m" selected>Medium (4 vCPU)</option><option value="l">Large (8 vCPU)</option></select></div><div class="ef"><label for="i_of_nodes">Nodes</label><input type="number" id="i_of_nodes" min="1" max="100" step="1" value="1" inputmode="numeric"></div><div class="ef"><label for="i_of_hours">Hours per day</label><input type="number" id="i_of_hours" min="0" max="24" step="0.5" value="24" inputmode="decimal"></div><div class="ef"><label for="i_of_byoc">BYOC infrastructure ($ per month)</label><p class="hint">What you pay AWS for the servers. Leave empty to use the estimate: the always-on management node plus one EC2 instance per runtime node, at AWS on-demand prices (us-east-1).</p><input type="number" id="i_of_byoc" min="0" max="1000000" step="10" value="" placeholder="Estimate" inputmode="decimal"></div></fieldset>
+ </div>
  <h3 class="eprt-h" id="i_prof_title">Profile ranges</h3><p class="hint">The low and high values used for the cost range. Assumptions, not vendor prices.</p><div class="eprtw"><table class="eprt"><thead><tr><th scope="col">Assumption</th><th scope="col">Low</th><th scope="col">High</th></tr></thead><tbody id="i_prof_rows"></tbody></table></div>
- <ul class="hint elist"><li>Expected values are the middle of each profile range, rounded to the input's step.</li><li>Low and high costs use the low or high value of every profile assumption above, with your other inputs unchanged.</li><li>Changed rows are split by the shares in Volume. A type with no connections gets no rows; its share is spread over the other types.</li><li>Fivetran: each connection gets an equal part of its type's changed rows. MAR counts each changed row once a month, so sync frequency doesn't change it. A connection with no changed rows costs nothing.</li><li>Airbyte: GB = millions of rows × average row size in KB (1 GB = 1,000,000 KB). SaaS / API sources are billed per million rows, databases and files per GB.</li><li>Azure Data Factory: one pipeline per connection, run at the sync frequency on the Azure integration runtime.</li><li>Openflow: priced as a BYOC deployment, billed for the runtime's vCPUs while it runs, whatever the data volume. A Snowflake-hosted (SPCS) runtime is billed per instance (see Prices used) and isn't estimated.</li><li>Openflow BYOC infrastructure, unless you enter your own: the management node (m7i.2xlarge) all month (730 hours), plus one EC2 instance per runtime node (Small m7i.xlarge, Medium m7i.4xlarge, Large m7i.8xlarge, as in Snowflake's Openflow BYOC docs) for the runtime's hours, at AWS on-demand Linux prices in us-east-1. Several small runtimes can share a node, so this may be on the high side. The EKS control plane, NAT gateway, storage and data transfer are not included.</li><li>Azure Data Factory with on-premises sources: self-hosted integration runtime rates (data movement per hour of copy time, no DIUs), copy time × the self-hosted multiplier (default ×2), plus one always-on self-hosted integration runtime VM per node (4-vCPU Windows, D4s v5, East US, 730 hours), unless you enter your own cost.</li></ul>
+ <ul class="hint elist"><li>Expected values are the middle of each profile range, rounded to the input's step; for sizes and frequency, the lower of the two middle options.</li><li>Low and high costs use the low or high value of every profile assumption above, with your other inputs unchanged. With auto-size, Openflow is sized again for the low and high rows.</li><li>Changed rows per type = number of sources × the typical size per source.</li><li>A scenario starts from the page's defaults, fills in its profile's expected values, then sets the inputs at the top.</li><li>Fivetran: each connection gets an equal part of its type's changed rows. MAR counts each changed row once a month, so sync frequency doesn't change it. A connection with no changed rows costs nothing.</li><li>Airbyte: GB = millions of rows × average row size in KB (1 GB = 1,000,000 KB). SaaS / API sources are billed per million rows, databases and files per GB.</li><li>Initial load: the middle of the chosen band (50 GB, 550 GB or 5,500 GB), split across source types like the monthly rows.</li><li>Azure Data Factory: one pipeline per connection, run at the sync frequency on the Azure integration runtime. Pipeline complexity sets the copy duration and activity runs.</li><li>Openflow: priced as a BYOC deployment, billed for the runtime's vCPUs while it runs, whatever the data volume. A Snowflake-hosted (SPCS) runtime is billed per instance (see Prices used) and isn't estimated.</li><li>Openflow BYOC infrastructure, unless you enter your own: the management node (m7i.2xlarge) all month (730 hours), plus one EC2 instance per runtime node (Small m7i.xlarge, Medium m7i.4xlarge, Large m7i.8xlarge, as in Snowflake's Openflow BYOC docs) for the runtime's hours, at AWS on-demand Linux prices in us-east-1. Several small runtimes can share a node, so this may be on the high side. The EKS control plane, NAT gateway, storage and data transfer are not included.</li><li>Azure Data Factory with on-premises sources: self-hosted integration runtime rates (data movement per hour of copy time, no DIUs), copy time × the self-hosted multiplier (default ×2), plus one always-on self-hosted integration runtime VM per node (4-vCPU Windows, D4s v5, East US, 730 hours), unless you enter your own cost.</li></ul>
 </details>
 </div>
 
@@ -1152,8 +1191,8 @@ function renderSimple(X){
   $('#e_scen').value=scen||'';
 }
 // Tooltips: shown on hover and focus; Escape hides them.
-document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('#ef .pillw,#ef .ebadge').forEach(w=>{if(w.matches(':hover')||w.contains(document.activeElement))w.classList.add('tipoff')})});
-document.querySelectorAll('#ef .pillw,#ef .ebadge').forEach(w=>{const on=()=>w.classList.remove('tipoff');w.addEventListener('mouseleave',on);w.addEventListener('focusout',on)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.pillw,.ebadge,.tipw').forEach(w=>{if(w.matches(':hover')||w.contains(document.activeElement))w.classList.add('tipoff')})});
+document.querySelectorAll('.pillw,.ebadge,.tipw').forEach(w=>{const on=()=>w.classList.remove('tipoff');w.addEventListener('mouseleave',on);w.addEventListener('focusout',on)});
 function onEst(e){
   const t=e.target;
   if(t.id==='e_scen'){if(e.type==='change'&&t.value){applyScenario(t.value);renderEst()}return}
@@ -1235,14 +1274,28 @@ function tierCost(tiers,M){
 const iNum=(id,def,min,max)=>{const x=parseFloat($('#i_'+id).value);return isFinite(x)?Math.min(max,Math.max(min,x)):def};
 const IRUNS={daily:1,h6:4,hourly:24,m15:96};
 const OF_VCPU={s:1,m:4,l:8},OF_N={s:'Small',m:'Medium',l:'Large'};
+// Source sizes: changed rows per source a month for each band (assumptions, editable in Advanced settings).
+const IBANDS=['s','m','l','xl'],IBAND_N={s:'Small',m:'Medium',l:'Large',xl:'Very large'};
+const iBand=(I,k)=>({s:I.bandS,m:I.bandM,l:I.bandL,xl:I.bandXl})[k];
+// Openflow auto-size from total changed rows (millions a month) and sync frequency. An assumption.
+const ofAutoSize=(R,freq)=>R<20&&freq==='daily'?{ofSize:'s',ofNodes:1,ofHours:8}:R<=200?{ofSize:'m',ofNodes:1,ofHours:24}:R<=1000?{ofSize:'m',ofNodes:2,ofHours:24}:{ofSize:'l',ofNodes:3,ofHours:24};
+let iOfAuto=true;
+// Turns the inputs into what ingCalc reads: total changed rows, each type's share of them, and (with auto-size) the Openflow runtime.
+function iDerive(I){
+  const r={db:I.db*iBand(I,I.dbSize),saas:I.saas*iBand(I,I.saasSize),files:I.files*iBand(I,I.filesSize)},tot=r.db+r.saas+r.files;
+  const act=['db','saas','files'].filter(k=>I[k]>0),sh=k=>tot?r[k]/tot*100:act.length?(act.includes(k)?100/act.length:0):100/3;
+  return Object.assign({},I,{rows:tot,rowsBy:r,shDb:sh('db'),shSaas:sh('saas'),shFiles:sh('files')},I.ofAuto?ofAutoSize(tot,I.freq):{});
+}
 function ingInputs(){
-  return {db:Math.round(iNum('db',6,0,500)),saas:Math.round(iNum('saas',7,0,500)),files:Math.round(iNum('files',2,0,500)),
-    rows:iNum('rows',105,0,100000),shDb:iNum('sh_db',60,0,100),shSaas:iNum('sh_saas',30,0,100),shFiles:iNum('sh_files',10,0,100),
+  const sz=id=>IBANDS.includes($('#i_'+id).value)?$('#i_'+id).value:'s';
+  return iDerive({db:Math.round(iNum('db',6,0,500)),saas:Math.round(iNum('saas',7,0,500)),files:Math.round(iNum('files',2,0,500)),
+    dbSize:sz('sz_db'),saasSize:sz('sz_saas'),filesSize:sz('sz_files'),
+    bandS:iNum('band_s',0.5,0,100000),bandM:iNum('band_m',5,0,100000),bandL:iNum('band_l',25,0,100000),bandXl:iNum('band_xl',100,0,100000),
     kb:iNum('kb',1,0.01,1000),init:iNum('init',0,0,1000000),freq:IRUNS[$('#i_freq').value]?$('#i_freq').value:'hourly',days:+$('#i_days').value,
     adfMin:iNum('adf_min',5,0,1440),adfDiu:iNum('adf_diu',4,2,256),adfAct:iNum('adf_act',3,1,100),
-    ofSize:OF_VCPU[$('#i_of_size').value]?$('#i_of_size').value:'m',ofNodes:Math.round(iNum('of_nodes',1,1,100)),ofHours:iNum('of_hours',24,0,24),ofByoc:$('#i_of_byoc').value.trim()===''?null:iNum('of_byoc',0,0,1000000),
+    ofAuto:iOfAuto,ofSize:OF_VCPU[$('#i_of_size').value]?$('#i_of_size').value:'m',ofNodes:Math.round(iNum('of_nodes',1,1,100)),ofHours:iNum('of_hours',24,0,24),ofByoc:$('#i_of_byoc').value.trim()===''?null:iNum('of_byoc',0,0,1000000),
     adfOnprem:$('#i_adf_onprem').value==='yes',shirNodes:Math.round(iNum('adf_nodes',2,1,100)),adfJobs:Math.round(iNum('adf_jobs',8,1,100)),adfXcopy:iNum('adf_xcopy',2,1,20),adfVm:$('#i_adf_vm').value.trim()===''?null:iNum('adf_vm',0,0,1000000),
-    edition:$('#i_edition').value,plan:FT_PLANS[$('#i_ft_plan').value]?$('#i_ft_plan').value:'standard'};
+    edition:$('#i_edition').value,plan:FT_PLANS[$('#i_ft_plan').value]?$('#i_ft_plan').value:'standard'});
 }
 function ingCalc(I0){
   const I=I0||ingInputs(),A=ING;
@@ -1323,26 +1376,26 @@ function ingCalc(I0){
   if(!act.length&&I.rows>0)notes.push('Add at least one connection to estimate a cost.');
   return {I,T,rated,low:rated.length?rated.reduce((a,b)=>a.t<=b.t?a:b):null,rows,notes,conns,pipeRuns};
 }
-// Profiles: low and high values for connections, changed rows and sync frequency. Assumptions, not vendor prices.
+// Profiles: low and high values for sources, source sizes, sync frequency and self-hosted IR nodes. Assumptions, not vendor prices.
 const IPROFILES={
-  small:{n:'Small',lo:{db:1,saas:1,files:0,rows:1,freq:'daily',ofSize:'s',ofNodes:1,ofHours:8,shirNodes:1},hi:{db:2,saas:3,files:1,rows:10,freq:'daily',ofSize:'s',ofNodes:1,ofHours:24,shirNodes:1}},
-  medium:{n:'Medium',lo:{db:3,saas:3,files:1,rows:10,freq:'hourly',ofSize:'m',ofNodes:1,ofHours:24,shirNodes:1},hi:{db:8,saas:10,files:3,rows:200,freq:'hourly',ofSize:'m',ofNodes:2,ofHours:24,shirNodes:2}},
-  enterprise:{n:'Enterprise',lo:{db:8,saas:10,files:3,rows:200,freq:'m15',ofSize:'l',ofNodes:2,ofHours:24,shirNodes:2},hi:{db:30,saas:50,files:10,rows:2000,freq:'m15',ofSize:'l',ofNodes:4,ofHours:24,shirNodes:4}}};
+  small:{n:'Small',lo:{db:1,saas:1,files:0,dbSize:'s',saasSize:'s',filesSize:'s',freq:'daily',shirNodes:1},hi:{db:2,saas:3,files:1,dbSize:'m',saasSize:'s',filesSize:'s',freq:'daily',shirNodes:1}},
+  medium:{n:'Medium',lo:{db:3,saas:3,files:1,dbSize:'m',saasSize:'s',filesSize:'s',freq:'hourly',shirNodes:1},hi:{db:8,saas:10,files:3,dbSize:'l',saasSize:'m',filesSize:'s',freq:'hourly',shirNodes:2}},
+  enterprise:{n:'Enterprise',lo:{db:8,saas:10,files:3,dbSize:'l',saasSize:'m',filesSize:'m',freq:'m15',shirNodes:2},hi:{db:30,saas:50,files:10,dbSize:'xl',saasSize:'m',filesSize:'m',freq:'m15',shirNodes:4}}};
 const IPF=[
-  {k:'db',id:'db',l:'Database connections',u:'',step:1,min:0,max:500},
-  {k:'saas',id:'saas',l:'SaaS / API connections',u:'',step:1,min:0,max:500},
-  {k:'files',id:'files',l:'File connections',u:'',step:1,min:0,max:500},
-  {k:'rows',id:'rows',l:'Changed rows per month (millions)',u:' M',step:0.5,min:0,max:100000},
+  {k:'db',id:'db',l:'Databases',u:'',step:1,min:0,max:500},
+  {k:'dbSize',id:'sz_db',l:'Typical database size',opts:IBANDS,short:IBAND_N},
+  {k:'saas',id:'saas',l:'SaaS / API apps',u:'',step:1,min:0,max:500},
+  {k:'saasSize',id:'sz_saas',l:'Typical SaaS / API size',opts:IBANDS,short:IBAND_N},
+  {k:'files',id:'files',l:'File sources',u:'',step:1,min:0,max:500},
+  {k:'filesSize',id:'sz_files',l:'Typical file source size',opts:IBANDS,short:IBAND_N},
   {k:'freq',id:'freq',l:'Sync frequency',opts:['daily','h6','hourly','m15'],short:{daily:'Daily',h6:'Every 6 hours',hourly:'Hourly',m15:'Every 15 min'}},
-  {k:'ofSize',id:'of_size',l:'Openflow runtime size',opts:['s','m','l'],short:{s:'Small (1 vCPU)',m:'Medium (4 vCPU)',l:'Large (8 vCPU)'}},
-  {k:'ofNodes',id:'of_nodes',l:'Openflow nodes',u:'',step:1,min:1,max:100},
-  {k:'ofHours',id:'of_hours',l:'Openflow hours per day',u:' h',step:0.5,min:0,max:24},
   {k:'shirNodes',id:'adf_nodes',l:'Self-hosted IR nodes',u:'',step:1,min:1,max:100}];
 let iProf='medium',iCustom=false;
 const iOptText=(f,o)=>$('#i_'+f.id).querySelector(`option[value="${o}"]`).text;
 const iText=(f,x)=>f.opts?iOptText(f,x):x.toLocaleString('en-US')+f.u;
 const iMid=(f,a,b)=>f.opts?f.opts[Math.floor((f.opts.indexOf(a)+f.opts.indexOf(b))/2)]:+(Math.round((a+b)/2/f.step)*f.step).toFixed(2);
-const withIProf=(I,v)=>Object.assign({},I,{db:v.db,saas:v.saas,files:v.files,rows:v.rows,freq:v.freq,ofSize:v.ofSize,ofNodes:v.ofNodes,ofHours:v.ofHours,shirNodes:v.shirNodes});
+// The inputs with a profile's low or high values, derived again (rows, shares and, with auto-size, the Openflow runtime).
+const withIProf=(I,v)=>iDerive(Object.assign({},I,{db:v.db,saas:v.saas,files:v.files,dbSize:v.dbSize,saasSize:v.saasSize,filesSize:v.filesSize,freq:v.freq,shirNodes:v.shirNodes}));
 function iApply(key,keepRows){
   iProf=key;iCustom=false;const pr=IPROFILES[key];
   for(const f of IPF)$('#i_'+f.id).value=iMid(f,pr.lo[f.k],pr.hi[f.k]);
@@ -1392,8 +1445,75 @@ function ingPriceRows(){
     ['Snowflake Openflow billing','Billed per second while the runtime runs, 60-second minimum','openflow'],
     ['Snowflake credit price',`$${credit} per credit (${ED[I.edition]||'Enterprise'}, AWS US East)`,'snow']];
 }
+// ---------- Data ingestion cost estimator: simple mode ----------
+const ICX={simple:{m:2,a:2},standard:{m:5,a:3},complex:{m:15,a:6}};
+const setICx=k=>{$('#i_adf_min').value=ICX[k].m;$('#i_adf_act').value=ICX[k].a};
+// Ready scenarios: a profile (for the range) and every simple-mode input. Everything else comes from the page's defaults and the profile.
+const ISCEN={
+  s_erp:{p:'small',n:'Small: ERP + CRM nightly',v:{db:1,dbSize:'m',saas:2,saasSize:'s',files:0,filesSize:'s',freq:'daily',onprem:'no',init:'50',cx:'standard',plan:'standard',edition:'ent'}},
+  s_files:{p:'small',n:'Small: Spreadsheets and files',v:{db:0,dbSize:'s',saas:1,saasSize:'s',files:3,filesSize:'s',freq:'daily',onprem:'no',init:'50',cx:'simple',plan:'standard',edition:'ent'}},
+  m_mid:{p:'medium',n:'Medium: Mid-market hourly',v:{db:4,dbSize:'m',saas:6,saasSize:'m',files:2,filesSize:'s',freq:'hourly',onprem:'yes',init:'550',cx:'standard',plan:'standard',edition:'ent'}},
+  m_saas:{p:'medium',n:'Medium: SaaS-heavy marketing stack',v:{db:1,dbSize:'m',saas:12,saasSize:'s',files:0,filesSize:'s',freq:'hourly',onprem:'no',init:'50',cx:'simple',plan:'standard',edition:'ent'}},
+  e_erp:{p:'enterprise',n:'Enterprise: Global ERP with CDC',v:{db:15,dbSize:'l',saas:20,saasSize:'m',files:5,filesSize:'m',freq:'m15',onprem:'yes',init:'5500',cx:'complex',plan:'enterprise',edition:'ent'}},
+  e_event:{p:'enterprise',n:'Enterprise: High-volume event data',v:{db:8,dbSize:'xl',saas:10,saasSize:'m',files:0,filesSize:'s',freq:'m15',onprem:'no',init:'5500',cx:'standard',plan:'enterprise',edition:'ent'}}};
+let iScen=null;
+function iApplyScenario(key){
+  const s=ISCEN[key];
+  // Start from the page's defaults, so a scenario always gives the same numbers.
+  document.querySelectorAll('#inf .eg input,#inf .eg select').forEach(el=>{
+    if(el.type==='checkbox')el.checked=el.defaultChecked;
+    else if(el.tagName==='SELECT')el.value=([...el.options].find(o=>o.defaultSelected)||el.options[0]).value;
+    else el.value=el.defaultValue});
+  iOfAuto=true;iTouchedPlan=true;
+  iApply(s.p);
+  const map={db:'db',dbSize:'sz_db',saas:'saas',saasSize:'sz_saas',files:'files',filesSize:'sz_files',freq:'freq',onprem:'adf_onprem',init:'init',plan:'ft_plan',edition:'edition'};
+  for(const [k,id] of Object.entries(map))$('#i_'+id).value=s.v[k];
+  setICx(s.v.cx);
+  iScen=key;
+}
+// Examples for the size bands, shown in the ⓘ next to each source type.
+const IEX={db:['a small app or departmental database','a CRM, HR or e-commerce database','an ERP or core finance database','a high-volume transactional or event database'],
+  saas:['a marketing, survey or ticketing app','a CRM or support desk with many users','an ad platform or product analytics','event or clickstream APIs'],
+  files:['a few spreadsheets or exports a month','daily CSV or Excel exports','hourly logs or partner feeds','clickstream or IoT files']};
+function iDetect(I){
+  const val=f=>I[f.k];let best=null;
+  for(const [key,pr] of Object.entries(IPROFILES)){
+    let n=0;
+    for(const f of IPF){const x=val(f),a=pr.lo[f.k],b=pr.hi[f.k];
+      if(f.opts){const ix=f.opts.indexOf(x),ia=f.opts.indexOf(a),ib=f.opts.indexOf(b);if(ix>=Math.min(ia,ib)&&ix<=Math.max(ia,ib))n++}
+      else if(x>=Math.min(a,b)&&x<=Math.max(a,b))n++}
+    const lo=withIProf(I,pr.lo).rows,hi=withIProf(I,pr.hi).rows,d=Math.abs(Math.log(Math.max(I.rows,0.01)/Math.sqrt(Math.max(lo,0.01)*Math.max(hi,0.01))));
+    if(!best||n>best.n||(n===best.n&&d<best.d))best={key,n,d};
+  }
+  return best;
+}
+const ICX_MAX=16;
+function iComplexity(I){
+  const c=I.db+I.saas+I.files,types=[I.db,I.saas,I.files].filter(x=>x>0).length;
+  return (c<=3?0:c<=15?1:c<=40?2:3)+(I.rows<20?0:I.rows<=200?1:I.rows<=1000?2:3)+({daily:0,h6:1,hourly:1,m15:2}[I.freq]??1)
+    +Math.max(0,types-1)+(I.init<100?0:I.init<1000?1:2)+(I.adfMin<=2&&I.adfAct<=2?0:I.adfMin>=15||I.adfAct>=6?2:1)+(I.adfOnprem?2:0);
+}
+const iOfText=I=>`${OF_N[I.ofSize]} runtime, ${I.ofNodes} node${I.ofNodes===1?'':'s'}, ${I.ofHours} h a day`;
+function renderISimple(X){
+  const I=X.I;
+  for(const t of ['db','saas','files']){
+    for(const k of IBANDS)$(`#i_sz_${t} option[value="${k}"]`).textContent=`${IBAND_N[k]} (~${num1(iBand(I,k))} M)`;
+    $('#i_tip_'+t).textContent='Changed rows per source a month:\n'+IBANDS.map((k,j)=>`${IBAND_N[k]} (~${num1(iBand(I,k))} M): ${IEX[t][j]}`).join('\n');
+  }
+  $('#i_total').textContent=`≈ ${num1(I.rows)} million changed rows per month in total (databases ${num1(I.rowsBy.db)}, SaaS / API ${num1(I.rowsBy.saas)}, files ${num1(I.rowsBy.files)})`;
+  const ck=Object.keys(ICX).find(k=>ICX[k].m===I.adfMin&&ICX[k].a===I.adfAct);
+  pick('i_s_cx',ck,`Custom (${I.adfMin} min, ${I.adfAct} runs)`);
+  $('#i_of_mode').textContent=(I.ofAuto?'Auto-sized: ':'Manual: ')+iOfText(I)+'.';$('#i_of_autob').hidden=I.ofAuto;
+  for(const [key,pr] of Object.entries(IPROFILES))$('#i_tip_'+key).textContent=`${$(`#inf .eprofb[data-prof="${key}"]`).dataset.desc} Fills in the middle of each range:\n`
+    +IPF.map(f=>{const a=f.short?f.short[pr.lo[f.k]]:iText(f,pr.lo[f.k]),b=f.short?f.short[pr.hi[f.k]]:iText(f,pr.hi[f.k]);return f.l+': '+(a===b?a:a+' – '+b)}).join('\n');
+  const d=iDetect(I);$('#i_det').textContent=IPROFILES[d.key].n;$('#i_det_n').textContent=`(${d.n} of ${IPF.length} inputs in range)`;
+  $('#i_cx').textContent=iComplexity(I)+' / '+ICX_MAX;
+  $('#i_scen').value=iScen||'';
+}
 function renderIng(){
   const X=ingAll();
+  if(X.I.ofAuto){$('#i_of_size').value=X.I.ofSize;$('#i_of_nodes').value=X.I.ofNodes;$('#i_of_hours').value=X.I.ofHours}
+  const ofNote=(X.I.ofAuto?'Auto-sized: ':'Manual: ')+iOfText(X.I)+(X.I.ofAuto?` (from ${num1(X.I.rows)} M changed rows a month, ${opt('i_freq').replace(/ \(.*/,'')}).`:' (set in Advanced settings).');
   document.querySelectorAll('#inf .eprofb').forEach(b=>{const on=b.dataset.prof===iProf;b.setAttribute('aria-pressed',on);b.querySelector('.ecus').hidden=!(on&&iCustom)});
   const amt=x=>{const a=Math.abs(x),t=a>0&&a<10?'$'+a.toFixed(2):usd(a);return (x<0&&a>=0.005?'−':'')+t};
   const row=(l,x)=>`<tr><th scope="row">${esc(l)}</th><td>${x===null?'—':amt(x)}</td></tr>`;
@@ -1405,7 +1525,7 @@ function renderIng(){
       +`<div class="rbar" role="img" aria-label="Range ${usd(t.lo)} to ${usd(t.hi)} a month, expected ${usd(t.t)}"><i style="left:${pos(t.lo).toFixed(1)}%;width:${(pos(t.hi)-pos(t.lo)).toFixed(1)}%"></i><b style="left:${pos(t.t).toFixed(1)}%"></b></div>`
       +`<p class="yr">Expected ≈ ${usd(t.t*12)} / year · range ${usd(t.lo*12)} – ${usd(t.hi*12)}</p>`;
     const init=t.init.v===null?`<tr><th scope="row">Initial load (one-off)</th><td class="itxt">${esc(t.init.text)}</td></tr>`:`<tr><th scope="row">Initial load (one-off)</th><td>${usd(t.init.v)}</td></tr>`;
-    return head+price+(t.warn?`<p class="enote warn" role="note">${esc(t.warn)}</p>`:'')+`<ul class="fit">${t.fit.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>`
+    return head+price+(t.k==='openflow'?`<p class="enote">${esc(ofNote)}</p>`:'')+(t.warn?`<p class="enote warn" role="note">${esc(t.warn)}</p>`:'')+`<ul class="fit">${t.fit.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>`
       +`<table class="bd"><tbody><tr class="grp"><th colspan="2">Monthly breakdown</th></tr>${t.parts.map(([l,v,d])=>row(d?l+' · '+d:l,v)).join('')}<tr class="tot"><th scope="row">Total (expected)</th><td>${need?'Rate needed':usd(t.t)}</td></tr>`
       +(need?'':`<tr class="grp"><th colspan="2">Range (${esc(X.pr.n)} profile, assumption)</th></tr>${row('Low',t.lo)}${row('Expected',t.t)}${row('High',t.hi)}`)
       +`<tr class="grp"><th colspan="2">One-off</th></tr>${init}</tbody></table>`
@@ -1418,24 +1538,30 @@ function renderIng(){
    $('#i_of_byoc').placeholder='Estimate: '+usd(est);$('#i_adf_vm').placeholder='Estimate: '+usd(730*ING.adfShirVmHour);$('#i_adf_vm').disabled=!I.adfOnprem;$('#i_adf_nodes').disabled=!I.adfOnprem;$('#i_adf_xcopy').disabled=!I.adfOnprem;$('#i_adf_jobs').disabled=!I.adfOnprem;$('#i_adf_diu').disabled=I.adfOnprem}
   const notes=X.notes.slice(),out=X.rated.filter(t=>t.t<t.lo-0.5||t.t>t.hi+0.5).map(t=>t.n);
   if(out.length)notes.push(`Your inputs are outside the ${X.pr.n} profile's range, so the expected cost for ${out.join(', ')} is outside its range.`);
-  const sn=$('#i_share_note'),shn=X.notes.filter(x=>/share/.test(x));sn.hidden=!shn.length;sn.textContent=shn.join(' ');
   $('#i_notes').textContent=notes.join(' ');
+  renderISimple(X);
   return X;
 }
 function onIng(e){
   const t=e.target;
+  if(t.id==='i_scen'){if(e.type==='change'&&t.value){iApplyScenario(t.value);renderIng()}return}
   if(t.id==='i_ft_plan')iTouchedPlan=true;
   if(t.dataset&&t.dataset.pk){   // a low or high value in Advanced assumptions
     const f=IPF.find(f=>f.k===t.dataset.pk);let v=t.value;
     if(!f.opts){v=parseFloat(v);if(!isFinite(v))return;v=Math.min(f.max,Math.max(f.min,v))}
     IPROFILES[iProf][t.dataset.pw][f.k]=v;
-    if(!iCustom)iApply(iProf,true);
-  }else if(t.closest('.eg'))iCustom=true;   // any input in the cards above
+    if(!iCustom&&!iScen)iApply(iProf,true);
+  }else if(t.closest('.eg')){   // any input in the cards above or in Advanced settings
+    if(t.id==='i_s_cx'&&t.value!=='custom')setICx(t.value);
+    if(['i_of_size','i_of_nodes','i_of_hours'].includes(t.id))iOfAuto=false;
+    iCustom=true;iScen=null;
+  }
   renderIng();
 }
 $('#inf').addEventListener('input',onIng);$('#inf').addEventListener('change',onIng);
 $('#inf').addEventListener('submit',e=>e.preventDefault());
-document.querySelectorAll('#inf .eprofb').forEach(b=>b.addEventListener('click',()=>{iApply(b.dataset.prof);renderIng()}));
+document.querySelectorAll('#inf .eprofb').forEach(b=>b.addEventListener('click',()=>{iApply(b.dataset.prof);iOfAuto=true;iScen=null;renderIng()}));
+$('#i_of_autob').addEventListener('click',()=>{iOfAuto=true;renderIng();$('#i_of_size').focus()});
 $('#i_ft_plan').value=FT_PLANS[ING.fivetranPlan]?ING.fivetranPlan:'standard';
 iApply('medium');renderIng();
 EXPORTS.ingestion={p:'i_',type:'Data ingestion cost estimator',title:'Data ingestion cost estimate',file:'Data ingestion cost estimate',sections:()=>{
@@ -1450,26 +1576,29 @@ EXPORTS.ingestion={p:'i_',type:'Data ingestion cost estimator',title:'Data inges
   return [
     {key:'inputs',label:'Inputs',kind:'pairs',rows:[
       ['Organization size profile',X.pr.n+(X.custom?' (custom: inputs changed after choosing it)':'')],
-      ['Database connections',I.db],['SaaS / API connections',I.saas],['File connections',I.files],
-      ['Changed rows per month',num1(I.rows)+' million'],['Share from databases / SaaS / files',`${I.shDb}% / ${I.shSaas}% / ${I.shFiles}%`],
+      ['Scenario',iScen?ISCEN[iScen].n:'Custom'],
+      ...[['Databases','db','dbSize'],['SaaS / API apps','saas','saasSize'],['File sources','files','filesSize']].map(([l,n,k])=>[l,`${I[n]} × ${IBAND_N[I[k]]} (~${num1(iBand(I,I[k]))} M changed rows each a month)`]),
+      ['Changed rows per month (total)',num1(I.rows)+' million'],
       ['Rows used: databases / SaaS / files',`${num1(X.rows.db)} / ${num1(X.rows.saas)} / ${num1(X.rows.files)} million`],
-      ['Average row size (assumption)',I.kb+' KB'],['Initial load (one-off)',I.init+' GB'],
-      ['Sync frequency',opt('i_freq')],['Active days per month',I.days],
+      ['Source sizes (assumption, M changed rows per source a month)',`Small ${num1(I.bandS)} · Medium ${num1(I.bandM)} · Large ${num1(I.bandL)} · Very large ${num1(I.bandXl)}`],
+      ['Average row size (assumption)',I.kb+' KB'],['Initial load (one-off)',opt('i_init')+(I.init?`, ${I.init.toLocaleString('en-US')} GB used`:'')],
+      ['Sync frequency',opt('i_freq')],['Active days per month',I.days],['ADF pipeline complexity',opt('i_s_cx')],
       ['ADF copy duration per run',I.adfMin+' minutes'],['ADF DIUs per copy',I.adfOnprem?'Not used (self-hosted integration runtime)':I.adfDiu],['ADF activity runs per pipeline run (assumption)',I.adfAct],['Sources on-premises (self-hosted integration runtime)',I.adfOnprem?'Yes':'No'],
       ['Self-hosted IR nodes (assumption)',I.adfOnprem?I.shirNodes:'Not needed'],['Copy time on self-hosted vs Azure runtime (assumption)',I.adfOnprem?'×'+I.adfXcopy:'Not needed'],['Concurrent copy jobs per node (assumption)',I.adfOnprem?I.adfJobs:'Not needed'],
       ['Self-hosted integration runtime VM per node (assumption)',I.adfOnprem?(I.adfVm===null?'Estimate: '+usd(730*ING.adfShirVmHour)+' a month':usd(I.adfVm)+' a month (your value)'):'Not needed'],
-      ['Openflow runtime',opt('i_of_size')],['Openflow nodes',I.ofNodes],['Openflow hours per day',I.ofHours],['Openflow BYOC infrastructure (assumption)',I.ofByoc===null?'Estimate (management node + runtime nodes at AWS on-demand prices)':usd(I.ofByoc)+' a month (your value)'],
+      ['Openflow sizing',I.ofAuto?'Auto-sized from changed rows and sync frequency':'Manual'],['Openflow runtime',opt('i_of_size')],['Openflow nodes',I.ofNodes],['Openflow hours per day',I.ofHours],['Openflow BYOC infrastructure (assumption)',I.ofByoc===null?'Estimate (management node + runtime nodes at AWS on-demand prices)':usd(I.ofByoc)+' a month (your value)'],
       ['Snowflake edition',opt('i_edition')],['Fivetran plan',opt('i_ft_plan')]]},
     {key:'profile',label:'Profile ranges',kind:'grid',text:true,cols:['Assumption ('+X.pr.n+' profile)','Low','Expected','High'],
       rows:IPF.map(f=>[f.l,iText(f,X.pr.lo[f.k]),f.opts?opt('i_'+f.id):iText(f,I[f.k]),iText(f,X.pr.hi[f.k])])},
     {key:'assumptions',label:'Assumptions',kind:'pairs',rows:[
       ['Note','These are assumptions, not vendor prices.'],
       ['Profile ranges','The low and high values of the '+X.pr.n+' profile are assumptions. Expected = your inputs (by default the middle of each range).'],
-      ['Rows by type','Changed rows split by the shares; a type with no connections gets none and its share goes to the others'],
+      ['Rows by type','Number of sources × the typical size per source (the size bands are assumptions)'],
       ['Fivetran MAR','Each connection gets an equal part of its type\'s rows; MAR counts each changed row once a month, so sync frequency doesn\'t change it; a connection with no changed rows costs nothing'],
       ['Fivetran initial load','Initial syncs are free MAR (Fivetran documentation)'],
       ['Airbyte GB','Millions of rows × average row size in KB (1 GB = 1,000,000 KB)'],
-      ['Airbyte initial load','Credits for the one-off GB split by the shares (API rows = GB ÷ row size), before included credits'],
+      ['Airbyte initial load','Credits for the one-off GB (the middle of the chosen band) split like the monthly rows (API rows = GB ÷ row size), before included credits'],
+      ['Openflow auto-size','Under 20 M changed rows a month with daily syncs: Small runtime, 1 node, 8 h a day; up to 200 M: Medium, 1 node, 24 h; up to 1,000 M: Medium, 2 nodes, 24 h; above: Large, 3 nodes, 24 h'],
       ['Azure Data Factory','One pipeline per connection at the sync frequency, Azure integration runtime (self-hosted with on-premises sources); initial load not estimated'],
       ['Self-hosted integration runtime','With on-premises sources: self-hosted rates (data movement per hour of copy time, no DIUs), copy time × the self-hosted multiplier, plus one always-on 4-vCPU Windows VM (D4s v5, East US) per node, 730 hours a month. A self-hosted runtime copies from your own servers, so large volumes usually need more nodes and longer copy times.'],
       ['Openflow BYOC infrastructure','Management node m7i.2xlarge for 730 hours + one EC2 instance per runtime node (m7i.xlarge / m7i.4xlarge / m7i.8xlarge) for the runtime hours, AWS on-demand Linux, us-east-1; EKS control plane, NAT gateway, storage and data transfer not included'],
