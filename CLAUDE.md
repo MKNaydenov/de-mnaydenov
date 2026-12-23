@@ -41,7 +41,7 @@ page holds them as one array, `DQ` (`id`, `scope`, `level`, `type`,
 `question`, `options`, `hint`, `maxLength`; `fields` for number questions,
 `link` for D8 and D18), and renders every card from it.
 
-- A few extras aren't in the file: D4 (`data-k="workload"`) and G11
+- A few extras aren't in the file: D4 (`data-k="workload"`) and G10
   (`data-k="cloud"`) keep the option values `bi`/`mixed`/`eng`/`stream`/`dwh`/
   `ai`/`other` and `azure`/`aws`/`gcp`/`any`, because the quick cost estimate's
   fit notes read them; D8 has its own hint; D8 and D18 have links to the

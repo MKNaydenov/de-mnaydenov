@@ -37,28 +37,28 @@ Every question has a short grey hint in plain language.
 | G2 | Company size | single | Under 50; 50–250; 250–1,000; Over 1,000 employees | Approximate number of employees. |
 | G3 | Your role | single | Management; Finance; Operations; Sales / Marketing; IT / Data; Other | So we know which questions matter most to you. |
 | G4 | What would you like to achieve? | multi | Faster decisions; Save time on reporting; One version of the truth; Lower costs; Modernize legacy systems; Use AI; Share data with customers or partners | Tick all that apply. |
-| G6 | Is there a budget? | single | Yes, approved; Being planned; Not yet; Don't know | Helps us propose the right first step. |
+| G5 | Is there a budget? | single | Yes, approved; Being planned; Not yet; Don't know | Helps us propose the right first step. |
 
 ### Extended (X)
 | ID | Question | Type | Options | Hint |
 |---|---|---|---|---|
-| G7 | Main challenges today | multi | Slow reports; High costs; Data in many systems; Poor data quality; Manual work / spreadsheets; New reports take too long; Growing data volumes; High maintenance effort; Security / compliance; No AI / ML yet; Other | What isn't working well today. Tick all that apply. |
-| G8 | Who else is involved in the decision? | text (200) | | Roles are enough, e.g. CFO, IT manager. |
-| G9 | Who will support the project technically? | single | Our own IT team; An external partner; No one yet; Don't know | Who would help set up and run the new solution. |
-| G10 | Size of your internal data / IT team | single | None; 1–3 people; 4–10; More than 10 | People who work with data or BI today. |
+| G6 | Main challenges today | multi | Slow reports; High costs; Data in many systems; Poor data quality; Manual work / spreadsheets; New reports take too long; Growing data volumes; High maintenance effort; Security / compliance; No AI / ML yet; Other | What isn't working well today. Tick all that apply. |
+| G7 | Who else is involved in the decision? | text (200) | | Roles are enough, e.g. CFO, IT manager. |
+| G8 | Who will support the project technically? | single | Our own IT team; An external partner; No one yet; Don't know | Who would help set up and run the new solution. |
+| G9 | Size of your internal data / IT team | single | None; 1–3 people; 4–10; More than 10 | People who work with data or BI today. |
 
 ### Technical Deep Dive (D)
 | ID | Question | Type | Options | Hint |
 |---|---|---|---|---|
-| G11 | Preferred cloud | single | Microsoft Azure; AWS; Google Cloud; Undecided | Where you'd like the platform to run. |
-| G12 | Compliance requirements | multi | GDPR; Data must stay in the EU; ISO 27001; SOC 2; NIS2; HIPAA; PCI-DSS; None / not sure | Rules your data must follow. |
-| G13 | Identity provider / single sign-on | single | Microsoft Entra ID; Okta; Google; Other; None | How your users sign in to company systems. |
-| G14 | Network requirements | multi | Private connectivity (Private Link / VPN); Sources on-premises; IP restrictions; None / not sure | Tick what applies to how your systems connect. |
+| G10 | Preferred cloud | single | Microsoft Azure; AWS; Google Cloud; Undecided | Where you'd like the platform to run. |
+| G11 | Compliance requirements | multi | GDPR; Data must stay in the EU; ISO 27001; SOC 2; NIS2; HIPAA; PCI-DSS; None / not sure | Rules your data must follow. |
+| G12 | Identity provider / single sign-on | single | Microsoft Entra ID; Okta; Google; Other; None | How your users sign in to company systems. |
+| G13 | Network requirements | multi | Private connectivity (Private Link / VPN); Sources on-premises; IP restrictions; None / not sure | Tick what applies to how your systems connect. |
 
 ### All levels
 | ID | Question | Type | Hint |
 |---|---|---|---|
-| G15 | Anything else we should know? | text (500) | Key requirements, what must work in a trial, who will join the meeting. |
+| G14 | Anything else we should know? | text (500) | Key requirements, what must work in a trial, who will join the meeting. |
 
 ---
 
