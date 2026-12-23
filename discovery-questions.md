@@ -37,7 +37,6 @@ Every question has a short grey hint in plain language.
 | G2 | Company size | single | Under 50; 50–250; 250–1,000; Over 1,000 employees | Approximate number of employees. |
 | G3 | Your role | single | Management; Finance; Operations; Sales / Marketing; IT / Data; Other | So we know which questions matter most to you. |
 | G4 | What would you like to achieve? | multi | Faster decisions; Save time on reporting; One version of the truth; Lower costs; Modernize legacy systems; Use AI; Share data with customers or partners | Tick all that apply. |
-| G5 | When would you like to start? | single | Within 3 months; 3–6 months; 6–12 months; Just exploring | A rough timeline is fine. |
 | G6 | Is there a budget? | single | Yes, approved; Being planned; Not yet; Don't know | Helps us propose the right first step. |
 
 ### Extended (X)
