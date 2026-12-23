@@ -210,6 +210,33 @@ button.lnk{background:none;border:0;padding:0 8px;color:var(--acc);text-decorati
 .dblock>h3{font-size:18px;margin:0 0 4px}.dblock .learn h4{font-size:14px;font-weight:700;color:var(--mut);margin:26px 0 12px}.dblock>.hint{color:var(--mut);font-size:13px;margin:0 0 14px}.dblock .legend{margin-top:18px}
 @media (min-width:901px){.proj .wide{grid-column:span 2}}
 .nums{clear:both;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+/* Discovery questions: one full-width row each, blue left border once answered. */
+.dlist{display:flex;flex-direction:column;gap:8px}
+.dslot+.dlist{margin-top:14px}
+.dq{position:relative;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:10px;padding:10px 16px 14px}
+.dq.ans{border-left-color:var(--acc)}.dq.open{z-index:6}
+.dqh{position:relative;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px;min-height:44px;margin-bottom:6px}
+.dqtw{display:inline-flex;align-items:center;min-width:0;flex:1 1 300px}
+.dqt{font-weight:500;line-height:1.35;margin:0}
+.dtipw{display:inline-flex}.dtipw .tipb{min-width:36px;min-height:36px;margin:-4px 0 -4px 2px;font-size:16px}
+.dqh .tipt{top:100%;max-width:min(460px,100%)}.dtipw.tipon .tipt{visibility:visible}
+.dtags{display:flex;gap:6px;flex:none;margin-left:auto}
+.dtag{display:inline-block;padding:2px 8px;border:1px solid var(--line);border-radius:999px;font-size:11px;line-height:16px;color:var(--mut);background:var(--pan);white-space:nowrap}
+.dtag.dsc{font-weight:700;letter-spacing:.04em}
+.dq textarea.one{resize:vertical;min-height:44px}
+.dq .nums{max-width:360px}
+.dq .oth{margin-top:10px}.dq p.dlink{margin:8px 0 0;font-size:14px}
+.dq label.sl{display:block;font-size:14px;font-weight:500;margin-bottom:4px}
+.dq select,.msb{min-height:44px}
+.msel{position:relative}
+.msb{display:flex;align-items:center;width:100%;padding:9px 36px 9px 12px;font-size:16px;font-weight:400;text-align:left;background:var(--pan) no-repeat right 12px center/12px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%236b7280' stroke-width='1.6'/%3E%3C/svg%3E")}
+.msb[aria-expanded=true]{border-color:var(--acc)}
+.msv{display:block;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.msv.ph{color:var(--mut)}
+.msl{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:7;max-height:min(340px,60vh);overflow:auto;padding:4px 12px;background:var(--pan);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgb(0 0 0/.16)}
+.msl[hidden]{display:none}
+.msl label.ck{display:grid;grid-template-columns:20px minmax(0,1fr);align-items:start;gap:10px;min-height:44px;padding:12px 0;margin:0;font-weight:400;cursor:pointer;line-height:20px}
+.msl label.ck+label.ck{border-top:1px solid var(--line)}
+@media (max-width:640px){.dq{padding:8px 12px 12px}.dtags{margin-left:0;order:3;flex-basis:100%;padding-bottom:4px}}
 #df input[type=number]{width:100%;font-size:16px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--pan)}
 /* PDF export: only #printout is printed while body has the "exporting" class. */
 #printout{display:none}
@@ -550,22 +577,30 @@ const DLEVELS={essential:{n:'Essential',r:1},extended:{n:'Extended',r:2},deep:{n
 const DLR={E:1,X:2,D:3};
 const qid=q=>'q_'+q.id;
 const hasOther=q=>!!(q.options&&q.options.includes('Other'));
+const DLVT={E:'essential',X:'extended',D:'deep dive'},DSCT={general:'GENERAL',data:'DATA',bi:'BI',ai:'AI'};
+// One question as a full-width row: the question, an ⓘ with the hint and the tags, then the answer control.
 function dCard(q){
-  const id=qid(q),h=q.hint?`<p class="hint" id="${id}_hint">${esc(q.hint)}</p>`:'',db=q.hint?` aria-describedby="${id}_hint"`:'';
+  const id=qid(q),hasH=!!q.hint,db=hasH?` aria-describedby="${id}_hint"`:'';
+  const tip=hasH?`<span class="tipw dtipw"><button type="button" class="tipb dtip" aria-label="Hint: ${esc(q.question)}" aria-describedby="${id}_hint">ⓘ</button><span class="tipt" role="tooltip" id="${id}_hint">${esc(q.hint)}</span></span>`:'';
+  const tags=`<span class="dtags"><span class="dtag">${DLVT[q.level]}</span><span class="dtag dsc">${DSCT[q.scope]}</span></span>`;
+  // The question text is the label of single and text controls; multi and number questions use it as a group name.
+  const lbl=q.type==='single'||q.type==='text'?`<label class="dqt" for="${id}" id="${id}_lbl">${esc(q.question)}</label>`:`<span class="dqt" id="${id}_lbl">${esc(q.question)}</span>`;
+  const head=`<div class="dqh"><span class="dqtw">${lbl}${tip}</span>${tags}</div>`;
   const link=q.link?`<p class="dlink"><a href="${esc(q.link.href)}">${esc(q.link.text)}</a></p>`:'';
-  const other=hasOther(q)?`<div class="oth" id="${id}_other_wrap" hidden><label class="sl" for="${id}_other">Please describe (optional)</label><textarea class="grow" id="${id}_other" rows="2" maxlength="200" aria-describedby="${id}_other_cnt"></textarea><p class="cnt" id="${id}_other_cnt">0 / 200</p></div>`:'';
-  // A dropdown with a long option spans two columns on wide screens, so the chosen text isn't cut off.
-  if(q.type==='single')return `<div class="c${Math.max(...q.options.map(o=>o.length))>=35?' wide':''}" data-q="${q.id}"><label for="${id}">${esc(q.question)}</label>${h}<select id="${id}"${db}${q.k?` data-k="${q.k}"`:''}><option value="">Choose…</option>`
-    +q.options.map((o,i)=>`<option value="${esc(q.values?q.values[i]:'o'+i)}">${esc(o)}</option>`).join('')+`</select>${other}${link}</div>`;
-  if(q.type==='multi')return `<fieldset class="c cg" data-q="${q.id}"${db}><legend>${esc(q.question)}</legend>${h}${link}<div class="cks">`
-    +q.options.map((o,i)=>`<label class="ck"><input type="checkbox" name="${id}" value="o${i}">${esc(o)}</label>`).join('')+`</div>${other}</fieldset>`;
-  if(q.type==='text')return `<div class="c${q.maxLength>=500?' full':''}" data-q="${q.id}"><label for="${id}">${esc(q.question)}</label>${h}`
-    +`<textarea class="grow" id="${id}" rows="2" maxlength="${q.maxLength}" aria-describedby="${q.hint?id+'_hint ':''}${id}_cnt"></textarea><p class="cnt" id="${id}_cnt">0 / ${q.maxLength}</p></div>`;
-  if(q.type==='number')return `<fieldset class="c cg" data-q="${q.id}"${db}><legend>${esc(q.question)}</legend>${h}<div class="nums">`
-    +q.fields.map((f,i)=>`<div><label class="sl" for="${id}_${i}">${esc(f)}</label><input type="number" id="${id}_${i}" min="0" max="1000000" step="1" inputmode="numeric"></div>`).join('')+`</div></fieldset>`;
-  return '';
+  const other=hasOther(q)?`<div class="oth" id="${id}_other_wrap" hidden><label class="sl" for="${id}_other">Please describe (optional)</label><textarea class="grow" id="${id}_other" rows="1" maxlength="200" aria-describedby="${id}_other_cnt"></textarea><p class="cnt" id="${id}_other_cnt">0 / 200</p></div>`:'';
+  let ctl='';
+  if(q.type==='single')ctl=`<select id="${id}"${db}${q.k?` data-k="${q.k}"`:''}><option value="">-- Select an answer --</option>`
+    +q.options.map((o,i)=>`<option value="${esc(q.values?q.values[i]:'o'+i)}">${esc(o)}</option>`).join('')+`</select>`;
+  // Multiple choice: a button that looks like a select and opens a list of checkboxes (disclosure pattern).
+  if(q.type==='multi')ctl=`<div class="msel"><button type="button" class="msb" id="${id}" aria-expanded="false" aria-controls="${id}_list" aria-labelledby="${id}_lbl ${id}_val"${db}><span class="msv ph" id="${id}_val">-- Select one or more --</span></button>`
+    +`<div class="msl" id="${id}_list" role="group" aria-labelledby="${id}_lbl" hidden>`
+    +q.options.map((o,i)=>`<label class="ck"><input type="checkbox" name="${id}" value="o${i}">${esc(o)}</label>`).join('')+`</div></div>`;
+  if(q.type==='text')ctl=`<textarea class="grow one" id="${id}" rows="1" maxlength="${q.maxLength}" aria-describedby="${hasH?id+'_hint ':''}${id}_cnt"></textarea><p class="cnt" id="${id}_cnt">0 / ${q.maxLength}</p>`;
+  if(q.type==='number')ctl=`<div class="nums" role="group" aria-labelledby="${id}_lbl"${db}>`
+    +q.fields.map((f,i)=>`<div><label class="sl" for="${id}_${i}">${esc(f)}</label><input type="number" id="${id}_${i}" min="0" max="1000000" step="1" inputmode="numeric"></div>`).join('')+`</div>`;
+  return `<div class="dq" data-q="${q.id}">${head}${ctl}${other}${link}</div>`;
 }
-// Sections in a fixed order; a block question (D8) breaks the card grid and holds a static part of the page.
+// Sections in a fixed order; a block question (D8) breaks the list and holds a static part of the page.
 (function dRender(){
   let html='';
   for(const sc of Object.keys(DSCOPES)){
@@ -573,7 +608,7 @@ function dCard(q){
     let open=false;
     for(const q of DQ.filter(q=>q.scope===sc)){
       if(q.type==='block'){if(open){html+='</div>';open=false}html+=`<div class="dslot" data-q="${q.id}"></div>`;continue}
-      if(!open){html+='<div class="grid proj">';open=true}
+      if(!open){html+='<div class="dlist">';open=true}
       html+=dCard(q);
     }
     html+=(open?'</div>':'')+'</section>';
@@ -602,6 +637,7 @@ function dAnswer(q){
 function dProg(){
   if(!dSel)return;
   const qs=DQ.filter(q=>dShown(q,dSel));
+  for(const q of qs)if(q.type!=='block')document.querySelector(`#d_secs [data-q="${q.id}"]`).classList.toggle('ans',dAnswer(q)!=='');
   $('#d_prog').textContent=qs.filter(q=>dAnswer(q)!=='').length+' of '+qs.length+' answered';
 }
 // Shows the questions for a scope and level.
@@ -610,6 +646,7 @@ function dApply(s){
   for(const q of DQ)document.querySelector(`#d_secs [data-q="${q.id}"]`).hidden=!dShown(q,s);
   for(const sec of document.querySelectorAll('#d_secs .dsec'))sec.hidden=!(sec.dataset.sec==='general'||s.sc.includes(sec.dataset.sec));
   $('#d_chosen').textContent=dScopeText()+' · '+dLevelText()+' · '+dCount(s)+' questions';
+  msAll();
   dProg();
   const pn=$('#d_xp_panel');if(pn&&pn._fill)pn._fill();
 }
@@ -620,6 +657,46 @@ function dOther(q,focus){
   const was=!wrap.hidden;wrap.hidden=!on;
   if(on){grow($('#'+id+'_other'));if(focus&&!was&&q.type==='single')$('#'+id+'_other').focus()}
 }
+// Multiple-choice dropdowns: the closed button lists the ticked options, or "N selected" when they don't fit.
+function msText(q){
+  const id=qid(q),v=$('#'+id+'_val');if(!v)return;
+  const on=[...document.querySelectorAll(`input[name="${id}"]:checked`)].map(i=>i.parentElement.textContent.trim());
+  v.classList.toggle('ph',!on.length);
+  v.textContent=on.length?on.join(', '):'-- Select one or more --';
+  if(on.length>1&&v.clientWidth&&v.scrollWidth>v.clientWidth)v.textContent=on.length+' selected';
+}
+const msAll=()=>{for(const q of DQ)if(q.type==='multi')msText(q)};
+function msOpen(b,open,focus){
+  const list=$('#'+b.getAttribute('aria-controls'));
+  if(open)for(const o of document.querySelectorAll('#d_secs .msb[aria-expanded="true"]'))if(o!==b)msOpen(o,false);
+  b.setAttribute('aria-expanded',open);list.hidden=!open;b.closest('.dq').classList.toggle('open',open);
+  if(open&&focus)list.querySelector('input').focus();
+}
+$('#d_secs').addEventListener('click',e=>{
+  const b=e.target.closest('.msb');if(b)msOpen(b,b.getAttribute('aria-expanded')!=='true',false);
+  // Hints: a tap toggles the tooltip (touch screens have no hover).
+  const t=e.target.closest('.dtip');
+  if(t){const w=t.parentElement,on=!w.classList.contains('tipon');for(const x of document.querySelectorAll('#d_secs .tipon'))x.classList.remove('tipon');w.classList.toggle('tipon',on);w.classList.remove('tipoff')}
+});
+$('#d_secs').addEventListener('keydown',e=>{
+  const b=e.target.closest('.msb'),list=e.target.closest('.msl');
+  if(b&&(e.key==='ArrowDown'||e.key==='ArrowUp')){e.preventDefault();msOpen(b,true,true);if(e.key==='ArrowUp'){const xs=$('#'+b.getAttribute('aria-controls')).querySelectorAll('input');xs[xs.length-1].focus()}return}
+  if(b&&e.key==='Escape'&&b.getAttribute('aria-expanded')==='true'){e.preventDefault();msOpen(b,false);return}
+  if(!list)return;
+  const xs=[...list.querySelectorAll('input')],i=xs.indexOf(e.target),btn=list.parentElement.querySelector('.msb');
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();xs[(i+(e.key==='ArrowDown'?1:xs.length-1))%xs.length].focus()}
+  else if(e.key==='Home'||e.key==='End'){e.preventDefault();xs[e.key==='Home'?0:xs.length-1].focus()}
+  else if(e.key==='Enter'){e.preventDefault();e.target.click()}
+  else if(e.key==='Escape'){e.preventDefault();msOpen(btn,false);btn.focus()}
+});
+// Close an open list when focus or a click moves outside it, and an open hint on a click elsewhere.
+$('#d_secs').addEventListener('focusout',e=>{const m=e.target.closest('.msel');if(m&&!m.contains(e.relatedTarget)&&e.relatedTarget)msOpen(m.querySelector('.msb'),false)});
+document.addEventListener('pointerdown',e=>{
+  for(const b of document.querySelectorAll('#d_secs .msb[aria-expanded="true"]'))if(!b.parentElement.contains(e.target))msOpen(b,false);
+  if(!e.target.closest('.dtipw'))for(const x of document.querySelectorAll('#d_secs .tipon'))x.classList.remove('tipon');
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')for(const x of document.querySelectorAll('#d_secs .tipon'))x.classList.remove('tipon')});
+let msRz;addEventListener('resize',()=>{clearTimeout(msRz);msRz=setTimeout(msAll,150)});
 // Start step: scope, level and a live question count.
 const dRead=()=>({sc:[...document.querySelectorAll('input[name="d_scope"]:checked')].map(i=>i.value),lv:(document.querySelector('input[name="d_level"]:checked')||{}).value||'essential'});
 function dStartCount(){
@@ -701,6 +778,7 @@ function dOn(e){
   if(t.id&&t.maxLength>0&&$('#'+t.id+'_cnt')){grow(t);count(t)}
   const card=t.closest('#d_secs [data-q]'),q=card&&DQ.find(q=>q.id===card.dataset.q);
   if(q&&hasOther(q)&&t.id!==qid(q)+'_other')dOther(q,true);
+  if(q&&q.type==='multi'&&t.type==='checkbox')msText(q);
   if(t.name==='d_scope'||t.name==='d_level')dStartCount();
   dProg();
 }

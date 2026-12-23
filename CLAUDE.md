@@ -56,10 +56,17 @@ page holds them as one array, `DQ` (`id`, `scope`, `level`, `type`,
   goes back to the start step). Levels add up (E, then X, then D). General
   questions are always shown. Sections: General, Data Platform, BI &
   Analytics, AI & GenAI.
-- **Types:** `single` (dropdown; a long option makes the card two columns
-  wide), `multi` (checkboxes), `text` (auto-growing, with a counter),
-  `number` (one input per field) and `block` (D8). An option called "Other"
-  shows a "Please describe" box while it's chosen.
+- **Layout:** each question is one full-width row (`.dq`, built by
+  `dCard()`): the question with an ⓘ hint tooltip (hover, focus or tap),
+  level and scope tags on the right, the answer control below. The left
+  border turns blue once the question is answered (set in `dProg()`).
+- **Types:** `single` (native select, "-- Select an answer --"), `multi` (a
+  button styled like a select that opens a list of checkboxes; closed, it
+  shows the ticked options or "N selected" when they don't fit, see
+  `msText()`; keyboard: arrows, Home/End, Space/Enter, Esc; closes on a
+  click outside or when focus leaves), `text` (one line that auto-grows,
+  with a counter), `number` (inputs side by side) and `block` (D8). An
+  option called "Other" shows a "Please describe" box while it's chosen.
 - **D8, quick cost estimate:** the former technical view's 6 workload inputs
   and 3 cost cards, moved unchanged (`calc()`, ids `storage`, `hours`, `days`,
   `size`, `edition`, `buy`, `cards`), shown for Data Platform at Extended and
