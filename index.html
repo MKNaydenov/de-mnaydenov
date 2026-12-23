@@ -16,6 +16,8 @@ const SETTINGS = {
 const FALLBACK_PRICES = {updated:"2026-12-17",rates:{dbxDbu:0.7,dbxSto:20.8,snowStd:2,snowEnt:3,snowBc:4,snowSto:23,fabCu:0.18,fabRes:41,fabSto:23}};
 // The data ingestion estimator's prices, used only if prices.json cannot be loaded. Keep in step with "ingestion" in prices.json.
 const FALLBACK_INGESTION = {"adfRunsPer1000":1.0,"adfDiuHour":0.25,"adfShirRunsPer1000":1.5,"adfShirMoveHour":0.1,"fivetranPlan":"standard","fivetranTiers":{"standard":[{"fromM":0,"toM":1,"base":5,"perM":495},{"fromM":1,"toM":4,"base":500,"perM":170},{"fromM":4,"toM":16,"base":1010,"perM":58},{"fromM":16,"toM":64,"base":1706,"perM":19.7},{"fromM":64,"toM":250,"base":2651.6,"perM":6.72},{"fromM":250,"toM":1000,"base":3901.52,"perM":2.29},{"fromM":1000,"toM":null,"base":5619.02,"perM":1.18}],"enterprise":[{"fromM":0,"toM":1,"base":5,"perM":661.67},{"fromM":1,"toM":4,"base":666.67,"perM":226.67},{"fromM":4,"toM":16,"base":1346.67,"perM":77.33},{"fromM":16,"toM":64,"base":2274.67,"perM":26.27},{"fromM":64,"toM":250,"base":3535.47,"perM":8.96},{"fromM":250,"toM":1000,"base":5202.03,"perM":3.05},{"fromM":1000,"toM":null,"base":7492.03,"perM":1.57}],"businessCritical":[{"fromM":0,"toM":1,"base":5,"perM":1061.67},{"fromM":1,"toM":4,"base":1066.67,"perM":362.67},{"fromM":4,"toM":16,"base":2154.67,"perM":123.73},{"fromM":16,"toM":64,"base":3639.47,"perM":42.03},{"fromM":64,"toM":250,"base":5656.75,"perM":14.34},{"fromM":250,"toM":1000,"base":8323.24,"perM":4.89},{"fromM":1000,"toM":null,"base":11987.24,"perM":2.52}]},"airbyteBase":20,"airbyteIncludedCredits":5,"airbyteCreditPrice":5,"airbyteCreditsPerMRowsApi":6,"airbyteCreditsPerGbDb":4,"airbyteCreditsPerGbFiles":4,"openflowCreditsPerVcpuHour":0.0225,"adfShirVmHour":0.376,"adfShirVmSource":"Azure Retail Prices API: Standard_D4s_v5 Windows (4 vCPU), East US, pay-as-you-go, checked 2026-12-21","awsEc2Hour":{"m7i.xlarge":0.2016,"m7i.2xlarge":0.4032,"m7i.4xlarge":0.8064,"m7i.8xlarge":1.6128},"awsEc2Source":"AWS EC2 On-Demand pricing, Linux, US East (N. Virginia) us-east-1; AWS price list published 2026-12-19","awsEc2Date":"2026-12-21","openflowByocInstances":{"mgmt":"m7i.2xlarge","s":"m7i.xlarge","m":"m7i.4xlarge","l":"m7i.8xlarge"},"openflowSource":"Snowflake Service Consumption Table effective 2026-12-18, Table 1(h): Openflow BYOC 0.0225 Platform Credits per vCPU per hour"};
+// The project estimate's model (team mode), used only if estimation-model.json cannot be loaded. Keep in step with that file by hand.
+const FALLBACK_MODEL = {"_about":"Estimation model for the project-estimation skill. All MD (man-day) values are STARTING ASSUMPTIONS, not measured data. Calibrate them against your own completed projects (see methodology.md, 'Calibration').","version":"1.0","roles":["Solution architect","Data engineer","BI developer","AI engineer","Project manager","QA / test engineer"],"phases":["Discovery & design","Build","Test","Deploy","Hypercare"],"role_mixes":{"data":{"Solution architect":0.1,"Data engineer":0.85,"QA / test engineer":0.05},"bi":{"Solution architect":0.05,"BI developer":0.9,"QA / test engineer":0.05},"ai":{"Solution architect":0.1,"AI engineer":0.85,"QA / test engineer":0.05},"platform":{"Solution architect":0.4,"Data engineer":0.6}},"activities":[{"id":"platform_setup","scope":"data","mix":"platform","name":"Platform setup (workspaces, storage, CI/CD)","fixed":8,"per_extra_environment":3},{"id":"security_network","scope":"general","mix":"platform","name":"Security, identity and networking","fixed":4,"if_private_network":5},{"id":"source_db","scope":"data","mix":"data","name":"Database source ingestion","per_unit":4,"unit":"db_sources","x_cdc":1.3,"x_onprem":1.2},{"id":"source_saas","scope":"data","mix":"data","name":"SaaS / API source ingestion","per_unit":3,"unit":"saas_sources"},{"id":"source_file","scope":"data","mix":"data","name":"File source ingestion","per_unit":2,"unit":"file_sources"},{"id":"bronze_silver","scope":"data","mix":"data","name":"Bronze / Silver modelling and cleansing","per_unit":3,"unit":"all_sources"},{"id":"gold_marts","scope":"data","mix":"data","name":"Gold layer / data marts","per_unit":6,"unit":"subject_areas"},{"id":"orchestration","scope":"data","mix":"data","name":"Orchestration, scheduling and monitoring","fixed":4,"per_pipeline_band":{"small":0,"medium":3,"large":8,"xlarge":15}},{"id":"streaming","scope":"data","mix":"data","name":"Real-time / streaming pipelines","if_flag":"realtime","fixed":10},{"id":"data_quality","scope":"data","mix":"data","name":"Data quality checks","if_flag":"data_quality","fixed":4,"per_unit":0.5,"unit":"all_sources"},{"id":"governance","scope":"data","mix":"platform","name":"Catalog, lineage and governance","if_flag":"governance","fixed":6},{"id":"migration","scope":"data","mix":"data","name":"Legacy warehouse migration","if_flag":"migration","fixed":15,"per_unit":10,"unit":"legacy_platforms"},{"id":"bi_foundation","scope":"bi","mix":"bi","name":"BI setup and semantic model","fixed":6,"if_flag_bonus":{"central_semantic_model":4}},{"id":"reports_simple","scope":"bi","mix":"bi","name":"Reports and dashboards (simple)","per_unit":2,"unit":"reports_simple"},{"id":"reports_medium","scope":"bi","mix":"bi","name":"Reports and dashboards (medium)","per_unit":4,"unit":"reports_medium"},{"id":"reports_complex","scope":"bi","mix":"bi","name":"Reports and dashboards (complex)","per_unit":8,"unit":"reports_complex"},{"id":"rls","scope":"bi","mix":"bi","name":"Row-level security","if_flag":"rls","fixed":3},{"id":"embedding","scope":"bi","mix":"bi","name":"Embedded / external reporting","if_flag":"embedding","fixed":8},{"id":"self_service","scope":"bi","mix":"bi","name":"Self-service enablement and training","if_flag":"self_service","fixed":4},{"id":"ai_use_case","scope":"ai","mix":"ai","name":"AI use case design and proof of concept","per_unit":12,"unit":"ai_use_cases"},{"id":"rag","scope":"ai","mix":"ai","name":"RAG pipeline (document ingestion, retrieval)","if_flag":"rag","fixed":8,"per_unit":3,"unit":"ai_data_types"},{"id":"agents","scope":"ai","mix":"ai","name":"Agents / automated workflows","if_flag":"agents","fixed":12},{"id":"classic_ml","scope":"ai","mix":"ai","name":"Classic machine learning model","if_flag":"classic_ml","fixed":15},{"id":"llmops","scope":"ai","mix":"ai","name":"Evaluation, monitoring and cost control","if_flag":"llmops","fixed":6},{"id":"responsible_ai","scope":"ai","mix":"ai","name":"Privacy, responsible AI and compliance","if_flag":"ai_sensitive","fixed":5}],"build_phase_of_activities":"Build","overheads_percent_of_build":{"Discovery & design":{"percent":12,"mix":{"Solution architect":0.6,"Project manager":0.2,"Data engineer":0.2}},"Test":{"percent":15,"mix":{"QA / test engineer":0.7,"Data engineer":0.15,"BI developer":0.15}},"Deploy":{"percent":6,"mix":{"Data engineer":0.6,"Solution architect":0.4}},"Hypercare":{"percent":5,"mix":{"Data engineer":0.5,"BI developer":0.3,"AI engineer":0.2}},"Project management":{"percent":12,"phase":"All phases","mix":{"Project manager":1.0}}},"complexity_multipliers":{"_about":"Applied to Build MD (overheads follow, because they are a percentage of Build).","strict_compliance":{"x":1.1,"label":"Strict compliance (NIS2, HIPAA, PCI-DSS, SOC 2)"},"poor_data_quality":{"x":1.1,"label":"Low trust in current numbers / poor data quality"},"many_stakeholders":{"x":1.05,"label":"Many decision makers and teams"},"no_customer_team":{"x":1.05,"label":"No internal data team on the customer side (more handover)"},"aggressive_timeline":{"x":1.1,"label":"Go-live within 3 months"},"multi_cloud":{"x":1.05,"label":"Several clouds or undecided cloud"}},"range_by_level":{"_about":"Cone of uncertainty: low = expected × (1 − down), high = expected × (1 + up).","essential":{"down":0.3,"up":0.6},"extended":{"down":0.2,"up":0.35},"deep":{"down":0.1,"up":0.2}},"range_adjustments":{"answered_threshold":0.8,"per_10pct_missing_up":0.08,"per_10pct_missing_down":0.03,"high_complexity_up":0.15,"high_complexity_when_score_at_least":4}};
 </script><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Data platform cost estimate</title>
 <meta name="description" content="Prepare for our first meeting: a discovery questionnaire about your data platform, BI and AI plans, and cost estimators for Databricks, Snowflake, Microsoft Fabric and data ingestion tools.">
@@ -238,6 +240,19 @@ button.lnk{background:none;border:0;padding:0 8px;color:var(--acc);text-decorati
 .msl label.ck+label.ck{border-top:1px solid var(--line)}
 @media (max-width:640px){.dq{padding:8px 12px 12px}.dtags{margin-left:0;order:3;flex-basis:100%;padding-bottom:4px}}
 #df input[type=number]{width:100%;font-size:16px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--pan)}
+/* Project estimate (team mode only). */
+.dteam{margin-top:34px;border:2px dashed var(--acc)}
+.dteam h2{display:flex;align-items:center;gap:10px;margin:0 0 6px;font-size:18px;color:var(--ink)}
+.dteam h3{font-size:16px;margin:26px 0 10px}
+.c p.estlabel{margin:18px 0 0;font-size:15px;font-weight:700;color:var(--bad)}
+.etw{overflow-x:auto}
+.etbl{width:100%;border-collapse:collapse;font-size:14px;background:var(--pan)}
+.etbl th,.etbl td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+.etbl thead th{background:var(--card);font-weight:700}
+.etbl.kv th{width:210px;font-weight:500;background:var(--card)}
+.etbl .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.etbl tr.tot td{font-weight:700}
+@media (max-width:640px){.etbl{font-size:13px}.etbl.kv th{width:40%}.etw .etbl:not(.kv){min-width:560px}}
 /* PDF export: only #printout is printed while body has the "exporting" class. */
 #printout{display:none}
 @media print{body.exporting>*:not(#printout){display:none!important}body.exporting #printout{display:block!important}}
@@ -288,6 +303,13 @@ button.lnk{background:none;border:0;padding:0 8px;color:var(--acc);text-decorati
 <div class="dbar"><p id="d_chosen"></p><a href="#discovery" id="d_change">Change scope or level</a></div>
 <p class="dprog" id="d_prog"></p>
 <div id="d_secs"></div>
+<section class="c dteam" id="d_team" aria-labelledby="d_team_h" hidden>
+ <h2 id="d_team_h">Project estimate <span class="dtag">team only</span></h2>
+ <p class="note">Shown only in team mode (?team=1 in the link). Man-days from our estimation model and the answers above; no prices or rates.</p>
+ <div class="xpa"><button type="button" class="p" id="d_est_go">Generate estimate</button><button type="button" id="d_est_copy" hidden>Copy estimate</button></div>
+ <p class="xpm" id="d_est_msg" role="status" aria-live="polite"></p>
+ <div id="d_est_out"></div>
+</section>
 <p class="sub pre-send">Based on your answers, we'll prepare a tailored recommendation for our meeting.</p>
 <section class="send">
  <h3>Send your answers to our team</h3>
@@ -885,7 +907,7 @@ sendBox($('#df'),'d_',c=>'Discovery questionnaire: '+c+' ('+dScopeText()+', '+dL
 
 // ---------- Export: Excel (.xlsx), PDF and CSV, from the same list of sections ----------
 // A section is {key,label,kind}: kind 'pairs' has rows of [question, answer]; 'cost' has the estimates P and
-// the lowest one; 'prices' has priceRows().
+// the lowest one; 'prices' has priceRows(); 'grid' has cols and rows (text: cells are text; left: no right-aligned columns in the PDF).
 const EXPORTS={
   // Scope and level, contact, then the sections shown; the cost estimate and prices follow Data Platform when D8 is shown.
   discovery:{p:'d_',get type(){return 'Discovery ('+dScopeText()+', '+dLevelText()+')'},title:'Discovery questionnaire',file:'Discovery questionnaire',sections:()=>{
@@ -895,6 +917,8 @@ const EXPORTS={
       out.push({key:sec.sc,label:sec.label,kind:'pairs',rows:sec.rows});
       if(sec.sc==='data'&&dHasCost()){const P=calc();out.push({key:'cost',label:'Cost estimate',kind:'cost',P,low:lowest(P)},{key:'prices',label:'Prices used',kind:'prices',rows:priceRows()})}
     }
+    // Team mode only: the project estimate (man-days), one section per part.
+    if(TEAM)out.push(...estSections());
     return out;
   }},
 };
@@ -931,8 +955,8 @@ function exportHtml(X,secs){
     :s.kind==='prices'?`<table style="${TB}"><tr><th style="${TH}">Price</th><th style="${TH}">Value</th><th style="${TH}">Region</th><th style="${TH}">Source</th></tr>`
       +s.rows.map(([n,x,r,k])=>`<tr><td style="${TD}">${esc(n)}</td><td style="${TD}">${esc(x)}</td><td style="${TD}">${esc(r)}</td><td style="${TD}"><a href="${SRC[k][0]}">${esc(SRC[k][1])}</a><br><span style="${SM}">${esc(SRC[k][0])}</span></td></tr>`).join('')
       +`</table><p style="${F};${SM};margin:4px 0 0">Updated ${esc(PV)}</p>`
-    :s.kind==='grid'?`<table style="${TB}"><tr>${s.cols.map((c,i)=>`<th style="${TH}${i?';text-align:right':''}">${esc(c)}</th>`).join('')}</tr>`
-      +s.rows.map(r=>`<tr${/Total/.test(r[0])?' style="font-weight:700"':''}>${r.map((x,i)=>i?`<td style="${TD};text-align:right">${s.text||typeof x!=='number'?esc(x):usd(x)}</td>`:`<td style="${TD}">${esc(x)}</td>`).join('')}</tr>`).join('')+`</table>`
+    :s.kind==='grid'?`<table style="${TB}"><tr>${s.cols.map((c,i)=>`<th style="${TH}${i&&!s.left?';text-align:right':''}">${esc(c)}</th>`).join('')}</tr>`
+      +s.rows.map(r=>`<tr${/Total/.test(r[0])?' style="font-weight:700"':''}>${r.map((x,i)=>i?`<td style="${TD}${s.left?'':';text-align:right'}">${s.text||typeof x!=='number'?esc(x):usd(x)}</td>`:`<td style="${TD}">${esc(x)}</td>`).join('')}</tr>`).join('')+`</table>`
     :pairs(s.rows))+'</div>').join('')+'</div>';
 }
 function printPdf(X,secs){
@@ -972,6 +996,8 @@ async function toXlsx(X,secs){
     sum.addRow([]);header(sum.addRow(['Estimated cost (list prices as of '+(cost.asOf||PV)+')','Monthly','Yearly']));
     for(const p of cost.P){const t=p.c+p.s,r=sum.addRow([p.n+(p===cost.low?' (lowest)':''),Math.round(t),Math.round(t*12)]);r.getCell(2).numFmt=USD;r.getCell(3).numFmt=USD;if(p===cost.low)r.font=GREEN}
   }
+  const est=secs.find(s=>s.key==='est_total');
+  if(est){sum.addRow([]);header(sum.addRow(['Project estimate (man-days)','']));for(const [q,a] of est.rows)sum.addRow([q,a])}
   wrap(sum);
   // One sheet per chosen section.
   for(const s of secs){
@@ -1028,6 +1054,531 @@ function exportPanel(view){
     catch(e){say("Excel export isn't available right now, please choose PDF or CSV.",1)}
   };
 }
+// ---------- Project estimate (team mode only): man-days from estimation-model.json ----------
+// No prices, no rates, no server and no AI: a port of the project-estimation Skill's estimate.py, plus rules and
+// text templates (ESTIMATE_RULES) that map the Discovery answers to the model and write the narrative.
+// Shown only with ?team=1 in the URL (remembered for the browser tab in sessionStorage; ?team=0 turns it off).
+function teamCheck(){
+  // A team parameter in the hash (#discovery?…&team=1) wins over one in the query string (?team=1#discovery).
+  const t=new URLSearchParams(location.hash.split('?')[1]||'').get('team')??new URLSearchParams(location.search).get('team');
+  try{
+    if(t==='1')sessionStorage.setItem('dTeam','1');else if(t==='0')sessionStorage.removeItem('dTeam');
+    return sessionStorage.getItem('dTeam')==='1';
+  }catch(e){return t==='1'}
+}
+let TEAM=teamCheck();
+// The model: estimation-model.json, or the copy in FALLBACK_MODEL when the file can't be loaded.
+let EM=FALLBACK_MODEL;
+fetch('estimation-model.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null)
+  .then(j=>{if(j&&Array.isArray(j.activities)&&j.range_by_level&&j.role_mixes){EM=j;if(estLast)estGenerate()}}).catch(()=>{});
+
+// Wording and rules. Conditions are small functions of the context c (answers, model inputs and the estimate).
+const ESTIMATE_RULES={
+  label:'Indicative estimate — not a quote',
+  intro:'Effort in man-days (MD) from our estimation model and the answers above. No prices or rates. Every number is a starting assumption to confirm in a scoping session.',
+  confidence:{essential:'Low',extended:'Medium',deep:'High'},
+  lowerConfidence:[[0.8,1],[0.5,2]],      // [answered ratio below, steps down]: the largest step that applies
+  team:{min:3,max:5,daysPerWeek:4},       // for phase durations: 3–5 people, 4 productive days a week
+  // Company size (G2) drives the typical values used when an answer is missing.
+  sizeOf:{'Under 50':'xs','50–250':'s','250–1,000':'m','Over 1,000 employees':'l'},
+  sizeName:{xs:'under 50 employees',s:'50–250 employees',m:'250–1,000 employees',l:'over 1,000 employees'},
+  defaultSize:'s',
+  defaultSources:{xs:{db:1,saas:1,file:1},s:{db:2,saas:2,file:1},m:{db:3,saas:3,file:2},l:{db:5,saas:5,file:3}},
+  defaultAreas:{xs:2,s:3,m:4,l:6},
+  defaultEnvs:{xs:['DEV','PROD'],s:['DEV','PROD'],m:['DEV','TEST','PROD'],l:['DEV','TEST','PROD']},
+  d1:{db:['SQL Server','Oracle','Other databases','ERP (SAP, Dynamics…)'],saas:['CRM (Salesforce, Dynamics…)','SaaS apps'],file:['Files / Excel'],stream:['IoT / streaming']},
+  d6Mid:{'1–2':2,'3–5':4,'6–10':8,'More than 10':12},
+  d11Band:{'Under 10':'small','10–50':'medium','50–200':'large','Over 200':'xlarge'},
+  bandFromSources:[[3,'small'],[15,'medium'],[60,'large'],[Infinity,'xlarge']],   // total sources up to N → band
+  reportsPerArea:3.5, reportSplit:[0.4,0.4],   // simple and medium shares; complex gets the rest
+  maxAiUseCases:3,
+  onpremLikely:['SQL Server','Oracle','ERP (SAP, Dynamics…)'],
+  legacyPlatforms:['SQL Server (on-premises)','Oracle','Teradata','Hadoop','Azure Synapse','Redshift','BigQuery'],
+  strictCompliance:['SOC 2','NIS2','HIPAA','PCI-DSS'],
+  manyStakeholdersFrom:4,
+  rlsFromUsers:['50–200','200–1,000','Over 1,000'],
+  scopeNames:{data:'Data Platform',bi:'BI & Analytics',ai:'AI & GenAI',general:'General'},
+  complexityFlags:{realtime:'Real-time / streaming data',migration:'Legacy warehouse migration',onprem:'Sources on-premises',ai_sensitive:'Sensitive data or EU residency for AI',embedding:'Embedded / external reporting'},
+
+  // Platform choice: points per signal; a tie at the top, or no signal, means "to be decided".
+  platforms:{
+    fabric:{n:'Microsoft Fabric',fits:'Power BI-centred, Microsoft 365 and Azure',cloud:'Microsoft Azure (Fabric runs on Azure)',
+      ingest:'Fabric Data Factory pipelines, mirroring for supported databases',transform:'Spark notebooks or dbt, scheduled with Data Factory pipelines',
+      gov:'Microsoft Purview with the OneLake catalog',ai:'Azure OpenAI with Azure AI Search (or Fabric data agents)',ml:'Fabric Data Science (notebooks, MLflow)'},
+    databricks:{n:'Databricks',fits:'data engineering, streaming and machine learning, on any cloud',cloud:null,
+      ingest:'Lakeflow Connect (or Azure Data Factory on Azure)',transform:'Lakeflow Declarative Pipelines, scheduled with Lakeflow Jobs',
+      gov:'Unity Catalog (lineage, access control)',ai:'Mosaic AI: Vector Search and Model Serving',ml:'Databricks ML with MLflow'},
+    snowflake:{n:'Snowflake',fits:'SQL-first analytics, many BI users and data sharing, on any cloud',cloud:null,
+      ingest:'Snowflake Openflow, or Fivetran for SaaS sources',transform:'dbt with Snowflake tasks',
+      gov:'Snowflake Horizon (catalog, lineage, access policies)',ai:'Snowflake Cortex (Cortex Search, AI functions)',ml:'Snowpark ML'}
+  },
+  platformRules:[
+    {p:'fabric',w:2,when:c=>c.m('B10').includes('Power BI')||/Power BI|Fabric/.test(c.s('B11')),why:'Power BI is already in use'},
+    {p:'fabric',w:2,when:c=>c.m('D9').includes('Microsoft Fabric'),why:'Fabric is already in use'},
+    {p:'fabric',w:1,when:c=>c.s('G10')==='Microsoft Azure',why:'Azure is the preferred cloud'},
+    {p:'fabric',w:1,when:c=>c.s('G12')==='Microsoft Entra ID',why:'users sign in with Microsoft Entra ID'},
+    {p:'fabric',w:1,when:c=>c.s('D4')==='BI and SQL analytics'||(c.has('bi')&&!c.has('ai')&&!['Data pipelines (Spark)','Real-time / streaming'].includes(c.s('D4'))),why:'the workload is mainly reporting'},
+    {p:'fabric',w:1,when:c=>['Under 50','50–250'].includes(c.s('G2')),why:'one bundled platform keeps a smaller setup simple'},
+    {p:'fabric',w:-3,when:c=>['AWS','Google Cloud'].includes(c.s('G10')),why:'Fabric runs only on Azure'},
+    {p:'databricks',w:2,when:c=>c.m('D9').includes('Databricks'),why:'Databricks is already in use'},
+    {p:'databricks',w:2,when:c=>['Data pipelines (Spark)','Real-time / streaming'].includes(c.s('D4')),why:'the focus is data engineering or streaming'},
+    {p:'databricks',w:1,when:c=>c.flags.realtime,why:'real-time data is needed'},
+    {p:'databricks',w:1,when:c=>c.flags.classic_ml||c.s('D4')==='AI and machine learning',why:'machine learning on your own data'},
+    {p:'databricks',w:1,when:c=>c.s('G10')==='Google Cloud',why:'Google Cloud is preferred'},
+    {p:'snowflake',w:2,when:c=>c.m('D9').includes('Snowflake'),why:'Snowflake is already in use'},
+    {p:'snowflake',w:1,when:c=>c.s('G10')==='AWS',why:'AWS is the preferred cloud'},
+    {p:'snowflake',w:1,when:c=>c.m('G4').includes('Share data with customers or partners'),why:'data is shared with customers or partners'},
+    {p:'snowflake',w:1,when:c=>c.s('D4')==='Warehouse migration',why:'a SQL warehouse is being migrated'},
+    {p:'snowflake',w:1,when:c=>['200–1,000','Over 1,000'].includes(c.s('B2')),why:'many report users (SQL concurrency)'}
+  ],
+  tbd:'To be decided',
+
+  // Assumptions that apply to every estimate.
+  standardAssumptions:[
+    'You provide a product owner, plus subject matter experts when needed.',
+    'Cloud subscriptions and licences are provided by you and are not part of this estimate.',
+    'Source systems are accessible, with documentation and test data available.',
+    'Acceptance testing is done by your team within agreed time slots.',
+    'Platform running costs are not included (see the running cost and data ingestion cost estimators).'
+  ],
+  // Risks: shown when "when" holds, in this order, at most maxRisks.
+  maxRisks:8,
+  risks:[
+    {when:c=>c.cx.poor_data_quality||c.flags.data_quality&&c.m('G6').includes('Poor data quality'),risk:'Data quality issues delay reconciliation and user trust',impact:'High',likelihood:'Medium',mitigation:'Profile the data during discovery; data quality checks in Silver; agree reconciliation rules early.'},
+    {when:c=>c.flags.migration,risk:'Undocumented legacy logic; the parallel run takes longer than planned',impact:'High',likelihood:'Medium',mitigation:'Inventory legacy objects first; plan at least one parallel month-end.'},
+    {when:c=>c.flags.ai_sensitive,risk:'Privacy and compliance approvals delay the AI rollout',impact:'High',likelihood:'Medium',mitigation:'Start a DPIA early; EU-hosted models; mask personal data.'},
+    {when:c=>c.flags.onprem,risk:'Network, gateway or firewall changes take weeks',impact:'Medium',likelihood:'High',mitigation:'Request access in week 1; name customer IT as a dependency.'},
+    {when:c=>c.has('bi')&&(!c.t('B5')||c.assumed.has('B4')),risk:'The report scope grows during the build',impact:'Medium',likelihood:'High',mitigation:'Fixed report list per phase; change control.'},
+    {when:c=>c.flags.cdc,risk:'Database permissions or log retention are not in place for change data capture',impact:'Medium',likelihood:'Medium',mitigation:'Confirm DBA support and CDC prerequisites early.'},
+    {when:c=>c.cx.strict_compliance,risk:'Extra security controls and audits',impact:'Medium',likelihood:'Medium',mitigation:'Security architecture review; compliance checklist in the design phase.'},
+    {when:c=>c.cx.no_customer_team,risk:'No owner for the solution after go-live',impact:'Medium',likelihood:'Medium',mitigation:'Handover plan, training and optional managed service.'},
+    {when:c=>c.cx.many_stakeholders,risk:'Slow decisions and changing priorities',impact:'Medium',likelihood:'Medium',mitigation:'Steering group and a product owner with a clear mandate.'},
+    {when:c=>c.has('ai')&&c.m('A3').includes('Accuracy of answers'),risk:"Users don't trust the AI's answers",impact:'Medium',likelihood:'Medium',mitigation:'Evaluation set, citations in answers, human review.'},
+    {when:c=>c.arch.platformTbd||c.cx.multi_cloud,risk:'The platform or cloud choice delays the start',impact:'Medium',likelihood:'Medium',mitigation:'Decision workshop at the start of discovery.'},
+    {when:c=>c.flags.realtime,risk:'Real-time requirements add build and running effort',impact:'Medium',likelihood:'Medium',mitigation:'Confirm which data truly needs to be real-time; batch for the rest.'},
+    {when:c=>c.answered<0.8||c.level==='essential',risk:'The estimate rests on limited answers and may move',impact:'Medium',likelihood:'High',mitigation:'Answer the follow-up questions below; a short assessment before committing.'}
+  ],
+  // Dependencies on the customer.
+  dependencies:[
+    {when:()=>true,text:'A product owner with a mandate, and subject matter experts for each business area.'},
+    {when:c=>c.has('data'),text:'Access to the source systems (accounts, documentation and test data).'},
+    {when:c=>c.flags.onprem,text:'Customer IT: VPN or private connectivity and a server for the on-premises gateway / self-hosted runtime.'},
+    {when:c=>c.flags.private_network,text:'Network team: Private Link / VPN set-up and firewall rules.'},
+    {when:c=>c.flags.cdc,text:'Database administrators: permissions and log settings for change data capture.'},
+    {when:c=>c.flags.migration,text:'Access to the legacy platform, its code and anyone who knows its business rules.'},
+    {when:c=>!!c.s('G12')&&c.s('G12')!=='None',text:c=>'Identity team: single sign-on and groups in '+c.s('G12')+'.'},
+    {when:()=>true,text:'Cloud subscription and licences in place before the build starts (e.g. Fabric / Power BI capacity or platform accounts).'},
+    {when:c=>c.has('bi'),text:'Business users: report requirements, sample reports and acceptance testing.'},
+    {when:c=>c.has('ai'),text:'Document owners: access to the content the AI will use, and people to judge answer quality.'},
+    {when:c=>c.cx.strict_compliance||c.flags.ai_sensitive,text:'Security and legal: approvals and a data protection impact assessment where needed.'}
+  ],
+  // Follow-up questions, in order of how much they move the estimate. "timeline" has no question in the questionnaire.
+  maxFollowUps:12,
+  followUps:[
+    {id:'D1',scope:'data',topic:'Source systems',why:'Each source adds ingestion and modelling effort; the biggest driver of the data estimate.',ask:'Which systems should we load data from first, and roughly how many tables each?'},
+    {id:'D6',scope:'data',topic:'Number of systems',why:'Sets how many sources we plan for.',ask:'How many systems need to share data in the first phase?'},
+    {id:'D11',scope:'data',topic:'Pipelines and jobs',why:'Sets the orchestration and monitoring effort.',ask:'Roughly how many scheduled loads or jobs do you run today?'},
+    {id:'B4',scope:'bi',topic:'Business areas',why:'Each area adds data marts and reports.',ask:'Which business areas need reports in the first phase?'},
+    {id:'B5',scope:'bi',topic:'Report list',why:'Report count and complexity drive most of the BI effort.',ask:'Can you share a list of the reports or KPIs you need, with an example of each?'},
+    {id:'D13',scope:'data',topic:'Change data capture',why:'CDC adds about 30% to database ingestion.',ask:'Do you need near-real-time copies of the databases, or are daily loads enough?'},
+    {id:'G13',scope:'general',topic:'On-premises sources and network',why:'On-premises sources add a gateway and about 20% to database ingestion; private networking adds set-up.',ask:'Are your source systems on-premises or in the cloud, and do you need private connectivity?'},
+    {id:'A7',scope:'ai',topic:'AI use cases',why:'Each use case needs its own design and proof of concept.',ask:'Which one or two AI use cases matter most, for whom and with which data?'},
+    {id:'G11',scope:'general',topic:'Compliance',why:'Strict compliance (NIS2, HIPAA, PCI-DSS, SOC 2) adds about 10% to the build.',ask:'Which compliance rules must the solution follow?'},
+    {id:'timeline',scope:'general',topic:'Timeline',why:'A go-live within 3 months adds about 10% and needs a phased scope.',ask:'When would you like the first results to be live?'},
+    {id:'D4',scope:'data',topic:'Workload and migration',why:'A legacy warehouse migration adds 15 MD plus 10 MD per platform.',ask:'Is this a new platform, or are we replacing an existing data warehouse?'},
+    {id:'D9',scope:'data',topic:'Current platforms',why:'Sets the number of legacy platforms to migrate and whether sources are on-premises.',ask:'Which data platforms or warehouses do you use today?'},
+    {id:'D15',scope:'data',topic:'Environments',why:'Each environment beyond DEV and PROD adds set-up effort.',ask:'Do you need a separate TEST environment besides DEV and PROD?'},
+    {id:'B14',scope:'bi',topic:'Row-level security',why:'Adds security design and testing.',ask:'Should people see only the data for their own region, team or customers?'},
+    {id:'B13',scope:'bi',topic:'Semantic model',why:'A central model costs more up front and saves effort per report.',ask:'Do teams need shared definitions of measures such as revenue?'},
+    {id:'B16',scope:'bi',topic:'External reports',why:'Embedding reports for customers or partners adds about 8 MD.',ask:'Will customers or partners see any of the reports?'},
+    {id:'B6',scope:'bi',topic:'Self-service',why:'Self-service needs certified datasets and training.',ask:'Should business users build their own reports?'},
+    {id:'A10',scope:'ai',topic:'AI approach',why:'Agents, RAG and classic ML each add a separate work package.',ask:'Should the AI answer questions from documents, take actions, or make predictions?'},
+    {id:'A4',scope:'ai',topic:'AI data',why:'Each kind of data needs its own ingestion into the AI pipeline.',ask:'Which documents or data would the AI use, and where are they kept?'},
+    {id:'A11',scope:'ai',topic:'Sensitive data',why:'Personal or sensitive data adds privacy work and approvals.',ask:'Will the AI handle personal, health or financial data?'},
+    {id:'A13',scope:'ai',topic:'AI operations',why:'Evaluation and monitoring add about 6 MD.',ask:'How should answer quality and AI costs be monitored after go-live?'},
+    {id:'B9',scope:'bi',topic:'Trust in the numbers',why:'Poor data quality adds about 10% to the build.',ask:'Do the numbers in your reports match between teams today?'},
+    {id:'D17',scope:'data',topic:'Governance',why:'A catalog and lineage add about 6 MD; data quality checks add about 4 MD plus 0.5 MD per source.',ask:'Do you need a data catalog, lineage or automated data quality checks?'},
+    {id:'G7',scope:'general',topic:'Decision makers',why:'Many decision makers add about 5% for alignment.',ask:'Who will decide on the project, and who needs to be involved?'},
+    {id:'G9',scope:'general',topic:'Your team',why:'Without an internal data team, handover takes longer (about 5%).',ask:'Who on your side will own and run the solution after go-live?'},
+    {id:'G10',scope:'general',topic:'Cloud',why:'An undecided cloud adds about 5% and can delay the start.',ask:'Which cloud do you use or prefer?'},
+    {id:'D3',scope:'data',topic:'Data freshness',why:'Near-real-time data adds a streaming work package.',ask:'How fresh must the data be for the most important reports?'}
+  ],
+  // Implementation approach: one row per phase; waves per scope inside Build.
+  approach:{
+    'Discovery & design':{
+      essential:'Short assessment: workshops, source inventory, target architecture and a firm backlog. Recommended before committing to the full build, because this estimate rests on few answers.',
+      extended:'Workshops to confirm sources, reports and priorities; target architecture and backlog.',
+      deep:'Validate the technical answers, finalise the architecture and the delivery plan.'},
+    waves:{
+      data:c=>`Wave 1 (MVP): platform, environments and CI/CD, then one pilot source end to end (Bronze → Silver → Gold) for ${c.firstArea}${c.pilotSource?', starting with '+c.pilotSource:''}. Next waves: the remaining sources (${c.counts.db_sources+c.counts.saas_sources+c.counts.file_sources} in total) and subject areas, in order of business value.`,
+      bi:c=>`Pilot dashboard for ${c.firstArea} on the semantic model, reviewed with users; then the remaining reports (${c.counts.reports_simple+c.counts.reports_medium+c.counts.reports_complex} planned) in waves.`,
+      ai:c=>`Proof of concept for the first use case in 4–6 weeks, measured against agreed success criteria; scale out${c.counts.ai_use_cases>1?' to the other use cases':''} only after it meets them.`},
+    Test:c=>'System and integration testing; user acceptance testing by your team'+(c.has('data')||c.has('bi')?'; reconciliation against current reports':'')+(c.has('ai')?'; answer quality evaluation':'')+'.',
+    Deploy:()=>'Production release through the deployment pipeline, access set-up, runbook and handover.',
+    Hypercare:()=>'Close support after go-live: fixes, tuning and knowledge transfer.',
+    'All phases':()=>'Project management: planning, status reporting and risk management across all phases.'
+  },
+  rangeText:{
+    base:(lv,d,u)=>`${lv} level: base range −${d}% / +${u}%.`,
+    missing:(a,t)=>`Only ${a}% of the questions answered (below ${t}%): the range is widened.`,
+    complex:(s,u)=>`High complexity (score ${s}): upper end widened by ${u} points.`,
+    final:(d,u)=>`Final range: −${d}% / +${u}%.`
+  }
+};
+
+// The port of estimate.py's calculate(), without the cost part. Same arithmetic, same order, same rounding.
+const r05=x=>Math.floor(x*2+0.5)/2;
+const EM_EXTRA=['realtime','migration','onprem','ai_sensitive','embedding'];
+function emUnits(s,name){
+  const c=s.counts||{};
+  if(name==='all_sources')return ['db_sources','saas_sources','file_sources'].reduce((a,k)=>a+(+c[k]||0),0);
+  return +c[name]||0;
+}
+function emActivity(act,s){
+  const f=s.flags||{};
+  if(act.if_flag&&!f[act.if_flag])return [0,null];
+  let md=+(act.fixed||0);const note=[];
+  if('per_unit' in act){const n=emUnits(s,act.unit);md+=act.per_unit*n;if(n)note.push(`${n} × ${act.per_unit} MD (${act.unit})`)}
+  if('per_extra_environment' in act){const extra=Math.max(0,(s.environments||['DEV','PROD']).length-2);md+=act.per_extra_environment*extra;if(extra)note.push(extra+' extra environment(s)')}
+  if('if_private_network' in act&&f.private_network){md+=act.if_private_network;note.push('private networking')}
+  if('per_pipeline_band' in act){const band=s.pipeline_band||'small';md+=act.per_pipeline_band[band]||0;note.push('pipeline band: '+band)}
+  for(const [flag,bonus] of Object.entries(act.if_flag_bonus||{}))if(f[flag]){md+=bonus;note.push(flag.replace(/_/g,' '))}
+  if(act.x_cdc&&f.cdc){md*=act.x_cdc;note.push('CDC ×'+act.x_cdc)}
+  if(act.x_onprem&&f.onprem){md*=act.x_onprem;note.push('on-premises ×'+act.x_onprem)}
+  return [md,note.join('; ')||null];
+}
+function emNormalise(mix,allowed){
+  const kept=Object.entries(mix).filter(([r])=>allowed.has(r)),total=kept.reduce((a,[,w])=>a+w,0);
+  if(!total)return {};
+  return Object.fromEntries(kept.map(([r,w])=>[r,w/total]));
+}
+function emCalc(s,M){
+  const chosen=new Set(s.scope||[]),level=M.range_by_level[s.level]&&!s.level.startsWith('_')?s.level:'essential';
+  // 1. Build activities
+  const items=[];
+  for(const act of M.activities){
+    if(act.scope!=='general'&&!chosen.has(act.scope))continue;
+    const [md,note]=emActivity(act,s);
+    if(md<=0)continue;
+    items.push({id:act.id,name:act.name,scope:act.scope,phase:M.build_phase_of_activities,md_base:md,note,mix:M.role_mixes[act.mix]});
+  }
+  // 2. Complexity multiplier on Build
+  const cx=s.complexity||{},applied=Object.entries(M.complexity_multipliers).filter(([k])=>!k.startsWith('_')&&cx[k]);
+  let factor=1;for(const [,v] of applied)factor*=v.x;
+  for(const it of items)it.md=r05(it.md_base*factor);
+  const build=items.reduce((a,it)=>a+it.md,0);
+  // 3. Overheads as % of Build
+  const present=new Set([...items.flatMap(it=>Object.keys(it.mix)),'Solution architect','Project manager','QA / test engineer']);
+  const over=[];
+  for(const [phase,spec] of Object.entries(M.overheads_percent_of_build)){
+    const md=r05(build*spec.percent/100);
+    if(md<=0)continue;
+    over.push({id:'overhead_'+phase.toLowerCase().replace(/ /g,'_').replace(/&/g,'and'),name:phase,scope:'general',phase:spec.phase||phase,md,note:spec.percent+'% of Build',mix:emNormalise(spec.mix,present)});
+  }
+  const all=[...items,...over];
+  // 4. Totals by role and phase
+  const rs={},ps={};
+  for(const it of all){ps[it.phase]=(ps[it.phase]||0)+it.md;for(const [r,w] of Object.entries(it.mix))rs[r]=(rs[r]||0)+it.md*w}
+  const roles={},phases={};
+  for(const [r,x] of Object.entries(rs))if(x>0)roles[r]=r05(x);
+  for(const [p,x] of Object.entries(ps))phases[p]=r05(x);
+  const total=r05(all.reduce((a,it)=>a+it.md,0));
+  // Keep role and phase totals equal to the overall total after rounding (the first largest bucket takes the difference).
+  for(const b of [roles,phases]){
+    const ks=Object.keys(b),diff=r05(total-ks.reduce((a,k)=>a+b[k],0));
+    if(diff&&ks.length){let top=ks[0];for(const k of ks)if(b[k]>b[top])top=k;b[top]=r05(b[top]+diff)}
+  }
+  // 5. Range
+  const rng={...M.range_by_level[level]},adj=M.range_adjustments,answered=+(s.answered_ratio??1);
+  const base={...rng},steps=[];
+  const missing=Math.max(0,adj.answered_threshold-answered);
+  if(missing>0){const st=missing*10;rng.up+=adj.per_10pct_missing_up*st;rng.down+=adj.per_10pct_missing_down*st;steps.push('missing')}
+  const fl=s.flags||{},score=applied.length+EM_EXTRA.filter(k=>fl[k]).length;
+  if(score>=adj.high_complexity_when_score_at_least){rng.up+=adj.high_complexity_up;steps.push('complex')}
+  rng.down=Math.min(rng.down,0.6);
+  const low=r05(total*(1-rng.down)),high=r05(total*(1+rng.up));
+  const rating=score>=adj.high_complexity_when_score_at_least?'high':score>=2?'medium':'low';
+  return {scope:[...chosen].sort(),level,answered_ratio:answered,
+    complexity:{score,rating,multipliers:applied.map(([k,v])=>({id:k,label:v.label,x:v.x})),build_factor:Math.round(factor*1e4)/1e4,flags:EM_EXTRA.filter(k=>fl[k])},
+    items:all.map(({md_base,...it})=>it),build_md:r05(build),phases,roles,total_md:total,
+    range_md:{low,expected:total,high,down:Math.round(rng.down*1e4)/1e4,up:Math.round(rng.up*1e4)/1e4,base,steps}};
+}
+
+// ---------- Discovery answers → model inputs ----------
+// Only questions shown for the chosen scope and level count, like the summary.
+const dq=id=>DQ.find(q=>q.id===id);
+const aShown=id=>!!dSel&&dShown(dq(id),dSel);
+const aSingle=id=>{if(!aShown(id)||dq(id).type!=='single')return '';const el=$('#q_'+id);return el.value?el.options[el.selectedIndex].text:''};
+const aMulti=id=>aShown(id)?[...document.querySelectorAll(`input[name="q_${id}"]:checked`)].map(i=>i.parentElement.textContent.trim()):[];
+const aText=id=>aShown(id)?$('#q_'+id).value.trim():'';
+const aAnswered=id=>aShown(id)&&dAnswer(dq(id))!=='';
+const notSure=x=>/^(Not sure|Don't know|None \/ not sure)$/.test(x);
+function estScope(){
+  const ER=ESTIMATE_RULES,sc=dSel.sc,lv=dSel.lv,has=x=>sc.includes(x);
+  const A=[],assumed=new Set();
+  // type: 'From answer', 'Assumed' (derived by a rule) or 'Model default' (no answer). q: questions to follow up.
+  const add=(item,source,type,q)=>{A.push([item,source,type]);if(type!=='From answer')for(const x of [].concat(q||[]))assumed.add(x)};
+  const why=id=>!aShown(id)?id+' not asked at this scope and level':id+' not answered';
+  const g2=aSingle('G2'),sz=ER.sizeOf[g2]||ER.defaultSize,sizeTxt=ER.sizeOf[g2]?'typical for '+ER.sizeName[sz]+' (G2)':'typical for '+ER.sizeName[sz]+' (company size not given)';
+  const counts={db_sources:0,saas_sources:0,file_sources:0,subject_areas:0,legacy_platforms:0,reports_simple:0,reports_medium:0,reports_complex:0,ai_use_cases:0,ai_data_types:0};
+  const flags={cdc:false,onprem:false,private_network:false,realtime:false,data_quality:false,governance:false,migration:false,central_semantic_model:false,rls:false,embedding:false,self_service:false,rag:false,agents:false,classic_ml:false,llmops:false,ai_sensitive:false};
+  const cx={strict_compliance:false,poor_data_quality:false,many_stakeholders:false,no_customer_team:false,aggressive_timeline:false,multi_cloud:false};
+  let environments=['DEV','PROD'],band='small',pilotSource='';
+  const d1=aMulti('D1').filter(x=>x!=='Not sure'),d3=aSingle('D3'),d4=aSingle('D4'),d9=aMulti('D9'),d12=aMulti('D12'),d17=aMulti('D17'),g4=aMulti('G4'),g6=aMulti('G6'),g13=aMulti('G13'),b9=aSingle('B9');
+  const srcTxt=()=>`${counts.db_sources} database, ${counts.saas_sources} SaaS / API, ${counts.file_sources} file`;
+  if(has('data')){
+    // Sources: one per ticked system type in D1; D6 (middle of its band) tops up the total with SaaS / API sources.
+    if(d1.some(x=>!ER.d1.stream.includes(x))){
+      counts.db_sources=d1.filter(x=>ER.d1.db.includes(x)).length;counts.saas_sources=d1.filter(x=>ER.d1.saas.includes(x)).length;counts.file_sources=d1.filter(x=>ER.d1.file.includes(x)).length;
+      add('Sources: '+srcTxt(),'D1: '+d1.join(', ')+' (one source per ticked type)','From answer');
+      pilotSource=d1.find(x=>ER.d1.db.includes(x))||d1[0];
+    }else{
+      const d=ER.defaultSources[sz];counts.db_sources=d.db;counts.saas_sources=d.saas;counts.file_sources=d.file;
+      add('Sources: '+srcTxt(),why('D1')+'; '+sizeTxt,'Assumed',['D1','D6']);
+    }
+    const mid=ER.d6Mid[aSingle('D6')],tot=counts.db_sources+counts.saas_sources+counts.file_sources;
+    if(mid&&mid>tot){counts.saas_sources+=mid-tot;add(`${mid-tot} more SaaS / API source(s), ${mid} sources in total`,`D6: ${aSingle('D6')} systems (middle of the band); the extra sources are assumed to be SaaS / API`,'Assumed',['D6','D1'])}
+    // Pipelines
+    const d11=aSingle('D11'),all=counts.db_sources+counts.saas_sources+counts.file_sources;
+    if(ER.d11Band[d11]){band=ER.d11Band[d11];add('Pipeline band: '+band,'D11: '+d11,'From answer')}
+    else{band=ER.bandFromSources.find(([n])=>all<=n)[1];add('Pipeline band: '+band,why('D11')+`; from ${all} sources`,'Assumed','D11')}
+    // Environments
+    const d15=aMulti('D15');
+    if(d15.length){environments=d15.map(x=>x==='QA / TEST'?'TEST':x);add('Environments: '+environments.join(', '),'D15','From answer')}
+    else{environments=ER.defaultEnvs[sz];add('Environments: '+environments.join(', '),why('D15')+'; '+sizeTxt,'Assumed','D15')}
+    // Change data capture: D13, else assumed for database sources that must be fresher than daily.
+    const d13=aSingle('D13');
+    if(d13==='Yes'||d13==='No'){flags.cdc=d13==='Yes';add('Change data capture: '+d13.toLowerCase(),'D13','From answer')}
+    else if(counts.db_sources){flags.cdc=['Hourly','Near real-time'].includes(d3)||d12.some(x=>/hourly|Event|streaming/i.test(x));
+      add('Change data capture: '+(flags.cdc?'yes':'no'),why('D13')+(flags.cdc?'; data must be fresher than daily (D3 / D12)':'; daily loads are assumed to be enough'),'Assumed','D13')}
+    // Realtime
+    const rt=[d3==='Near real-time'&&'D3',d12.includes('Real-time streaming')&&'D12',d4==='Real-time / streaming'&&'D4',d1.includes('IoT / streaming')&&'D1'].filter(Boolean);
+    if(rt.length){flags.realtime=true;add('Real-time / streaming pipelines','From '+rt.join(', '),'From answer')}
+    else if(!d3&&!d12.length&&!d4)add('No real-time / streaming pipelines',why('D3'),'Model default','D3');
+    // Data quality and governance
+    const dqs=[d17.includes('Data quality checks')&&'D17',['Not always','Often wrong'].includes(b9)&&'B9',g6.includes('Poor data quality')&&'G6'].filter(Boolean);
+    if(dqs.length){flags.data_quality=true;add('Data quality checks','From '+dqs.join(', '),'From answer')}
+    else if(!d17.length&&!b9&&!g6.length)add('No separate data quality work package',why('D17'),'Model default','D17');
+    if(d17.some(x=>x==='Data catalog'||x==='Lineage')){flags.governance=true;add('Catalog, lineage and governance','D17','From answer')}
+    else if(!d17.length)add('No catalog / lineage work package',why('D17'),'Model default','D17');
+    // Migration
+    if(d4==='Warehouse migration'||g4.includes('Modernize legacy systems')){
+      flags.migration=true;const legacy=d9.filter(x=>ER.legacyPlatforms.includes(x));counts.legacy_platforms=Math.max(1,legacy.length);
+      add('Legacy warehouse migration, '+counts.legacy_platforms+' platform(s)',(d4==='Warehouse migration'?'D4 = Warehouse migration':'G4: Modernize legacy systems')+'; '+(legacy.length?'D9: '+legacy.join(', '):why('D9')+', 1 platform assumed'),legacy.length?'From answer':'Assumed',legacy.length?[]:['D9','D4']);
+    }else if(!d4&&!g4.length)add('No legacy migration',why('D4'),'Model default','D4');
+  }
+  // On-premises and private networking (G13, D9); without them, assumed from the database types in D1.
+  if(g13.includes('Sources on-premises')||d9.includes('SQL Server (on-premises)')){flags.onprem=true;add('Sources on-premises',g13.includes('Sources on-premises')?'G13':'D9: SQL Server (on-premises)','From answer')}
+  else if(g13.length){add('Sources in the cloud (not on-premises)','G13','From answer')}
+  else if(has('data')){const likely=d1.filter(x=>ER.onpremLikely.includes(x));flags.onprem=likely.length>0;
+    add(flags.onprem?'Sources on-premises':'Sources in the cloud',why('G13')+(flags.onprem?'; '+likely.join(', ')+' usually run on-premises':''),'Assumed','G13')}
+  if(g13.some(x=>x.startsWith('Private connectivity'))){flags.private_network=true;add('Private networking (Private Link / VPN)','G13','From answer')}
+  else if(!g13.length)add('No private networking',why('G13'),'Model default','G13');
+  if(has('data')||has('bi')){
+    const b4=aMulti('B4');
+    if(b4.length){counts.subject_areas=b4.length;add('Subject areas: '+b4.length,'B4: '+b4.join(', '),'From answer')}
+    else{counts.subject_areas=ER.defaultAreas[sz];add('Subject areas: '+counts.subject_areas,why('B4')+'; '+sizeTxt,'Assumed','B4')}
+  }
+  if(has('bi')){
+    // Reports: about 3.5 per business area, split 40% simple / 40% medium / 20% complex, unless B5 lists more.
+    const b5=aText('B5'),b5n=b5?b5.split(/[\n,;]+/).map(x=>x.trim()).filter(Boolean).length:0;
+    let tot=Math.round(counts.subject_areas*ER.reportsPerArea);if(b5n>tot)tot=b5n;
+    counts.reports_simple=Math.round(tot*ER.reportSplit[0]);counts.reports_medium=Math.round(tot*ER.reportSplit[1]);counts.reports_complex=Math.max(0,tot-counts.reports_simple-counts.reports_medium);
+    add(`Reports: ${counts.reports_simple} simple / ${counts.reports_medium} medium / ${counts.reports_complex} complex`,(b5n>Math.round(counts.subject_areas*ER.reportsPerArea)?`B5 lists ${b5n} reports`:`about ${ER.reportsPerArea} reports per subject area × ${counts.subject_areas}`)+'; split 40% / 40% / 20%','Assumed',['B5','B4']);
+    const b13=aSingle('B13'),b14=aSingle('B14'),b16=aSingle('B16'),b6=aSingle('B6'),b7=aMulti('B7'),b2=aSingle('B2');
+    if(b13&&b13!=='Not sure'){flags.central_semantic_model=b13==='One central semantic model';add('Semantic model: '+b13.toLowerCase(),'B13','From answer')}
+    else{flags.central_semantic_model=true;add('One central semantic model (recommended)',why('B13'),'Assumed','B13')}
+    if(b14==='Yes'||b14==='No'){flags.rls=b14==='Yes';add('Row-level security: '+b14.toLowerCase(),'B14','From answer')}
+    else{flags.rls=ER.rlsFromUsers.includes(b2);add('Row-level security: '+(flags.rls?'yes':'no'),why('B14')+(b2?`; ${b2} report users (B2)`:''),'Assumed','B14')}
+    if(b16==='Yes, for customers or partners'||b7.includes('Embedded in our app or portal')){flags.embedding=true;add('Embedded / external reporting',b16.startsWith('Yes')?'B16':'B7: Embedded in our app or portal','From answer')}
+    else if(!b16||b16==='Not sure')add('No embedded / external reporting',why('B16'),'Model default','B16');
+    if(b6==='Yes, most users'||b6==='Some power users'){flags.self_service=true;add('Self-service enablement and training','B6: '+b6,'From answer')}
+    else if(!b6||b6==='Not sure')add('No self-service enablement',why('B6'),'Model default','B6');
+  }
+  if(has('ai')){
+    const a1=aMulti('A1').filter(x=>x!=='Not sure yet'),a10=aMulti('A10').filter(x=>x!=='Not sure'),a4=aMulti('A4'),a13=aMulti('A13'),a2=aSingle('A2'),a11=aSingle('A11'),a12=aSingle('A12');
+    if(a1.length){counts.ai_use_cases=Math.min(a1.length,ER.maxAiUseCases);add('AI use cases: '+counts.ai_use_cases,'A1: one per ticked option, at most '+ER.maxAiUseCases,'From answer')}
+    else{counts.ai_use_cases=1;add('AI use cases: 1',why('A1'),'Assumed',['A1','A7'])}
+    if(a10.includes('RAG over our own data')||a1.some(x=>x.startsWith('Answer questions from our documents'))){flags.rag=true;add('RAG pipeline',a10.includes('RAG over our own data')?'A10':'A1: answer questions from documents','From answer')}
+    if(flags.rag){if(a4.length){counts.ai_data_types=a4.length;add('AI data types: '+a4.length,'A4: '+a4.join(', '),'From answer')}else{counts.ai_data_types=1;add('AI data types: 1',why('A4'),'Assumed','A4')}}
+    if(a10.includes('Agents / automated workflows')){flags.agents=true;add('Agents / automated workflows','A10','From answer')}
+    else if(!a10.length)add('No agents',why('A10'),'Model default','A10');
+    const ml=[a10.includes('Classic machine learning')&&'A10',a1.includes('Forecasting and predictions')&&'A1 forecasting',a1.includes('Detecting anomalies or fraud')&&'A1 anomalies'].filter(Boolean);
+    if(ml.length){flags.classic_ml=true;add('Classic machine learning model','From '+ml.join(', '),'From answer')}
+    if(a13.some(x=>x!=='None yet')||a2==='Pilots running'||a2==='In production'){flags.llmops=true;add('Evaluation, monitoring and cost control',a13.some(x=>x!=='None yet')?'A13':'A2: '+a2,'From answer')}
+    else if(!a13.length&&!a2)add('No evaluation / monitoring work package',why('A13'),'Model default','A13');
+    if(a11==='Yes'||a12==='Must stay in the EU'){flags.ai_sensitive=true;add('Privacy, responsible AI and compliance',a11==='Yes'?'A11: personal or sensitive data':'A12: processing must stay in the EU','From answer')}
+    else if(!(a11==='No'))add('No sensitive data in the AI scope',why('A11'),'Model default',['A11','A12']);
+  }
+  // Complexity
+  const g11=aMulti('G11'),strict=g11.filter(x=>ER.strictCompliance.includes(x));
+  if(strict.length){cx.strict_compliance=true;add('Strict compliance','G11: '+strict.join(', '),'From answer')}
+  else if(!g11.length)add('No strict compliance (NIS2, HIPAA, PCI-DSS, SOC 2)',why('G11'),'Model default','G11');
+  if(['Not always','Often wrong'].includes(b9)||g6.includes('Poor data quality')){cx.poor_data_quality=true;add('Poor data quality',b9?'B9: '+b9:'G6: Poor data quality','From answer')}
+  else if(!b9&&!g6.length)add('Data quality assumed adequate',why(has('bi')?'B9':'G6'),'Model default',has('bi')?'B9':[]);
+  const g7=aText('G7'),people=g7?g7.split(/[\n,;\/&]+|\band\b/i).map(x=>x.trim()).filter(Boolean).length:0;
+  if(g7){cx.many_stakeholders=people>=ER.manyStakeholdersFrom;add(`Decision makers: ${people} named`+(cx.many_stakeholders?' (many)':''),'G7','From answer')}
+  else add('Few decision makers',why('G7'),'Model default','G7');
+  const g8=aSingle('G8'),g9=aSingle('G9');
+  if(g9==='None'||g8==='No one yet'){cx.no_customer_team=true;add('No internal data team',g9==='None'?'G9: None':'G8: No one yet','From answer')}
+  else if(!g8&&!g9)add('An internal team supports the project',why('G9'),'Model default','G9');
+  add('No go-live date pressure',"The questionnaire doesn't ask for a timeline",'Model default','timeline');
+  const g10=aSingle('G10');
+  if(g10==='Undecided'){cx.multi_cloud=true;add('Cloud undecided','G10','From answer')}
+  else if(!g10)add('One cloud, decided',why('G10'),'Model default','G10');
+  // Answered ratio: the same count as the progress line (D8 counts as answered).
+  const qs=DQ.filter(q=>dShown(q,dSel)),answered=qs.filter(q=>dAnswer(q)!=='').length;
+  return {scope:{client:v('d_company'),scope:[...sc],level:lv,answered_ratio:qs.length?answered/qs.length:0,environments,counts,pipeline_band:band,flags,complexity:cx},
+    assumptions:A,assumed,answeredN:answered,shownN:qs.length,pilotSource};
+}
+
+// ---------- Narrative: architecture, assumptions, risks, dependencies, follow-ups and approach ----------
+const fmd=x=>(+x).toLocaleString('en-US',{maximumFractionDigits:1});
+const pct=x=>Math.round(x*100);
+function estBuild(){
+  const ER=ESTIMATE_RULES,S=estScope(),E=emCalc(S.scope,EM),sc=S.scope;
+  const c={s:aSingle,m:aMulti,t:aText,has:x=>sc.scope.includes(x),flags:sc.flags,cx:sc.complexity,counts:sc.counts,assumed:S.assumed,level:sc.level,answered:sc.answered_ratio,
+    pilotSource:S.pilotSource,firstArea:aMulti('B4')[0]||'the first subject area'};
+  // Platform choice
+  const score={fabric:0,databricks:0,snowflake:0},whyP={fabric:[],databricks:[],snowflake:[]};
+  for(const r of ER.platformRules)if(r.when(c)){score[r.p]+=r.w;whyP[r.p].push(r.w<0?'but '+r.why:r.why)}
+  const rank=Object.keys(score).sort((a,b)=>score[b]-score[a]),top=rank[0],tbd=score[top]<=0||score[top]===score[rank[1]];
+  const P=ER.platforms,PL=tbd?null:P[top];
+  const opts=Object.values(P).map(p=>p.n+' ('+p.fits+')').join('; ');
+  const dep=(k,f)=>PL?PL[k]:'Depends on the platform: '+Object.values(P).map(p=>p.n+': '+p[k]).join('; ')+(f||'');
+  const rows=[];
+  rows.push(['Data platform',PL?PL.n:ER.tbd,PL?'Because '+whyP[top].filter(w=>!w.startsWith('but')).join(', ')+'.'+(score[rank[1]]>0?' Alternative: '+P[rank[1]].n+' ('+whyP[rank[1]].filter(w=>!w.startsWith('but')).join(', ')+').':''):'Not enough signals to choose. Options: '+opts+'.']);
+  const g10=aSingle('G10');
+  rows.push(['Cloud',g10&&g10!=='Undecided'?g10:PL&&PL.cloud?PL.cloud:ER.tbd,g10&&g10!=='Undecided'?'Your preferred cloud.':PL&&PL.cloud?'Required by the platform.':'Not decided yet: Azure, AWS or Google Cloud. Databricks and Snowflake run on all three; Fabric on Azure only.']);
+  if(c.has('data')){
+    const d18=aMulti('D18').filter(x=>x!=='No preference'&&x!=='Other');
+    const extras=[sc.flags.onprem&&'an on-premises gateway or self-hosted integration runtime',sc.flags.cdc&&'change data capture for databases',sc.counts.saas_sources>=3&&!d18.length&&'Fivetran or Airbyte for SaaS sources (compare them in the data ingestion cost estimator)'].filter(Boolean);
+    rows.push(['Ingestion',d18.length?d18.join(', '):dep('ingest'),(d18.length?'Your preferred tools. ':'')+(extras.length?'Plus '+extras.join('; ')+'.':'Matches the platform.')]);
+    const d10=aMulti('D10').filter(x=>/Airflow|Azure Data Factory|dbt/.test(x));
+    rows.push(['Transformation and orchestration',dep('transform'),d10.length?'You already use '+d10.join(', ')+'; it can stay as the scheduler.':'Native to the platform: one place to build, schedule and monitor.']);
+    const d14=aSingle('D14');
+    rows.push(['Storage layers','Medallion: Bronze (raw), Silver (cleansed), Gold (business-ready marts)',d14==='Already in use'?'You already work this way.':d14==='Planned'?'You already plan this.':'Keeps raw history, makes quality checks and reuse easier.']);
+    rows.push(['Environments',sc.environments.join(' → ')+', with Git and CI/CD',S.assumptions.some(a=>a[0].startsWith('Environments')&&a[2]!=='From answer')?'Assumed for your company size; to confirm.':'As you asked.']);
+    rows.push(['Governance',sc.flags.governance?dep('gov'):'Access control per workspace; add a catalog later',sc.flags.governance?'You asked for a catalog or lineage.':'Not requested yet.']);
+  }
+  if(c.has('bi')){
+    const b10=aMulti('B10'),other=b10.filter(x=>['Tableau','Qlik','Looker'].includes(x));
+    const tool=b10.includes('Power BI')||top==='fabric'&&!tbd?'Power BI':other.length?other.join(', ')+' (or move to Power BI)':'Power BI';
+    rows.push(['BI tool',tool,b10.includes('Power BI')?'Already in use.':other.length?'Your current tool; a move to Power BI is optional.':'Assumed; the most common choice with all three platforms.']);
+    const b15=aSingle('B15');
+    rows.push(['Semantic model and security',(sc.flags.central_semantic_model?'One central semantic model':'A model per report area')+(sc.flags.rls?', row-level security':''),(b15?'Refresh: '+b15.toLowerCase()+'. ':'')+(top==='fabric'&&!tbd?'Direct Lake on the Gold layer.':'Import or DirectQuery on Gold, depending on freshness.')]);
+    const b7=aMulti('B7');
+    if(b7.length||sc.flags.embedding)rows.push(['Distribution',b7.length?b7.join(', '):'Embedded reports',sc.flags.embedding?'Includes embedded reports for external users.':'Where your users read reports.']);
+  }
+  if(c.has('ai')){
+    const a9=aMulti('A9').filter(x=>x!=='No preference');
+    const pat=[sc.flags.rag&&'RAG over your documents (vector search + LLM)',sc.flags.agents&&'an agent with a human in the loop for actions',sc.flags.classic_ml&&'machine learning models on Gold data ('+(PL?PL.ml:'the platform’s ML tools')+')'].filter(Boolean);
+    rows.push(['AI approach',(pat.length?pat.join('; '):'One use case as a proof of concept')+'. Services: '+(a9.length?a9.join(', '):dep('ai')),(a9.length?'Your preferred services. ':'')+'Start small: one use case, measured, then scale.']);
+    rows.push(['AI controls',[sc.flags.llmops&&'evaluation sets, answer quality and cost monitoring',sc.flags.ai_sensitive&&'EU-hosted models, masking of personal data'].filter(Boolean).join('; ')||'Basic logging and a small evaluation set','Keeps answers trustworthy and costs visible.']);
+  }
+  c.arch={platformTbd:tbd,platform:PL?PL.n:ER.tbd};
+  const overview=`${PL?PL.n:'A data platform still to be chosen'}${c.has('data')?' as a lakehouse with Bronze, Silver and Gold layers, fed from '+(sc.counts.db_sources+sc.counts.saas_sources+sc.counts.file_sources)+' sources':''}${c.has('bi')?', with '+(rows.find(r=>r[0]==='BI tool')||['',''])[1]+' reports on a semantic model':''}${c.has('ai')?(c.has('data')||c.has('bi')?', and ':', with ')+'AI use cases built on your own data':''}.`;
+  // Assumptions, risks, dependencies
+  const risks=ER.risks.filter(r=>r.when(c)).slice(0,ER.maxRisks);
+  const deps=ER.dependencies.filter(d=>d.when(c)).map(d=>typeof d.text==='function'?d.text(c):d.text);
+  // Follow-ups: assumed values first, then unanswered or "not sure" questions that affect the estimate.
+  const relevant=f=>f.scope==='general'||c.has(f.scope);
+  const open=f=>f.id==='timeline'||!aAnswered(f.id)||[aSingle(f.id)].concat(aMulti(f.id)).some(notSure);
+  const fu=[...ER.followUps.filter(f=>relevant(f)&&S.assumed.has(f.id)),...ER.followUps.filter(f=>relevant(f)&&!S.assumed.has(f.id)&&open(f))].slice(0,ER.maxFollowUps);
+  // Approach and durations from the phase man-days.
+  const T=ER.team,dur=md=>{const a=Math.max(1,Math.ceil(md/(T.max*T.daysPerWeek))),b=Math.max(1,Math.ceil(md/(T.min*T.daysPerWeek)));return a===b?a+(a===1?' week':' weeks'):a+'–'+b+' weeks'};
+  const AP=ER.approach,appr=[];
+  for(const ph of Object.keys(E.phases)){
+    let what='';
+    if(ph==='Discovery & design')what=AP[ph][sc.level];
+    else if(ph==='Build')what=sc.scope.filter(x=>AP.waves[x]).map(x=>AP.waves[x](c)).join(' ');
+    else if(AP[ph])what=AP[ph](c);
+    appr.push([ph==='All phases'?'Project management':ph,what,fmd(E.phases[ph]),ph==='All phases'?'Alongside':dur(E.phases[ph])]);
+  }
+  const seq=Object.keys(E.phases).filter(p=>p!=='All phases').map(p=>E.phases[p]).reduce((a,b)=>a+b,0);
+  // Confidence
+  const lv=ER.confidence,order=['Low','Medium','High'];let conf=lv[sc.level];
+  const down=Math.max(0,...ER.lowerConfidence.filter(([r])=>sc.answered_ratio<r).map(([,n])=>n));
+  conf=order[Math.max(0,order.indexOf(conf)-down)];
+  const LV={essential:'Essential',extended:'Extended',deep:'Technical Deep Dive'}[sc.level],R=E.range_md,RT=ER.rangeText,adj=EM.range_adjustments;
+  const reasons=[RT.base(LV,pct(R.base.down),pct(R.base.up))];
+  if(R.steps.includes('missing'))reasons.push(RT.missing(pct(sc.answered_ratio),pct(adj.answered_threshold)));
+  if(R.steps.includes('complex'))reasons.push(RT.complex(E.complexity.score,pct(adj.high_complexity_up)));
+  if(R.steps.length)reasons.push(RT.final(pct(R.down),pct(R.up)));
+  const tot=E.total_md,share=x=>tot?Math.round(x/tot*100)+'%':'—';
+  const blocks=[
+    {key:'est_total',label:'Indicative estimate',kind:'kv',rows:[
+      ['Status',ER.label],['Total effort',fmd(tot)+' MD'],['Range',fmd(R.low)+'–'+fmd(R.high)+' MD (−'+pct(R.down)+'% / +'+pct(R.up)+'%)'],
+      ['Confidence',`${conf} (${LV} level, ${S.answeredN} of ${S.shownN} questions answered, ${pct(sc.answered_ratio)}%)`],
+      ['Scope',sc.scope.map(x=>ER.scopeNames[x]).join(', ')],['Complexity',E.complexity.rating+' (score '+E.complexity.score+')'],
+      ['Approximate duration',dur(seq)+' with a team of '+T.min+'–'+T.max+' people'],['Model','estimation-model.json v'+(EM.version||'?')+(EM===FALLBACK_MODEL?' (built-in copy)':'')]]},
+    {key:'est_phase',label:'Effort by phase',kind:'table',cols:['Phase','MD','Share'],num:[1,2],widths:[40,12,12],
+      rows:[...Object.entries(E.phases).map(([p,x])=>[p==='All phases'?'Project management (all phases)':p,fmd(x),share(x)]),['Total',fmd(tot),'100%']]},
+    {key:'est_activity',label:'Effort by activity',kind:'table',cols:['Activity','Scope','Phase','MD','How it was calculated'],num:[3],widths:[45,16,18,10,60],
+      rows:[...E.items.map(it=>[it.name,ER.scopeNames[it.scope]||it.scope,it.phase,fmd(it.md),(it.note||'Fixed effort')+(it.phase==='Build'&&E.complexity.build_factor!==1?'; × '+E.complexity.build_factor+' complexity':'')]),['Total','','',fmd(tot),'']]},
+    {key:'est_role',label:'Effort by role',kind:'table',cols:['Role','MD','Share'],num:[1,2],widths:[40,12,12],
+      rows:[...Object.entries(E.roles).sort((a,b)=>b[1]-a[1]).map(([r,x])=>[r,fmd(x),share(x)]),['Total',fmd(tot),'100%']]},
+    {key:'est_arch',label:'Proposed architecture and technology stack',kind:'table',cols:['Area','Recommendation','Why'],widths:[28,55,60],rows:[['Overview',overview,''],...rows]},
+    {key:'est_assume',label:'Assumptions',kind:'table',cols:['Assumption','Source','Type'],widths:[45,60,16],
+      rows:[...S.assumptions,...ER.standardAssumptions.map(a=>[a,'Standard','Standard'])]},
+    {key:'est_risks',label:'Risks',kind:'table',cols:['Risk','Impact','Likelihood','Mitigation'],widths:[45,12,12,60],rows:risks.map(r=>[r.risk,r.impact,r.likelihood,r.mitigation])},
+    {key:'est_deps',label:'Dependencies on the customer',kind:'table',cols:['Dependency'],widths:[100],rows:deps.map(d=>[d])},
+    {key:'est_missing',label:'Missing information and follow-up questions',kind:'table',cols:['Topic','Why it matters','Follow-up question'],widths:[30,50,55],
+      rows:fu.map(f=>[(f.id==='timeline'?'':f.id+' · ')+f.topic,f.why,f.ask])},
+    {key:'est_approach',label:'Recommended implementation approach',kind:'table',cols:['Phase','What happens','MD','Duration'],num:[2],widths:[24,70,10,16],rows:appr},
+    {key:'est_cx',label:'Complexity factors and range',kind:'kv',rows:[
+      ...(E.complexity.multipliers.length?E.complexity.multipliers.map(m=>['Multiplier',m.label+' (×'+m.x+')']):[['Multipliers','None applied']]),
+      ['Build factor','×'+E.complexity.build_factor+' on Build ('+fmd(E.build_md)+' MD after the factor)'],
+      ...E.complexity.flags.map(f=>['Complexity flag',ER.complexityFlags[f]]),
+      ['Complexity score',E.complexity.score+' ('+E.complexity.rating+'; the range widens from '+adj.high_complexity_when_score_at_least+')'],
+      ...reasons.map(r=>['Range',r])]}
+  ];
+  return {S,E,blocks};
+}
+
+// ---------- Rendering: on the page, as rich text for Copy estimate, as plain text, and as export sections ----------
+let estLast=null,estStale=false;
+function estPage(B){
+  return `<p class="estlabel">${esc(ESTIMATE_RULES.label)}</p><p class="note">${esc(ESTIMATE_RULES.intro)}</p>`+B.map(b=>`<h3>${esc(b.label)}</h3>`+(b.kind==='kv'
+    ?`<div class="etw"><table class="etbl kv">${b.rows.map(([k,x])=>`<tr><th scope="row">${esc(k)}</th><td>${esc(x)}</td></tr>`).join('')}</table></div>`
+    :`<div class="etw"><table class="etbl"><thead><tr>${b.cols.map((c,i)=>`<th scope="col"${(b.num||[]).includes(i)?' class="n"':''}>${esc(c)}</th>`).join('')}</tr></thead><tbody>`
+      +b.rows.map(r=>`<tr${r[0]==='Total'?' class="tot"':''}>${r.map((x,i)=>`<td${(b.num||[]).includes(i)?' class="n"':''}>${esc(x)}</td>`).join('')}</tr>`).join('')+'</tbody></table></div>')).join('');
+}
+function estRich(B){
+  const t=(b)=>b.kind==='kv'?pairs(b.rows):`<table style="${TB}"><tr>${b.cols.map((c,i)=>`<th style="${TH}${(b.num||[]).includes(i)?';text-align:right':''}">${esc(c)}</th>`).join('')}</tr>`
+    +b.rows.map(r=>`<tr${r[0]==='Total'?' style="font-weight:bold"':''}>${r.map((x,i)=>`<td style="${TD}${(b.num||[]).includes(i)?';text-align:right':''}">${cell(x)}</td>`).join('')}</tr>`).join('')+'</table>';
+  return richHead('Project estimate: '+(v('d_company')||'Draft'))+`<p style="${F};font-weight:bold;color:#b45309;margin:0 0 4px">${esc(ESTIMATE_RULES.label)}</p><p style="${F};color:#6b7280;margin:0 0 8px">${esc(ESTIMATE_RULES.intro)}</p>`
+    +B.map(b=>`<h2 style="${H2}">${esc(b.label)}</h2>`+t(b)).join('')+'</div>';
+}
+function estText(B){
+  const out=['Project estimate: '+(v('d_company')||'Draft'),ESTIMATE_RULES.label,ESTIMATE_RULES.intro];
+  for(const b of B){out.push('',b.label.toUpperCase());if(b.kind==='kv')out.push(...b.rows.map(line));else{out.push(b.cols.join(' | '));out.push(...b.rows.map(r=>r.join(' | ')))}}
+  return out.join('\n');
+}
+const estSections=()=>estBuild().blocks.map(b=>b.kind==='kv'?{key:b.key,label:b.label,kind:'pairs',rows:b.rows}:{key:b.key,label:b.label,kind:'grid',text:true,left:true,cols:b.cols,rows:b.rows,widths:b.widths});
+function estGenerate(){
+  estLast=estBuild();estStale=false;
+  $('#d_est_out').innerHTML=estPage(estLast.blocks);
+  $('#d_est_copy').hidden=false;
+  const E=estLast.E;
+  $('#d_est_msg').textContent='Estimate generated: '+fmd(E.total_md)+' MD ('+fmd(E.range_md.low)+'–'+fmd(E.range_md.high)+' MD).';
+}
+function estInit(){
+  const box=$('#d_team');if(!box)return;
+  box.hidden=!TEAM;
+  $('#d_est_go').onclick=estGenerate;
+  $('#d_est_copy').onclick=async()=>{
+    if(!estLast||estStale)estGenerate();
+    const B=estLast.blocks,t=estText(B),msg=$('#d_est_msg');
+    try{await copyRich(t,()=>estRich(B));msg.textContent='Estimate copied, paste it into an email or document.'}
+    catch(e){try{await navigator.clipboard.writeText(t);msg.textContent='Estimate copied as plain text.'}catch(e2){msg.textContent='Copy failed: select the estimate on the page and copy it.'}}
+  };
+  // Answers changed after generating: say so, so nobody copies an old estimate by mistake.
+  const stale=e=>{if(estLast&&!estStale&&e.target.closest('#d_secs')){estStale=true;$('#d_est_msg').textContent='Answers have changed since this estimate. Click Generate estimate again.'}};
+  $('#df').addEventListener('input',stale);$('#df').addEventListener('change',stale);
+}
+estInit();
+
 // ---------- Running cost estimator (#estimator) ----------
 // Prices come from prices.json (R). Every other number is an input or an assumption; see CLAUDE.md for the formulas.
 const eNum=(id,def,min,max)=>{const x=parseFloat($('#e_'+id).value);return isFinite(x)?Math.min(max,Math.max(min,x)):def};
@@ -1694,6 +2245,8 @@ exportPanel('discovery');exportPanel('estimator');exportPanel('ingestion');
 // Old links to #technical and #business open the discovery start step.
 const TITLES={landing:'let\'s prepare for our first meeting',discovery:'discovery questionnaire',estimator:'running cost estimator',ingestion:'data ingestion cost estimator'};
 function route(moved){
+  TEAM=teamCheck();$('#d_team').hidden=!TEAM;
+  if(estLast&&!estStale){estStale=true;$('#d_est_msg').textContent='The scope or level has changed since this estimate. Click Generate estimate again.'}
   const h=location.hash.slice(1).split('?')[0],view=h==='technical'||h==='business'?'discovery':Object.hasOwn(TITLES,h)?h:'landing';
   for(const el of document.querySelectorAll('[data-view]'))el.hidden=el.dataset.view!==view;
   if(view==='discovery'){

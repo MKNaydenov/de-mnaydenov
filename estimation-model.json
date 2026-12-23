@@ -1,0 +1,79 @@
+{
+  "_about": "Estimation model for the project-estimation skill. All MD (man-day) values are STARTING ASSUMPTIONS, not measured data. Calibrate them against your own completed projects (see methodology.md, 'Calibration').",
+  "version": "1.0",
+
+  "roles": ["Solution architect", "Data engineer", "BI developer", "AI engineer", "Project manager", "QA / test engineer"],
+
+  "phases": ["Discovery & design", "Build", "Test", "Deploy", "Hypercare"],
+
+  "role_mixes": {
+    "data":   {"Solution architect": 0.10, "Data engineer": 0.85, "QA / test engineer": 0.05},
+    "bi":     {"Solution architect": 0.05, "BI developer": 0.90, "QA / test engineer": 0.05},
+    "ai":     {"Solution architect": 0.10, "AI engineer": 0.85, "QA / test engineer": 0.05},
+    "platform": {"Solution architect": 0.40, "Data engineer": 0.60}
+  },
+
+  "activities": [
+    {"id": "platform_setup",     "scope": "data", "mix": "platform", "name": "Platform setup (workspaces, storage, CI/CD)", "fixed": 8, "per_extra_environment": 3},
+    {"id": "security_network",   "scope": "general", "mix": "platform", "name": "Security, identity and networking", "fixed": 4, "if_private_network": 5},
+    {"id": "source_db",          "scope": "data", "mix": "data", "name": "Database source ingestion", "per_unit": 4, "unit": "db_sources", "x_cdc": 1.3, "x_onprem": 1.2},
+    {"id": "source_saas",        "scope": "data", "mix": "data", "name": "SaaS / API source ingestion", "per_unit": 3, "unit": "saas_sources"},
+    {"id": "source_file",        "scope": "data", "mix": "data", "name": "File source ingestion", "per_unit": 2, "unit": "file_sources"},
+    {"id": "bronze_silver",      "scope": "data", "mix": "data", "name": "Bronze / Silver modelling and cleansing", "per_unit": 3, "unit": "all_sources"},
+    {"id": "gold_marts",         "scope": "data", "mix": "data", "name": "Gold layer / data marts", "per_unit": 6, "unit": "subject_areas"},
+    {"id": "orchestration",      "scope": "data", "mix": "data", "name": "Orchestration, scheduling and monitoring", "fixed": 4, "per_pipeline_band": {"small": 0, "medium": 3, "large": 8, "xlarge": 15}},
+    {"id": "streaming",          "scope": "data", "mix": "data", "name": "Real-time / streaming pipelines", "if_flag": "realtime", "fixed": 10},
+    {"id": "data_quality",       "scope": "data", "mix": "data", "name": "Data quality checks", "if_flag": "data_quality", "fixed": 4, "per_unit": 0.5, "unit": "all_sources"},
+    {"id": "governance",         "scope": "data", "mix": "platform", "name": "Catalog, lineage and governance", "if_flag": "governance", "fixed": 6},
+    {"id": "migration",          "scope": "data", "mix": "data", "name": "Legacy warehouse migration", "if_flag": "migration", "fixed": 15, "per_unit": 10, "unit": "legacy_platforms"},
+
+    {"id": "bi_foundation",      "scope": "bi", "mix": "bi", "name": "BI setup and semantic model", "fixed": 6, "if_flag_bonus": {"central_semantic_model": 4}},
+    {"id": "reports_simple",     "scope": "bi", "mix": "bi", "name": "Reports and dashboards (simple)",  "per_unit": 2, "unit": "reports_simple"},
+    {"id": "reports_medium",     "scope": "bi", "mix": "bi", "name": "Reports and dashboards (medium)",  "per_unit": 4, "unit": "reports_medium"},
+    {"id": "reports_complex",    "scope": "bi", "mix": "bi", "name": "Reports and dashboards (complex)", "per_unit": 8, "unit": "reports_complex"},
+    {"id": "rls",                "scope": "bi", "mix": "bi", "name": "Row-level security", "if_flag": "rls", "fixed": 3},
+    {"id": "embedding",          "scope": "bi", "mix": "bi", "name": "Embedded / external reporting", "if_flag": "embedding", "fixed": 8},
+    {"id": "self_service",       "scope": "bi", "mix": "bi", "name": "Self-service enablement and training", "if_flag": "self_service", "fixed": 4},
+
+    {"id": "ai_use_case",        "scope": "ai", "mix": "ai", "name": "AI use case design and proof of concept", "per_unit": 12, "unit": "ai_use_cases"},
+    {"id": "rag",                "scope": "ai", "mix": "ai", "name": "RAG pipeline (document ingestion, retrieval)", "if_flag": "rag", "fixed": 8, "per_unit": 3, "unit": "ai_data_types"},
+    {"id": "agents",             "scope": "ai", "mix": "ai", "name": "Agents / automated workflows", "if_flag": "agents", "fixed": 12},
+    {"id": "classic_ml",         "scope": "ai", "mix": "ai", "name": "Classic machine learning model", "if_flag": "classic_ml", "fixed": 15},
+    {"id": "llmops",             "scope": "ai", "mix": "ai", "name": "Evaluation, monitoring and cost control", "if_flag": "llmops", "fixed": 6},
+    {"id": "responsible_ai",     "scope": "ai", "mix": "ai", "name": "Privacy, responsible AI and compliance", "if_flag": "ai_sensitive", "fixed": 5}
+  ],
+
+  "build_phase_of_activities": "Build",
+
+  "overheads_percent_of_build": {
+    "Discovery & design": {"percent": 12, "mix": {"Solution architect": 0.6, "Project manager": 0.2, "Data engineer": 0.2}},
+    "Test":               {"percent": 15, "mix": {"QA / test engineer": 0.7, "Data engineer": 0.15, "BI developer": 0.15}},
+    "Deploy":             {"percent": 6,  "mix": {"Data engineer": 0.6, "Solution architect": 0.4}},
+    "Hypercare":          {"percent": 5,  "mix": {"Data engineer": 0.5, "BI developer": 0.3, "AI engineer": 0.2}},
+    "Project management": {"percent": 12, "phase": "All phases", "mix": {"Project manager": 1.0}}
+  },
+
+  "complexity_multipliers": {
+    "_about": "Applied to Build MD (overheads follow, because they are a percentage of Build).",
+    "strict_compliance": {"x": 1.10, "label": "Strict compliance (NIS2, HIPAA, PCI-DSS, SOC 2)"},
+    "poor_data_quality": {"x": 1.10, "label": "Low trust in current numbers / poor data quality"},
+    "many_stakeholders": {"x": 1.05, "label": "Many decision makers and teams"},
+    "no_customer_team":  {"x": 1.05, "label": "No internal data team on the customer side (more handover)"},
+    "aggressive_timeline": {"x": 1.10, "label": "Go-live within 3 months"},
+    "multi_cloud":       {"x": 1.05, "label": "Several clouds or undecided cloud"}
+  },
+
+  "range_by_level": {
+    "_about": "Cone of uncertainty: low = expected × (1 − down), high = expected × (1 + up).",
+    "essential": {"down": 0.30, "up": 0.60},
+    "extended":  {"down": 0.20, "up": 0.35},
+    "deep":      {"down": 0.10, "up": 0.20}
+  },
+  "range_adjustments": {
+    "answered_threshold": 0.8,
+    "per_10pct_missing_up": 0.08,
+    "per_10pct_missing_down": 0.03,
+    "high_complexity_up": 0.15,
+    "high_complexity_when_score_at_least": 4
+  }
+}

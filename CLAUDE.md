@@ -251,6 +251,83 @@ Compares Azure Data Factory, Fivetran, Airbyte and Snowflake Openflow.
   Profile ranges, Assumptions, Results per tool, Cost range, Breakdown (each item for Low, Expected and High) and Prices used.
   Grid cells that aren't numbers (e.g. "Rate needed") are written as text.
 
+## Project estimate (team mode)
+
+A "Project estimate" panel at the end of the Discovery questions (`#d_team`),
+for our team only: effort in man-days (MD), no prices or rates, no server and
+no AI. Customers never see it.
+
+- **Team mode:** `team=1` in the link, in the query string
+  (`index.html?team=1#discovery…`) or in the hash (`#discovery?…&team=1`),
+  turns it on for the browser tab (`sessionStorage`, key `dTeam`); `team=0`
+  turns it off. `TEAM` holds the state, checked again by `route()`.
+- **Model:** `estimation-model.json` (from the project-estimation Skill), with
+  `FALLBACK_MODEL` in `index.html` when it can't be loaded (keep it in step by
+  hand).
+- **Calculation:** `emCalc(scope, model)` is a line-by-line port of the Skill's
+  `estimate.py` `calculate()` without the cost part: activities (fixed + per
+  unit, environments, private network, pipeline band, flag bonuses, then ×CDC
+  and ×on-premises), the product of the complexity multipliers on Build,
+  overheads as % of Build with role mixes normalised to the roles present,
+  totals by role and phase rounded to 0.5 MD (the first largest bucket takes
+  the rounding difference), and the range from `range_by_level` widened by
+  `range_adjustments`. Checked against the Python on the Skill's example
+  (338 MD, 270.5–456.5) and 400 random scopes.
+- **Answers → model inputs** (`estScope()`): only questions shown for the
+  chosen scope and level count. Each input is recorded as an assumption:
+  "From answer", "Assumed" (a rule from other answers or company size) or
+  "Model default" (no answer). Values and thresholds are in `ESTIMATE_RULES`.
+
+  | Input | From | When missing |
+  |---|---|---|
+  | `db_sources`, `saas_sources`, `file_sources` | D1: one per ticked type (SQL Server, Oracle, Other databases, ERP = database; CRM, SaaS apps = SaaS / API; Files / Excel = file). D6 (band middle 2 / 4 / 8 / 12) tops up the total with SaaS / API sources | Typical for the company size (G2): 1/1/1, 2/2/1, 3/3/2, 5/5/3 |
+  | `pipeline_band` | D11 | From the number of sources: up to 3 small, 15 medium, 60 large, more xlarge |
+  | `environments` | D15 (QA / TEST = TEST) | DEV + PROD; DEV + TEST + PROD from 250 employees |
+  | `subject_areas` | B4 (count) | 2 / 3 / 4 / 6 by company size |
+  | `reports_*` | 3.5 per subject area, or the number of items in B5 if more; 40% simple, 40% medium, the rest complex | — |
+  | `legacy_platforms` | D9 legacy platforms, when migrating | 1 |
+  | `ai_use_cases`, `ai_data_types` | A1 ticks (at most 3); A4 ticks, with RAG | 1 |
+  | `cdc` | D13 | Yes when there are database sources and D3 is Hourly / Near real-time, or D12 is hourly, event-driven or streaming |
+  | `onprem` | G13 "Sources on-premises" or D9 "SQL Server (on-premises)" | With Data Platform: yes when D1 has SQL Server, Oracle or ERP |
+  | `private_network` | G13 Private connectivity | No |
+  | `realtime` | D3 Near real-time, D12 Real-time streaming, D4 Real-time / streaming or D1 IoT / streaming | No |
+  | `data_quality` | D17 Data quality checks, B9 Not always / Often wrong, or G6 Poor data quality | No |
+  | `governance` | D17 Data catalog or Lineage | No |
+  | `migration` | D4 Warehouse migration or G4 Modernize legacy systems | No |
+  | `central_semantic_model` | B13 | Yes (recommended) |
+  | `rls` | B14 | Yes from 50 report users (B2) |
+  | `embedding` | B16 Yes, or B7 Embedded | No |
+  | `self_service` | B6 most users / power users | No |
+  | `rag`, `agents`, `classic_ml` | A10; also A1 documents (RAG), A1 forecasting or anomalies (ML) | No |
+  | `llmops` | A13 (not "None yet"), or A2 Pilots / In production | No |
+  | `ai_sensitive` | A11 Yes or A12 Must stay in the EU | No |
+  | `strict_compliance` | G11 SOC 2, NIS2, HIPAA or PCI-DSS | No |
+  | `poor_data_quality` | B9 Not always / Often wrong, or G6 Poor data quality | No |
+  | `many_stakeholders` | G7 names 4 or more roles | No |
+  | `no_customer_team` | G9 None or G8 No one yet | No |
+  | `aggressive_timeline` | No question (the start-date question was removed) | No, and "Timeline" is always a follow-up |
+  | `multi_cloud` | G10 Undecided | No |
+  | `answered_ratio` | The progress line's count (D8 counts as answered) | — |
+
+- **Result** (`estBuild()`, one list of blocks drawn on the page, copied by
+  "Copy estimate" as rich text and exported): Indicative estimate (total,
+  range, confidence: Essential Low, Extended Medium, Deep High, one step lower
+  below 80% answered, two below 50%), effort by phase, activity and role,
+  proposed architecture (platform from points per signal in
+  `platformRules`, "to be decided" with the options on a tie or no signal;
+  cloud, ingestion, transformation, layers, environments, governance, BI tool,
+  AI approach), assumptions (every input above plus the standard ones), risks
+  (if-then, at most 8), dependencies on the customer, missing information and
+  follow-up questions (assumed values first, then unanswered or "not sure"
+  questions that affect the estimate, at most 12), implementation approach
+  (phases with durations for a team of 3–5 people at 4 days a week, waves per
+  scope) and complexity factors with the range reasons. Labelled "Indicative
+  estimate — not a quote". Changing an answer, the scope or the level after
+  generating shows "Generate estimate again".
+- **Exports:** in team mode only, the Discovery export adds one section per
+  block (keys `est_…`; grids with `left: true`), and the Excel Summary sheet
+  adds the estimate's headline rows.
+
 ## Export
 
 Each send box, and the estimator's export box, has an **Export** button (added
@@ -281,6 +358,10 @@ by `exportPanel()`) that opens an inline panel: which sections to include, and t
     used only when that file can't be loaded, e.g. when the page is opened by
     double-click. The update script keeps it equal to `prices.json`; don't
     edit it by hand.
+- `estimation-model.json`: the project estimate's model (man-days per
+  activity, multipliers, overheads, role mixes and ranges), from the
+  project-estimation Skill. Copy it into `FALLBACK_MODEL` in `index.html`
+  after changing it.
 - `prices.json`: current vendor list prices (USD).
   - Keys in `rates`: `dbxDbu`, `dbxSto`, `snowStd`, `snowEnt`, `snowBc`,
     `snowSto`, `fabCu`, `fabRes`, `fabSto`.

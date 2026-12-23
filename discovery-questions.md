@@ -164,6 +164,6 @@ D18 also shows a link, "Compare ingestion costs →", to the data ingestion cost
 
 | Level | General | + Data | + BI | + AI | All three scopes |
 |---|---|---|---|---|---|
-| Essential | 7 | +3 | +3 | +3 | 16 |
-| Extended | 11 | +8 (incl. quick cost estimate) | +9 | +8 | 36 |
-| Deep Dive | 15 | +18 | +16 | +14 | 63 |
+| Essential | 6 | +3 | +3 | +3 | 15 |
+| Extended | 10 | +8 (incl. quick cost estimate) | +9 | +8 | 35 |
+| Deep Dive | 14 | +18 | +16 | +14 | 62 |
